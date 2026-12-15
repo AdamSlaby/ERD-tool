@@ -20,6 +20,12 @@ module.exports = defineConfig([
     rules: {
       // The project's own rules (chosen 2026-12-15, see MIGRATION_PLAN.md, Session 3).
       curly: ['error', 'all'],
+      // Names say what they hold (user's rule, 2026-12-15). Allowed short names: loop indexes,
+      // coordinates and offsets, and _ for a value that is deliberately ignored.
+      'id-length': [
+        'error',
+        { min: 3, properties: 'never', exceptions: ['i', 'j', 'x', 'y', 'dx', 'dy', '_'] },
+      ],
       // Unused imports are errors that eslint --fix removes; the plugin's no-unused-vars
       // takes over the rest of @typescript-eslint/no-unused-vars, with the same defaults.
       '@typescript-eslint/no-unused-vars': 'off',

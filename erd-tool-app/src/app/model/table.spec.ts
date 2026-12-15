@@ -4,7 +4,7 @@ import { Table } from './table';
 function table(name: string, ...columns: Column[]): Table {
   const result = new Table(name);
 
-  columns.forEach((c) => result.addColumn(c));
+  columns.forEach((column) => result.addColumn(column));
 
   return result;
 }

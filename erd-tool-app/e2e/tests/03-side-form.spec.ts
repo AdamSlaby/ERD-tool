@@ -30,7 +30,7 @@ test('clicking a column opens the side form; "Zapisz" updates the canvas and the
 
   const options = await page.locator('#typeSelect').getByRole('option').allInnerTexts();
 
-  expect(options.map((o) => o.trim())).toEqual([
+  expect(options.map((option) => option.trim())).toEqual([
     'BIGINT',
     'BINARY(32)',
     'BIT(8)',
@@ -96,10 +96,10 @@ test('invalid column names show their own error and do not change the column', a
   const save = page.getByRole('button', { name: 'Zapisz' });
 
   const expectOnly = async (key: keyof typeof messages) => {
-    for (const [k, text] of Object.entries(messages)) {
+    for (const [messageKey, text] of Object.entries(messages)) {
       const msg = page.getByText(text, { exact: true });
 
-      if (k === key) {
+      if (messageKey === key) {
         await expect(msg).toBeVisible();
       } else {
         await expect(msg).toHaveCount(0);
@@ -161,27 +161,27 @@ test('ticking "Klucz główny" disables "Unique" and "Not Null"', async ({ page,
   await expect(sideFormHeading(page, 'Entity')).toBeVisible();
   await expect(page.locator('#nameInput')).toHaveValue('ColumnName');
 
-  const pk = page.getByLabel('Klucz główny');
+  const primaryKey = page.getByLabel('Klucz główny');
   const unique = page.getByLabel('Unique');
   const notNull = page.getByLabel('Not Null');
 
-  await expect(pk).not.toBeChecked();
+  await expect(primaryKey).not.toBeChecked();
   await expect(unique).toBeEnabled();
   await expect(notNull).toBeEnabled();
 
   await unique.check();
   await notNull.check();
-  await pk.check();
+  await primaryKey.check();
   await expect(unique).toBeDisabled();
   await expect(notNull).toBeDisabled();
 
-  await pk.uncheck();
+  await primaryKey.uncheck();
   await expect(unique).toBeEnabled();
   await expect(notNull).toBeEnabled();
   await expect(unique).toBeChecked();
   await expect(notNull).toBeChecked();
 
-  await pk.check();
+  await primaryKey.check();
   await page.getByRole('button', { name: 'Zapisz' }).click();
   await expect(sideFormHeading(page, 'Entity')).toBeHidden();
   await expect(canvas(page).getByAltText('primary key')).toHaveCount(2);

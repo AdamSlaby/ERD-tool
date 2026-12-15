@@ -83,13 +83,13 @@ export const canvas = (page: Page) => page.getByTestId('canvas');
  * would hit the tooltip instead of the cell. mxgraph hides the tooltip when the pointer
  * leaves the canvas, so leave and come back until the point is clear.
  */
-export async function pointAt(page: Page, p: Point) {
+export async function pointAt(page: Page, point: Point) {
   for (let attempt = 0; attempt < 5; attempt++) {
-    await page.mouse.move(p.x, p.y, { steps: 3 });
+    await page.mouse.move(point.x, point.y, { steps: 3 });
 
     const clear = await page.evaluate(
       ({ x, y }) => !!document.elementFromPoint(x, y)?.closest('[data-testid="canvas"]'),
-      p,
+      point,
     );
 
     if (clear) {
@@ -99,13 +99,17 @@ export async function pointAt(page: Page, p: Point) {
     await page.mouse.move(1, 1, { steps: 2 });
   }
 
-  throw new Error(`Something outside the canvas covers (${p.x}, ${p.y})`);
+  throw new Error(`Something outside the canvas covers (${point.x}, ${point.y})`);
 }
 
 /** Clicks a point on the canvas (see pointAt). */
-export async function clickCanvasAt(page: Page, p: Point, options?: { button?: 'left' | 'right' }) {
-  await pointAt(page, p);
-  await page.mouse.click(p.x, p.y, options);
+export async function clickCanvasAt(
+  page: Page,
+  point: Point,
+  options?: { button?: 'left' | 'right' },
+) {
+  await pointAt(page, point);
+  await page.mouse.click(point.x, point.y, options);
 }
 
 /** Centre of a table's title text on the page. */
@@ -125,25 +129,25 @@ export async function titleCentre(page: Page, tableName: string): Promise<Point>
 
 /** Point on a table's title bar that grabs the table without starting a relation. */
 export async function grabPoint(page: Page, tableName: string): Promise<Point> {
-  const c = await titleCentre(page, tableName);
+  const title = await titleCentre(page, tableName);
 
-  return { x: c.x + 70, y: c.y };
+  return { x: title.x + 70, y: title.y };
 }
 
 /** Point on a table's title bar inside the connection hotspot. */
 export async function connectPoint(page: Page, tableName: string): Promise<Point> {
-  const c = await titleCentre(page, tableName);
+  const title = await titleCentre(page, tableName);
 
-  return { x: c.x - 10, y: c.y };
+  return { x: title.x - 10, y: title.y };
 }
 
-async function drag(page: Page, from: Point, to: Point) {
+async function drag(page: Page, start: Point, end: Point) {
   // Approach the start point first so mxgraph sees a hover there before the press.
-  await page.mouse.move(from.x - 5, from.y, { steps: 2 });
-  await pointAt(page, from);
+  await page.mouse.move(start.x - 5, start.y, { steps: 2 });
+  await pointAt(page, start);
   await page.mouse.down();
-  await page.mouse.move(from.x + 8, from.y + 8, { steps: 4 });
-  await page.mouse.move(to.x, to.y, { steps: 20 });
+  await page.mouse.move(start.x + 8, start.y + 8, { steps: 4 });
+  await page.mouse.move(end.x, end.y, { steps: 20 });
   await page.mouse.up();
 }
 
@@ -161,7 +165,9 @@ async function waitUntilStill(page: Page, testId: string) {
     .poll(
       async () => {
         const running = await page.evaluate(
-          () => document.getAnimations().filter((a) => a.playState === 'running').length,
+          () =>
+            document.getAnimations().filter((animation) => animation.playState === 'running')
+              .length,
         );
         const box = JSON.stringify(await target.boundingBox());
         const still = running === 0 && box !== 'null' && box === last;
@@ -235,10 +241,10 @@ export async function emptyCanvasPoint(page: Page): Promise<Point> {
 
 /** Renames a table by editing its label in place on the canvas. */
 export async function renameTable(page: Page, oldName: string, newName: string) {
-  const c = await titleCentre(page, oldName);
+  const title = await titleCentre(page, oldName);
 
-  await pointAt(page, { x: c.x + 40, y: c.y });
-  await page.mouse.dblclick(c.x + 40, c.y);
+  await pointAt(page, { x: title.x + 40, y: title.y });
+  await page.mouse.dblclick(title.x + 40, title.y);
   await page.keyboard.press('Control+A');
   await page.keyboard.type(newName);
 
@@ -276,10 +282,10 @@ export async function chooseRelationTypeWithKey(
 
 /** Draws a relation by dragging from the source table's title to the target table's title. */
 export async function connectTables(page: Page, source: string, target: string) {
-  const from = await connectPoint(page, source);
-  const to = await titleCentre(page, target);
+  const start = await connectPoint(page, source);
+  const end = await titleCentre(page, target);
 
-  await drag(page, from, to);
+  await drag(page, start, end);
 }
 
 /**
@@ -363,7 +369,7 @@ export async function menuItems(page: Page, first: string): Promise<string[]> {
 
   const rows = page.getByRole('table').filter({ has: cell }).getByRole('row');
 
-  return (await rows.allInnerTexts()).map((t) => t.trim()).filter((t) => t.length > 0);
+  return (await rows.allInnerTexts()).map((text) => text.trim()).filter((text) => text.length > 0);
 }
 
 /** Opens "Plik" -> "Generuj sql", returns the text area content and closes the modal. */
