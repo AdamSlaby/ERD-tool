@@ -259,33 +259,43 @@ The error count understates the work. The code reaches mxgraph through 19 `decla
 
 **Done when:** `tsconfig.json` sets no strict flag to `false`, `strictTemplates` is on, `grep -rnE "declare var|: any\b|as any|@ts-ignore" src/app` finds nothing without an explanatory comment, the ESLint `any` rules are on and pass, `pnpm test` and `pnpm build` pass, and the Playwright suite passes three times in a row with no edited assertions.
 
-## Session 5: signals and zoneless change detection
+## Session 5: signals, Signal Forms and zoneless change detection
 
-Added on 2026-12-15 at the user's request. Move the component's state to signals, then drop zone.js. This removes the workaround from Session 2: `AppComponent` runs `ChangeDetectionStrategy.Eager` under zone.js only because mxgraph callbacks change plain fields that Angular cannot see. Behaviour does not change. The Playwright suite already caught exactly this kind of breakage once (Session 2, finding 1), so it is the main safety net.
+Added on 2026-12-15 at the user's request. Move the component's state to signals, move the side form to Signal Forms (also the user's request), then drop zone.js. This removes the workaround from Session 2: `AppComponent` runs `ChangeDetectionStrategy.Eager` under zone.js only because mxgraph callbacks change plain fields that Angular cannot see. Behaviour does not change. The Playwright suite already caught exactly this kind of breakage once (Session 2, finding 1), so it is the main safety net.
 
 **What changes and what does not.** Checked on 2026-12-15 against the Session 2 code:
 
 - Set from mxgraph callbacks (`addSideFormListener`) and shown in the template: `isColumnClicked`, `column` and `chosenTableName`. These must become signals.
 - `sqlCode` is built step by step in `generateSql()` before the modal opens. Build the text in a local variable and set a signal once.
-- `radioModel` is only changed by `[(ngModel)]` in the template, and template events still trigger change detection without zone.js. It can stay a plain field; make it a signal only if that reads better.
+- `radioModel` is only changed by `[(ngModel)]` on the relation buttons, and template events still trigger change detection without zone.js. It can stay a plain field; make it a signal only if that reads better. It is not part of the side form: the relation buttons keep `ngModel` with ngx-bootstrap's `btnRadio`, so `FormsModule` stays imported for them.
 - `modalRef`, `graph`, `model`, `settings`, `editor` and `chosenCell` are never shown in the template. Keep them as plain fields (private where the Session 3 visibility rule allows).
 - `faTable`, `faProjectDiagram`, `columnTypes` and `relation` are constants: `protected readonly`, not signals.
-- The side form keeps its template-driven form (`ngModel`). Signal Forms are not part of this session.
+- The side form is template-driven today: `#f="ngForm"`, `[(ngModel)]` on five controls, and the `appForbiddenName` validator directive. It moves to Signal Forms.
+
+**Signal Forms, checked on 2026-12-15 in `@angular/forms` 22.3.3:** the API is stable (`@publicApi 22.0`), imported from `@angular/forms/signals`. `form()` builds a field tree from a `WritableSignal` model, and the `[formField]` directive binds a native input to a field. It has every validator this form needs: `required`, `maxLength`, `pattern`, and `validate` for a custom rule. `disabled` makes a field depend on another, and `submit` handles submission. Only an unrelated WebMCP feature is marked experimental.
 
 **Steps**
 
 1. `@ViewChild('graphContainer')` becomes `viewChild.required<ElementRef<HTMLDivElement>>('graphContainer')`. Use `ng generate @angular/core:signal-queries-migration`, then check the result by hand.
 2. Move the side form state to signals. One way that keeps the template simple is a single `selection = signal<{ cell, tableName, column } | null>(null)`, with `isColumnClicked` as `computed(() => this.selection() !== null)`. The form edits the `Column` clone in place through `[(ngModel)]`, as it does now. Inside `@if (selection(); as sel)` the bindings become `sel.column.name` and so on. Any equivalent shape is fine, if what is shown and saved stays the same.
-3. `sqlCode` becomes a signal set once per `openModal`. The modal template reads `sqlCode()`. The text area's leading and trailing whitespace is part of the SQL snapshots: keep the template text around `{{ sqlCode() }}` exactly as it is.
-4. Go zoneless: replace `provideZoneChangeDetection()` with `provideZonelessChangeDetection()` in `app.config.ts`. Remove `zone.js` from the `polyfills` in `angular.json` and from `package.json` (`pnpm remove zone.js`). Remove `changeDetection: ChangeDetectionStrategy.Eager` from `AppComponent`, and the Session 3 ESLint exception for `prefer-on-push-component-change-detection`. Update the comments that explain the old setup.
-5. Find what the suite might miss: in the development configuration only, add `provideCheckNoChangesConfig({ exhaustive: true, interval: 500 })` (developer preview since Angular 20.0). It reports, as a console error, any binding that changed without Angular being told. Run the whole suite against a development build: the suite fails on any console error. Fix each report with a signal, not by marking the component for check. Remove the provider again, or keep it in the development configuration only, and record which.
-6. Run `pnpm lint`, `pnpm test`, `pnpm build`, and the Playwright suite three times in a row against the production build.
+3. Move the side form to Signal Forms. The Playwright tests in `03-side-form` (labels, ids, messages, disabled checkboxes, saved SQL) must pass unchanged. Things that would change behaviour if done naively:
+   - **The model must be plain data.** Signal Forms update the model immutably, by copying objects, so a `Column` instance would lose its class and its methods (`generateSql`, `clone`). Use a plain model `{ name, type, primaryKey, unique, notNull }`, filled from the clicked column. On save, copy it into the `Column` exactly as `saveColumn()` does now, with primary key clearing unique and not null.
+   - **Errors appear only after "Zapisz"**, as with `f.submitted` today, not when a field is touched or blurred. Keep an explicit "submitted" state that the save handler sets, and show the messages and the `is-invalid` class only when it is set. Each error keeps its own message: required, reserved word, too long (63), and pattern (`^[0-9a-zA-Z$_]+$`).
+   - **The 63-character limit:** today `maxlength="63"` is also a native attribute, so the browser stops typing at 63 characters. Keep that attribute on the input, whether or not `[formField]` adds it.
+   - **The reserved-word check** becomes a `validate` rule that calls `NameValidator.isNameReserved`. Delete the `appForbiddenName` directive (`name-validator-directive.directive.ts`). `NameValidator` itself stays, with its unit tests.
+   - **"Unique" and "Not Null"** are disabled while "Klucz główny" is ticked (`disabled` rule), as the `[disabled]` bindings do now.
+   - **The type select** keeps the same options in the same order and shows the column's current type.
+   - Only valid forms save, as `f.form.valid && saveColumn()` does now.
+4. `sqlCode` becomes a signal set once per `openModal`. The modal template reads `sqlCode()`. The text area's leading and trailing whitespace is part of the SQL snapshots: keep the template text around `{{ sqlCode() }}` exactly as it is.
+5. Go zoneless: replace `provideZoneChangeDetection()` with `provideZonelessChangeDetection()` in `app.config.ts`. Remove `zone.js` from the `polyfills` in `angular.json` and from `package.json` (`pnpm remove zone.js`). Remove `changeDetection: ChangeDetectionStrategy.Eager` from `AppComponent`, and the Session 3 ESLint exception for `prefer-on-push-component-change-detection`. Update the comments that explain the old setup.
+6. Find what the suite might miss: in the development configuration only, add `provideCheckNoChangesConfig({ exhaustive: true, interval: 500 })` (developer preview since Angular 20.0). It reports, as a console error, any binding that changed without Angular being told. Run the whole suite against a development build: the suite fails on any console error. Fix each report with a signal, not by marking the component for check. Remove the provider again, or keep it in the development configuration only, and record which.
+7. Run `pnpm lint`, `pnpm test`, `pnpm build`, and the Playwright suite three times in a row against the production build.
 
-**Done when:** zone.js is gone from `package.json`, `angular.json` and the bundle, `AppComponent` uses the default `OnPush`, a development build with the exhaustive no-changes check passes the whole suite with no console errors, and lint, unit tests, the production build and three Playwright runs in a row all pass with no edited assertions.
+**Done when:** zone.js is gone from `package.json`, `angular.json` and the bundle, `AppComponent` uses the default `OnPush`, the side form uses Signal Forms (no `ngForm` or `ngModel` left in it, and the `appForbiddenName` directive deleted), a development build with the exhaustive no-changes check passes the whole suite with no console errors, and lint, unit tests, the production build and three Playwright runs in a row all pass with no edited assertions.
 
 ## After the sessions
 
-The user reviews the branch, clicks through the app once, and decides when to merge. Possible later work, each its own project: a dependency update routine (Renovate or Dependabot, because exact versions no longer update themselves, security fixes included), moving from `mxgraph` to `@maxgraph/core`, Signal Forms for the side form, continuous integration.
+The user reviews the branch, clicks through the app once, and decides when to merge. Possible later work, each its own project: a dependency update routine (Renovate or Dependabot, because exact versions no longer update themselves, security fixes included), moving from `mxgraph` to `@maxgraph/core`, continuous integration.
 
 ## Progress log
 
@@ -426,4 +436,4 @@ Each session adds its entry here: what was finished, what was left, any test mar
   **For Session 5:** the `prefer-on-push-component-change-detection` exception is an inline comment above `changeDetection` in `app.component.ts`.
 
 - Session 4: not started
-- Session 5: not started
+- Session 5: not started (now also includes Signal Forms)
