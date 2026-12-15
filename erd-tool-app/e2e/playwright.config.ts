@@ -15,6 +15,8 @@ const httpServer = path.resolve(__dirname, '../node_modules/.bin/http-server');
 
 export default defineConfig({
   testDir: './tests',
+  // Keep results under e2e/ (ignored there), also when the suite is started from the project root.
+  outputDir: path.resolve(__dirname, 'test-results'),
   // Text snapshots (generated SQL) are platform independent: no browser/OS suffix.
   snapshotPathTemplate: '{testDir}/__snapshots__/{testFileName}/{arg}{ext}',
   fullyParallel: true,
