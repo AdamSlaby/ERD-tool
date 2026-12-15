@@ -45,28 +45,28 @@ declare const mxRectangle: any;
 })
 
 export class AppComponent implements AfterViewInit {
-  faTable = faTable;
-  faProjectDiagram = faProjectDiagram;
-  editor = new mxEditor();
-  columnTypes = ColumnType.getAllColumnTypes().sort();
-  column: Column;
-  chosenCell;
-  modalRef: BsModalRef;
-  chosenTableName: string;
-  graph;
-  model;
-  isForeignKeyClicked = false;
-  sqlCode = '';
-  relation = Relations;
-  radioModel = 'OneToOne';
-  settings: Settings;
-  isColumnClicked = false;
+  protected faTable = faTable;
+  protected faProjectDiagram = faProjectDiagram;
+  private editor = new mxEditor();
+  protected columnTypes = ColumnType.getAllColumnTypes().sort();
+  protected column: Column;
+  private chosenCell;
+  protected modalRef: BsModalRef;
+  protected chosenTableName: string;
+  private graph;
+  private model;
+  private isForeignKeyClicked = false;
+  protected sqlCode = '';
+  protected relation = Relations;
+  protected radioModel = 'OneToOne';
+  private settings: Settings;
+  protected isColumnClicked = false;
 
   private readonly modalService = inject(BsModalService);
 
-  @ViewChild('graphContainer') graphContainer: ElementRef;
+  @ViewChild('graphContainer') private graphContainer: ElementRef;
 
-  ngAfterViewInit() {
+  public ngAfterViewInit() {
     this.editor.setGraphContainer(this.graphContainer.nativeElement);
     this.graph = this.editor.graph;
     this.model = this.graph.getModel();
@@ -90,6 +90,7 @@ export class AppComponent implements AfterViewInit {
 
 
     const menu = new ContextMenu(this.graph);
+
     menu.defineContextMenu();
 
     window.addEventListener('contextmenu', (evt) => {
@@ -97,11 +98,13 @@ export class AppComponent implements AfterViewInit {
     }, false);
   }
 
-  addTableToGraph() {
+  protected addTableToGraph() {
     this.graph.stopEditing(false);
+
     const parent = this.graph.getDefaultParent();
     const table = new Table('Entity');
     const entity = table.getTableCell();
+
     this.model.beginUpdate();
     try {
       this.graph.addCell(entity, parent);
@@ -111,16 +114,17 @@ export class AppComponent implements AfterViewInit {
     }
   }
 
-  saveColumn() {
+  protected saveColumn() {
     if (this.column.primaryKey) {
       this.column.notNull = false;
       this.column.unique = false;
     }
+
     this.graph.getModel().setValue(this.chosenCell, this.column);
     this.isColumnClicked = false;
   }
 
-  changeRelationType(relation: Relations) {
+  protected changeRelationType(relation: Relations) {
     switch (relation) {
       case Relations.ONE_TO_ONE:
         Styles.setOneToOneEdgeStyle(this.graph);
@@ -136,25 +140,9 @@ export class AppComponent implements AfterViewInit {
     }
   }
 
-  addSideFormListener() {
-    this.graph.addListener(mxEvent.CLICK, (sender, evt) => {
-      const cell = evt.getProperty('cell');
-      const event = evt.getProperty('event');
-      if (Utility.isColumnClicked(cell, this.graph, event)) {
-        const table = Utility.getTableCell(this.graph, cell);
-        this.chosenTableName = table.value.name;
-        this.chosenCell = cell;
-        this.column = cell.value.clone();
-        this.isColumnClicked = true;
-      } else {
-        this.isColumnClicked = false;
-      }
-      evt.consume();
-    });
-  }
-
-  openModal(template: TemplateRef<any>) {
+  protected openModal(template: TemplateRef<any>) {
     this.sqlCode = '';
+
     if (this.isErdValid()) {
       this.generateSql();
       this.modalRef = this.modalService.show(template, {class: 'modal-lg'});
@@ -164,7 +152,27 @@ export class AppComponent implements AfterViewInit {
     }
   }
 
-  generateSql() {
+  private addSideFormListener() {
+    this.graph.addListener(mxEvent.CLICK, (sender, evt) => {
+      const cell = evt.getProperty('cell');
+      const event = evt.getProperty('event');
+
+      if (Utility.isColumnClicked(cell, this.graph, event)) {
+        const table = Utility.getTableCell(this.graph, cell);
+
+        this.chosenTableName = table.value.name;
+        this.chosenCell = cell;
+        this.column = cell.value.clone();
+        this.isColumnClicked = true;
+      } else {
+        this.isColumnClicked = false;
+      }
+
+      evt.consume();
+    });
+  }
+
+  private generateSql() {
     const parent = this.graph.getDefaultParent();
     const childCount = this.model.getChildCount(parent);
     let relations = '';
@@ -186,36 +194,48 @@ export class AppComponent implements AfterViewInit {
         this.sqlCode += child.value.generateSql();
       }
     }
+
     this.sqlCode += relations;
   }
 
-  isErdValid(): boolean {
+  private isErdValid(): boolean {
     const parent = this.graph.getDefaultParent();
     const childCount = this.model.getChildCount(parent);
     const tableNames = new Set<string>();
-    const columnNames = new Set<string>();
 
     for (let i = 0; i < childCount; i++) {
       const child = this.model.getChildAt(parent, i);
+
       if (!this.model.isEdge(child)) {
         if (!tableNames.has(child.value.name)) {
           tableNames.add(child.value.name);
         } else {
           return false;
         }
-        const columnCount = this.model.getChildCount(child);
 
-        for (let j = 0; j < columnCount; j++) {
-          const column = this.model.getChildAt(child, j).value;
-          if (!columnNames.has(column.name)) {
-            columnNames.add(column.name);
-          } else {
-            return false;
-          }
+        if (!this.hasUniqueColumnNames(child)) {
+          return false;
         }
-        columnNames.clear();
       }
     }
+
+    return true;
+  }
+
+  private hasUniqueColumnNames(table): boolean {
+    const columnNames = new Set<string>();
+    const columnCount = this.model.getChildCount(table);
+
+    for (let j = 0; j < columnCount; j++) {
+      const column = this.model.getChildAt(table, j).value;
+
+      if (!columnNames.has(column.name)) {
+        columnNames.add(column.name);
+      } else {
+        return false;
+      }
+    }
+
     return true;
   }
 }

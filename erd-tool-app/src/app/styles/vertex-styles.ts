@@ -3,8 +3,9 @@ declare const mxPerimeter: any;
 declare const mxEdgeStyle: any;
 
 export abstract class Styles {
-  static getColumnStyle() {
+  public static getColumnStyle() {
     const style = new Object();
+
     style[mxConstants.STYLE_SHAPE] = mxConstants.SHAPE_RECTANGLE;
     style[mxConstants.STYLE_PERIMETER] = mxPerimeter.RectanglePerimeter;
     style[mxConstants.STYLE_ALIGN] = mxConstants.ALIGN_LEFT;
@@ -13,11 +14,13 @@ export abstract class Styles {
     style[mxConstants.STYLE_FONTSIZE] = '13';
     style[mxConstants.STYLE_FONTSTYLE] = 0;
     style[mxConstants.STYLE_SPACING_LEFT] = '3';
+
     return style;
   }
 
-  static getTableStyle() {
+  public static getTableStyle() {
     const table = new Object();
+
     table[mxConstants.STYLE_SHAPE] = mxConstants.SHAPE_SWIMLANE;
     table[mxConstants.STYLE_PERIMETER] = mxPerimeter.RectanglePerimeter;
     table[mxConstants.STYLE_ALIGN] = mxConstants.ALIGN_CENTER;
@@ -34,11 +37,13 @@ export abstract class Styles {
     table[mxConstants.SHADOW_OPACITY] = 0.5;
     table[mxConstants.STYLE_FONTSTYLE] = 1;
     table[mxConstants.STYLE_SHADOW] = 1;
+
     return table;
   }
 
-  static setOneToOneEdgeStyle(graph) {
+  public static setOneToOneEdgeStyle(graph) {
     const edge = graph.stylesheet.getDefaultEdgeStyle();
+
     this.setTypicalEdgeStyle(graph, edge);
     edge[mxConstants.STYLE_ENDARROW] = 'none';
     edge[mxConstants.STYLE_STARTARROW] = 'none';
@@ -46,8 +51,9 @@ export abstract class Styles {
     edge[mxConstants.STYLE_ENDSIZE] = 'endSize';
   }
 
-  static setOneToManyEdgeStyle(graph) {
+  public static setOneToManyEdgeStyle(graph) {
     const edge = graph.stylesheet.getDefaultEdgeStyle();
+
     this.setTypicalEdgeStyle(graph, edge);
     edge[mxConstants.STYLE_ENDARROW] = 'none';
     edge[mxConstants.STYLE_STARTARROW] = 'oneToMany';
@@ -55,8 +61,9 @@ export abstract class Styles {
     edge[mxConstants.STYLE_ENDSIZE] = 'endSize';
   }
 
-  static setManyToManyEdgeStyle(graph) {
+  public static setManyToManyEdgeStyle(graph) {
     const edge = graph.stylesheet.getDefaultEdgeStyle();
+
     this.setTypicalEdgeStyle(graph, edge);
     edge[mxConstants.STYLE_ENDARROW] = 'oneToMany';
     edge[mxConstants.STYLE_STARTARROW] = 'oneToMany';
@@ -64,8 +71,9 @@ export abstract class Styles {
     edge[mxConstants.STYLE_ENDSIZE] = '5';
   }
 
-  static setInheritanceEdgeStyle(graph) {
+  public static setInheritanceEdgeStyle(graph) {
     const edge = graph.stylesheet.getDefaultEdgeStyle();
+
     this.setTypicalEdgeStyle(graph, edge);
     edge[mxConstants.STYLE_ENDARROW] = 'block';
     edge[mxConstants.STYLE_ENDFILL] = '0';
@@ -73,7 +81,7 @@ export abstract class Styles {
     edge[mxConstants.STYLE_STARTARROW] = 'none';
   }
 
-  static setTypicalEdgeStyle(graph, edge) {
+  private static setTypicalEdgeStyle(graph, edge) {
     edge[mxConstants.STYLE_LABEL_BACKGROUNDCOLOR] = '#FFFFFF';
     edge[mxConstants.STYLE_STROKECOLOR] = '#000000';
     edge[mxConstants.STYLE_STROKEWIDTH] = '2';

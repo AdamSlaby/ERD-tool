@@ -3,6 +3,7 @@ const eslint = require("@eslint/js");
 const { defineConfig } = require("eslint/config");
 const tseslint = require("typescript-eslint");
 const angular = require("angular-eslint");
+const stylistic = require("@stylistic/eslint-plugin");
 
 module.exports = defineConfig([
   {
@@ -14,7 +15,23 @@ module.exports = defineConfig([
       angular.configs.tsRecommended,
     ],
     processor: angular.processInlineTemplates,
+    plugins: { "@stylistic": stylistic },
     rules: {
+      // The project's own rules (chosen 2026-12-15, see MIGRATION_PLAN.md, Session 3).
+      curly: ["error", "all"],
+      "max-depth": ["error", 3],
+      "max-lines": ["error", { max: 500, skipBlankLines: true, skipComments: true }],
+      "@typescript-eslint/max-params": ["error", { max: 3 }],
+      "@typescript-eslint/explicit-member-accessibility": ["error", { accessibility: "explicit" }],
+      "@typescript-eslint/member-ordering": ["error", {
+        default: ["static-field", "instance-field", "constructor", "public-method", "protected-method", "private-method"],
+      }],
+      "@angular-eslint/prefer-inject": "error",
+      "@stylistic/padding-line-between-statements": ["error",
+        { blankLine: "always", prev: "*", next: ["if", "for", "return", "const", "let", "var"] },
+        { blankLine: "always", prev: ["if", "for", "const", "let", "var"], next: "*" },
+        { blankLine: "any", prev: ["const", "let", "var"], next: ["const", "let", "var"] },
+      ],
       // Off until Session 4 types mxgraph: today every graph, cell and cell value is
       // any, and adding types only to satisfy this rule would be thrown away there.
       "@typescript-eslint/no-explicit-any": "off",
@@ -42,6 +59,8 @@ module.exports = defineConfig([
       angular.configs.templateRecommended,
       angular.configs.templateAccessibility,
     ],
-    rules: {},
+    rules: {
+      "@angular-eslint/template/prefer-self-closing-tags": "error",
+    },
   }
 ]);

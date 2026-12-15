@@ -5,14 +5,14 @@ declare const mxCell: any;
 declare const mxGeometry: any;
 
 export class Column implements SqlGeneratorStrategy {
-  name: string;
-  type: string;
-  primaryKey: boolean;
-  foreignKey: ForeignKey;
-  notNull: boolean;
-  unique: boolean;
+  public name: string;
+  public type: string;
+  public primaryKey: boolean;
+  public foreignKey: ForeignKey;
+  public notNull: boolean;
+  public unique: boolean;
 
-  constructor(name: string) {
+  public constructor(name: string) {
     this.name = name;
     this.type = 'INT';
     this.primaryKey = false;
@@ -21,23 +21,18 @@ export class Column implements SqlGeneratorStrategy {
     this.unique = false;
   }
 
-  isPrimaryKey(): boolean {
-    return this.primaryKey;
-  }
-
-  isForeignKey(): boolean {
-      return !this.foreignKey;
-  }
-
-  getDefaultColumnCell() {
+  public getDefaultColumnCell() {
     const column = new mxCell(this, new mxGeometry(0, 0, 0, 30));
+
     column.setVertex(true);
     column.setConnectable(false);
+
     return column;
   }
 
-  generateSql(): string {
+  public generateSql(): string {
     let sql = '';
+
     sql += '\n\t' + this.name + ' ' + this.type;
 
     if (this.primaryKey) {
@@ -51,11 +46,13 @@ export class Column implements SqlGeneratorStrategy {
     if (this.notNull) {
       sql += ' NOT NULL';
     }
+
     sql += ',';
+
     return sql;
   }
 
-  setFields(column: Column): void {
+  public setFields(column: Column): void {
     this.name = column.name;
     this.type = column.type;
     this.primaryKey = column.primaryKey;
@@ -64,13 +61,23 @@ export class Column implements SqlGeneratorStrategy {
     this.unique = column.unique;
   }
 
-  clone(): Column {
+  public clone(): Column {
     const col = new Column(this.name);
+
     col.type = this.type;
     col.primaryKey = this.primaryKey;
     col.foreignKey = this.foreignKey;
     col.notNull = this.notNull;
     col.unique = this.unique;
+
     return col;
+  }
+
+  private isPrimaryKey(): boolean {
+    return this.primaryKey;
+  }
+
+  private isForeignKey(): boolean {
+      return !this.foreignKey;
   }
 }

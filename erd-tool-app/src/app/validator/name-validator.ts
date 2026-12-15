@@ -16,31 +16,37 @@ export abstract class NameValidator {
     'TYPES', 'UNION', 'UNIQUE', 'UNLOCK', 'UNSIGNED', 'UPDATE', 'USAGE', 'USE', 'USER_RESOURCES', 'USING', 'VALUES', 'VARBINARY',
     'VARCHAR', 'VARCHARACTER', 'VARYING', 'WARNINGS', 'WHEN', 'WHERE', 'WITH', 'WRITE', 'XOR', 'YEAR_MONTH', 'ZEROFILL'];
 
+  public static validate(name: string): boolean {
+    if (!this.validateLength(name)) {
+      return false;
+    }
+
+    if (!new RegExp('^[0-9a-zA-Z$_]+$').test(name)) {
+      return false;
+    }
+
+    return !this.isNameReserved(name);
+  }
+
+  public static isNameReserved(name): boolean {
+    let isReserved = false;
+
+    this.reservedWords.forEach(word => {
+      if (word.toLowerCase() === name.toLowerCase()) {
+        isReserved = true;
+
+        return;
+      }
+    });
+
+    return isReserved;
+  }
+
   private static validateLength(name): boolean {
     if (name.length > 63) {
       return false;
     }
+
     return true;
-  }
-
-  static validate(name: string): boolean {
-    if (!this.validateLength(name)) {
-      return false;
-    }
-    if (!new RegExp('^[0-9a-zA-Z$_]+$').test(name)) {
-      return false;
-    }
-    return !this.isNameReserved(name);
-  }
-
-  static isNameReserved(name): boolean {
-    let isReserved = false;
-    this.reservedWords.forEach(word => {
-      if (word.toLowerCase() === name.toLowerCase()) {
-        isReserved = true;
-        return;
-      }
-    });
-    return isReserved;
   }
 }

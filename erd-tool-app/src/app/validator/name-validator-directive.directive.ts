@@ -8,10 +8,11 @@ import {NameValidator} from './name-validator';
 })
 export class NameValidatorDirectiveDirective implements Validator {
 
-  validate(control: AbstractControl): ValidationErrors | null {
+  public validate(control: AbstractControl): ValidationErrors | null {
     if (control.value === null) {
       return null;
     }
+
     return NameValidator.isNameReserved(control.value) ? {reservedWord: true} : null;
   }
 
