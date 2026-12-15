@@ -40,3 +40,6 @@ allowBuilds:
   esbuild: false
   lmdb: false
   msgpackr-extract: false
+
+# pnpm add writes exact versions, as every dependency in package.json is.
+savePrefix: ''
