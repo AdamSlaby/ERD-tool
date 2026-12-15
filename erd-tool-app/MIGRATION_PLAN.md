@@ -201,7 +201,7 @@ Each session adds its entry here: what was finished, what was left, any test mar
   - Bootstrap 4 CSS still comes from the CDN, so the suite needs network access until Session 2 bundles Bootstrap.
   - `e2e/tsconfig.json` uses `module`/`moduleResolution: nodenext`, because TypeScript 6 rejects `node` (node10). The e2e code type-checks clean with `npx -p typescript@6.0.3 tsc --noEmit -p e2e`.
 
-  **Existing bugs in the Angular 11 app, recorded by the tests as they are** (the migration must keep them; fix them later, separately):
+  **Existing bugs in the Angular 11 app, recorded by the tests as they were.** All five were fixed in Session 1b, and the tests now describe the corrected behaviour:
   1. "Usuń kolumnę" on a **foreign key** column removes it from the canvas, but its column and `ALTER TABLE` stay in the generated SQL (`ContextMenu.deleteCell` only updates the table model for plain columns). The REMOVE_CELLS listener in `Settings.setDeletedEdgeListener` then throws `TypeError: Cannot read properties of null (reading 'value')`, which Angular logs. The test asserts exactly this one error (`04-context-menu`, "foreign key menu").
   2. Deleting an **inheritance relation** leaves the child still inheriting the parent's columns in the SQL (`Table.parent` is never cleared).
   3. One-to-one and one-to-many produce **identical SQL**; only the arrow on the canvas differs. The tests cannot tell them apart.
@@ -214,6 +214,23 @@ Each session adds its entry here: what was finished, what was left, any test mar
   - Things the helpers wait for, found by stress runs: mxgraph's hover tooltip (a `div` in `<body>`, so canvas lookups are scoped to `data-testid="canvas"`), the accordion animation (`document.getAnimations()` plus a stable position before clicking a sidebar button), and mxgraph context menus, which Escape does not close (a click on empty canvas does).
   - Locators the tests depend on, besides the test ids: the ids `#nameInput`, `#typeSelect`, `#primaryKeyCheckbox`; the form labels "Nazwa kolumny", "Klucz główny", "Unique", "Not Null"; the texts "Plik", "Generuj sql", "Encje", "Relacje" and "Zapisz"; `role=dialog` with heading "Kod sql", a textbox and a button named "Close" (`aria-label`).
 
-  **Please check by hand:** the arrow shapes of the four relation types (bug 3 above: the tests only compare SQL; screenshots `04` and `05` show 1:N and inheritance), and whether bugs 1 and 2 are known to you.
+  **Please check by hand:** the arrow shapes of the four relation types (the tests only compare SQL and icons; screenshots `04` and `05` show 1:N and inheritance).
+- Session 1b: **done** (2026-12-15). Steps 1–7 finished, nothing left over. No test is `fixme`.
+
+  **Result.** 23 tests (one new). Each bug's test was changed first and failed against the unfixed build, then passed after the fix. After the last change: type-check clean, and three full runs in a row, each 23 passed, 5 skipped (about 17 s). The new and changed tests also passed 140 runs at 20 workers.
+
+  **Fixes and the assertions they changed.** Each assertion changed because the intended behaviour changed, as agreed with the user, not to make a failing test pass. Each changed snapshot was edited by hand from the old one and then confirmed by the fixed app.
+  1. Foreign-key column deleted with "Usuń kolumnę": `ContextMenu.deleteCell` now removes it from the table model too, and the `REMOVE_CELLS` listener skips a foreign-key column no longer in the diagram. `04-context-menu` "foreign key menu": expects no console errors (was exactly one `TypeError`). Snapshot `foreign-key-deleted.sql` lost the `ColumnName_FK` column and its `ALTER TABLE`.
+  2. Inheritance relation removed: the `REMOVE_CELLS` listener clears the child's `parent` when an inheritance edge goes, whether the relation or either table was deleted. The workaround in `ContextMenu.deleteCell` (emptying a deleted table's columns) was removed; "deleting the parent table of an inheritance pair" still passes unchanged without it. Snapshot `inheritance-relation-deleted.sql`: Employee keeps only `ColumnId`.
+  3. One-to-one: the foreign-key column is `UNIQUE` (`Utility.isOneToOneRelation`). Snapshot `one-to-one.sql` gained `UNIQUE`. The 1:1 and 1:N test checks one unique icon for 1:1 and none for 1:N.
+  4. The foreign-key icon's alt text is "foreign key". The same test now counts 2 "primary key" icons and 1 "foreign key" icon (was 3 "primary key").
+  5. The SQL modal opens with `class: 'modal-lg'` and `.textarea` has `width: 100%`. New assertion in `02-tables-and-sql`: the text area lies between the heading's left edge and the Close button's right edge (it overflowed by about 140px before). Reference screenshot `03-sql-modal.png` was retaken and checked by eye.
+  6. Inheritance cycles: before, the reverse relation was created and generating the SQL failed with `RangeError: Maximum call stack size exceeded` in `Table.generateSql` (seen in the old build). `addEdge` now walks the new parent's chain and refuses the relation with the alert "Relacja dziedziczenia nie może tworzyć cyklu". New test in `05-relations`; it reuses the `inheritance.sql` snapshot. Only the two-table cycle is tested; longer chains are refused by the same loop but have no test.
+
+  **Also changed:** test comments no longer carry scenario numbers or fix history (user's request). The coverage table above still maps scenarios to spec files.
+
+  **For Session 2:** the "do not change behaviour" rule now applies to the fixed app. The ported `settings.ts`, `context-menu.ts`, `utility.ts`, `app.component.ts` and `app.component.css` must keep these fixes, including `modal-lg` with the ngx-bootstrap 22 modal service.
+
+  **Please check by hand:** the larger SQL modal (screenshot `03`), and whether the Polish wording of the new cycle alert suits you.
 - Session 2: not started
 - Session 3: not started
