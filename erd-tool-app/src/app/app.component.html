@@ -9,7 +9,7 @@
       </a>
       <ul *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-alignment">
         <li role="menuitem">
-          <a class="dropdown-item" href="#" (click)="openModal(template)">Generuj sql</a>
+          <a class="dropdown-item" href="#" (click)="$event.preventDefault(); openModal(template)">Generuj sql</a>
         </li>
         <ng-template #template>
           <div class="modal-header">
