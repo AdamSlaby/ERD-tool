@@ -44,7 +44,7 @@ export abstract class Styles {
   public static setOneToOneEdgeStyle(graph) {
     const edge = graph.stylesheet.getDefaultEdgeStyle();
 
-    this.setTypicalEdgeStyle(graph, edge);
+    this.setTypicalEdgeStyle(edge);
     edge[mxConstants.STYLE_ENDARROW] = 'none';
     edge[mxConstants.STYLE_STARTARROW] = 'none';
     edge[mxConstants.STYLE_ENDFILL] = '1';
@@ -54,7 +54,7 @@ export abstract class Styles {
   public static setOneToManyEdgeStyle(graph) {
     const edge = graph.stylesheet.getDefaultEdgeStyle();
 
-    this.setTypicalEdgeStyle(graph, edge);
+    this.setTypicalEdgeStyle(edge);
     edge[mxConstants.STYLE_ENDARROW] = 'none';
     edge[mxConstants.STYLE_STARTARROW] = 'oneToMany';
     edge[mxConstants.STYLE_ENDFILL] = '1';
@@ -64,7 +64,7 @@ export abstract class Styles {
   public static setManyToManyEdgeStyle(graph) {
     const edge = graph.stylesheet.getDefaultEdgeStyle();
 
-    this.setTypicalEdgeStyle(graph, edge);
+    this.setTypicalEdgeStyle(edge);
     edge[mxConstants.STYLE_ENDARROW] = 'oneToMany';
     edge[mxConstants.STYLE_STARTARROW] = 'oneToMany';
     edge[mxConstants.STYLE_ENDFILL] = '1';
@@ -74,14 +74,14 @@ export abstract class Styles {
   public static setInheritanceEdgeStyle(graph) {
     const edge = graph.stylesheet.getDefaultEdgeStyle();
 
-    this.setTypicalEdgeStyle(graph, edge);
+    this.setTypicalEdgeStyle(edge);
     edge[mxConstants.STYLE_ENDARROW] = 'block';
     edge[mxConstants.STYLE_ENDFILL] = '0';
     edge[mxConstants.STYLE_ENDSIZE] = '16';
     edge[mxConstants.STYLE_STARTARROW] = 'none';
   }
 
-  private static setTypicalEdgeStyle(graph, edge) {
+  private static setTypicalEdgeStyle(edge) {
     edge[mxConstants.STYLE_LABEL_BACKGROUNDCOLOR] = '#FFFFFF';
     edge[mxConstants.STYLE_STROKECOLOR] = '#000000';
     edge[mxConstants.STYLE_STROKEWIDTH] = '2';

@@ -5,7 +5,7 @@ export abstract class ArrowStyle {
     mxMarker.addMarker(
       'oneToMany',
       // eslint-disable-next-line @typescript-eslint/max-params -- mxMarker.addMarker calls its factory with these arguments; mxgraph defines the signature
-      (canvas, shape, type, endPoint, unitX, unitY, size, source, strokeWidth) => {
+      (canvas, _shape, _type, endPoint, unitX, unitY, size, _source, strokeWidth) => {
         const offsetX = unitX * (size + strokeWidth + 9);
         const offsetY = unitY * (size + strokeWidth + 9);
 

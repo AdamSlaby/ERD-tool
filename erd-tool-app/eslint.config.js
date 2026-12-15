@@ -26,10 +26,21 @@ module.exports = defineConfig([
         { min: 3, properties: 'never', exceptions: ['i', 'j', 'x', 'y', 'dx', 'dy', '_'] },
       ],
       // Unused imports are errors that eslint --fix removes; the plugin's no-unused-vars
-      // takes over the rest of @typescript-eslint/no-unused-vars, with the same defaults.
+      // replaces @typescript-eslint/no-unused-vars.
       '@typescript-eslint/no-unused-vars': 'off',
       'unused-imports/no-unused-imports': 'error',
-      'unused-imports/no-unused-vars': 'error',
+      'unused-imports/no-unused-vars': [
+        'error',
+        {
+          // Every unused parameter is reported, not only those after the last used one.
+          // A leading underscore marks one that is unused on purpose.
+          args: 'all',
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+          destructuredArrayIgnorePattern: '^_',
+        },
+      ],
       'max-depth': ['error', 3],
       'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }],
       '@typescript-eslint/max-params': ['error', { max: 3 }],

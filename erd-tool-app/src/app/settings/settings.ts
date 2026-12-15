@@ -171,7 +171,7 @@ export class Settings {
   }
 
   public setDeletedEdgeListener() {
-    this.graph.addListener(mxEvent.REMOVE_CELLS, (sender, evt) => {
+    this.graph.addListener(mxEvent.REMOVE_CELLS, (_sender, evt) => {
       const cells = evt.getProperty('cells');
 
       for (const cell of cells) {

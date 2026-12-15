@@ -170,7 +170,7 @@ export class AppComponent implements AfterViewInit {
   }
 
   private addSideFormListener() {
-    this.graph.addListener(mxEvent.CLICK, (sender, evt) => {
+    this.graph.addListener(mxEvent.CLICK, (_sender, evt) => {
       const cell = evt.getProperty('cell');
       const event = evt.getProperty('event');
 

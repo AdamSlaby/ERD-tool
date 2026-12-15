@@ -47,7 +47,6 @@ export const test = base.extend<Fixtures>({
   errors: [
     // Naming `dialogs` makes Playwright set it up first, so its alert handler is in place
     // before the page loads. Its value is not needed here.
-    // eslint-disable-next-line unused-imports/no-unused-vars
     async ({ page, dialogs: _dialogs }, use) => {
       const errors: string[] = [];
 
