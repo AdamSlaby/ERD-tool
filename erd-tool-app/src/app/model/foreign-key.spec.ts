@@ -1,0 +1,39 @@
+import { ForeignKey } from './foreign-key';
+
+// Stand-ins for mxgraph cells: generateSql only reads value.name.
+const cell = (name: string): { value: { name: string } } => ({ value: { name } });
+
+describe('ForeignKey.generateSql', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2024-01-01T12:00:00Z'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('names the constraint after the time the foreign key was created', () => {
+    const foreignKey = new ForeignKey(
+      cell('Author'),
+      cell('ColumnId'),
+      cell('Book'),
+      cell('ColumnId_FK'),
+    );
+
+    vi.setSystemTime(new Date('2025-06-01T00:00:00Z'));
+
+    expect(foreignKey.generateSql()).toBe(
+      'ALTER TABLE Book ADD CONSTRAINT 1704110400000_ID FOREIGN KEY (ColumnId_FK) REFERENCES Author(ColumnId);\n\n',
+    );
+  });
+
+  it('uses the current names of the cells', () => {
+    const book = cell('Book');
+    const foreignKey = new ForeignKey(cell('Author'), cell('ColumnId'), book, cell('ColumnId_FK'));
+
+    book.value.name = 'Novel';
+
+    expect(foreignKey.generateSql()).toContain('ALTER TABLE Novel ');
+  });
+});
