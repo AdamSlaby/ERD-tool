@@ -4,10 +4,10 @@
 # release is usually caught and pulled within days.
 minimumReleaseAge: 10080
 
-# The direct dependencies at the exact versions Sessions 1 and 2 were built and
-# tested on, and the exact versions those require. They were published 2026-12-09 and 2026-12-10 and all pass the
-# 7 days by 2026-12-17, after which these entries can go. Exempting exact
-# versions keeps the rule for every other version.
+# Exact versions that were locked before they were 7 days old: the direct
+# dependencies and the exact versions those require. All are older than 7 days
+# from 2026-12-17; delete the entries then. Exempting exact versions keeps the
+# rule for every other version.
 minimumReleaseAgeExclude:
   - '@angular/common@22.3.3'
   - '@angular/compiler@22.3.3'
@@ -33,8 +33,7 @@ minimumReleaseAgeExclude:
 engineStrict: true
 
 # Install scripts of dependencies do not run unless listed here as true.
-# Each package below has one; none is needed for the build or the tests
-# (checked on 2026-12-15, see the Session 3 entry in MIGRATION_PLAN.md).
+# Each package below has one; none is needed for the build or the tests.
 allowBuilds:
   '@parcel/watcher': false
   esbuild: false

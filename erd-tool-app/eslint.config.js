@@ -18,10 +18,9 @@ module.exports = defineConfig([
     processor: angular.processInlineTemplates,
     plugins: { '@stylistic': stylistic, 'unused-imports': unusedImports },
     rules: {
-      // The project's own rules (chosen 2026-12-15, see MIGRATION_PLAN.md, Session 3).
       curly: ['error', 'all'],
-      // Names say what they hold (user's rule, 2026-12-15). Allowed short names: loop indexes,
-      // coordinates and offsets, and _ for a value that is deliberately ignored.
+      // Names say what they hold. Allowed short names: loop indexes, coordinates and
+      // offsets, and _ for a value that is deliberately ignored.
       'id-length': [
         'error',
         { min: 3, properties: 'never', exceptions: ['i', 'j', 'x', 'y', 'dx', 'dy', '_'] },
@@ -55,8 +54,7 @@ module.exports = defineConfig([
         { blankLine: 'always', prev: ['if', 'for', 'const', 'let', 'var'], next: '*' },
         { blankLine: 'any', prev: ['const', 'let', 'var'], next: ['const', 'let', 'var'] },
       ],
-      // Off until Session 4 types mxgraph: today every graph, cell and cell value is
-      // any, and adding types only to satisfy this rule would be thrown away there.
+      // Off while mxgraph is untyped: every graph, cell and cell value is any.
       '@typescript-eslint/no-explicit-any': 'off',
       '@angular-eslint/directive-selector': [
         'error',
