@@ -72,12 +72,4 @@ export class Column implements SqlGeneratorStrategy {
 
     return col;
   }
-
-  private isPrimaryKey(): boolean {
-    return this.primaryKey;
-  }
-
-  private isForeignKey(): boolean {
-    return !this.foreignKey;
-  }
 }

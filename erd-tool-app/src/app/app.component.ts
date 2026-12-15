@@ -63,7 +63,6 @@ export class AppComponent implements AfterViewInit {
   protected chosenTableName: string;
   private graph;
   private model;
-  private isForeignKeyClicked = false;
   protected sqlCode = '';
   protected relation = Relations;
   protected radioModel = 'OneToOne';

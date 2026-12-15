@@ -68,8 +68,4 @@ export class Table implements SqlGeneratorStrategy {
   public clone() {
     return mxUtils.clone(this);
   }
-
-  private deleteAllColumns() {
-    this.columns = [];
-  }
 }
