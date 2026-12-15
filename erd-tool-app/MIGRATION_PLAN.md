@@ -1,0 +1,158 @@
+# Angular 11 → 22 migration plan
+
+This plan is carried out over three separate implementer sessions. Each session starts with no memory of the others, so everything a session needs is in this file. Read the whole file before starting, do only your session, and update the progress log at the bottom before you finish.
+
+## Goal
+
+Move the app from Angular 11 to Angular 22 with no change in behaviour, protected by Playwright tests that are written against the old app first. Then replace the dead tooling (TSLint, Karma, Protractor) with ESLint, oxfmt and Vitest.
+
+## The app in brief
+
+- About 1,400 lines: one component ([src/app/app.component.ts](src/app/app.component.ts)), one directive, and plain TypeScript classes under [src/app](src/app).
+- It is an ERD designer. The user adds tables to a canvas, edits columns in a side form, draws relations between tables, and generates SQL in a modal.
+- The canvas is `mxgraph` 4.2.2. It is not imported as a module: [angular.json](angular.json) loads `src/config/mxgraph-config.js` and `node_modules/mxgraph/javascript/mxClient.js` as global scripts, and copies `node_modules/mxgraph/javascript/src` to `assets/mxgraph`. The code reaches it through `declare var mxSomething: any`.
+- UI is `ngx-bootstrap` 6 (tooltip, accordion, buttons, dropdown, modal) with Bootstrap 4.0.0 CSS loaded from a CDN in [src/index.html](src/index.html), plus Font Awesome icons.
+- UI text is Polish. Keep it as it is.
+- There are no tests of any kind.
+
+## Facts checked on 2026-12-15
+
+- The current app installs and builds on Node 16.20.2 with `npm ci` and `npx ng build`. Output goes to `dist/erd-tool-app`.
+- `nvm` has Node 16.20.2 (the default), 18.20.8 and 22.23.5. Load it with `source ~/.nvm/nvm.sh`.
+- Angular CLI 22 requires Node `^22.22.3 || ^24.15.0 || >=26`, so Node 22.23.5 is enough.
+- `@angular/build` 22.3 requires TypeScript `>=6.0 <6.1`. Do not install TypeScript 7.
+- Latest versions and peer ranges:
+
+| Package | Latest | Requires |
+|---|---|---|
+| `@angular/core` | 22.3.3 | `rxjs ^6.5.3 \|\| ^7.4.0`, `zone.js ~0.15 \|\| ~0.16` |
+| `ngx-bootstrap` | 22.0.1 | Angular `^22.0.0` |
+| `@fortawesome/angular-fontawesome` | 5.1.0 | Angular `^22.0.0` |
+| `angular-eslint` | 22.8.0 | `eslint ^9 \|\| ^10`, `typescript-eslint ^8` |
+| `mxgraph` | 4.2.2 | nothing (abandoned, framework-independent) |
+| `@playwright/test` | 1.66.0 | — |
+| `bootstrap` | 5.3.9 | — |
+| `oxfmt` | 0.83.0 | Node `^20.19.0 \|\| >=22.12.0` |
+
+## Rules for every session
+
+- Work on the branch `angular-22`. Session 1 creates it from `master`. Never commit to `master`.
+- Commit on the branch at the end of each numbered step. Do not push, merge or open a pull request unless the user asks.
+- Another frontend project is being worked on in parallel on this machine. Switch Node only with `nvm use` inside your own shell; never run `nvm alias default` or install global npm packages. Do not use port 4200 for any server (use 4300), and stop only the processes you started.
+- Do not change behaviour. Files under `src/app/model`, `src/app/logic`, `src/app/settings`, `src/app/menu`, `src/app/styles` and `src/app/validator/name-validator.ts` are ported as they are, apart from edits needed to compile.
+- Do not edit a Playwright assertion to make a failing test pass. If a test has to change, write the reason in the progress log.
+- Out of scope for all sessions: replacing `mxgraph` with `@maxgraph/core`, going zoneless or converting to signals, new features, translating the UI.
+
+## Session 1: baseline Playwright tests against the Angular 11 app
+
+The point of this session is a safety net that records what the old app does. Playwright drives a real browser, so the same tests run unchanged against the Angular 22 build later.
+
+1. Create the branch `angular-22` from `master`.
+2. Build the old app: `nvm use 16`, `npm ci`, `npx ng build`.
+3. Create a self-contained Playwright project in `e2e/` with its own `package.json`, installed and run under `nvm use 22`. It is separate because the Angular 11 dependency tree cannot share an install with current Playwright.
+   - The root `.gitignore` (one level above this folder) ignores `erd-tool-app/e2e`, a leftover from Protractor. Remove that line.
+   - Serve the built `dist/erd-tool-app` folder with a static server started from the Playwright `webServer` option. Make the served folder configurable through an environment variable, because Angular 22 writes to a different folder.
+   - Chromium only. If `npx playwright install chromium` reports missing system libraries, stop and ask the user to run `npx playwright install-deps`, which needs `sudo`.
+4. Write the tests listed below. Read [src/app/app.component.html](src/app/app.component.html), [src/app/menu/context-menu.ts](src/app/menu/context-menu.ts) and [src/app/settings/settings.ts](src/app/settings/settings.ts) first to learn the exact behaviour.
+5. Save a few full-page screenshots of the old app (empty canvas, one table with the side form open, the SQL modal) to `e2e/reference-screenshots/`. They are for comparing by eye in Session 2, not for pixel assertions.
+6. Run the suite three times in a row. It must pass every time before the session ends.
+
+### Locator rules
+
+The migration changes Bootstrap 4 to 5 and `ngx-bootstrap` 6 to 22, so class names and generated markup will change.
+
+- Locate by role, label, visible text or element id (`#nameInput`, `#typeSelect`, `#primaryKeyCheckbox`).
+- Never locate by Bootstrap or `ngx-bootstrap` class names such as `.custom-select`, `.close` or `.modal-body`.
+- Where nothing stable exists (the add-table button has only an icon, the relation buttons only images), add a `data-testid` attribute to the template. This is the only change to application source allowed in Session 1.
+- Inside the canvas, `mxgraph` renders SVG with HTML labels. Locate cells by their label text and use `page.mouse` with several steps for drags.
+
+### Scenarios
+
+| # | Scenario | What to assert |
+|---|---|---|
+| 1 | Page loads | Header "ERD designer" is visible, the canvas exists, no console errors and no uncaught page errors |
+| 2 | Add a table | A table "Entity" with a column "ColumnId" appears on the canvas |
+| 3 | Generate SQL for one table | "Plik" → "Generuj sql" opens a modal whose text area holds the SQL. Store the full text as a snapshot |
+| 4 | Duplicate table names | With two tables both named "Entity", "Generuj sql" raises a browser `alert` starting "Nazwy tabel muszą być unikalne" and no modal opens |
+| 5 | Edit a column | Clicking a column opens the side form titled "Tabela Entity". Changing name and type and pressing "Zapisz" updates the canvas label and the generated SQL |
+| 6 | Column name validation | A reserved word (`select`), a name with a space, and an empty name each show their own error message after submit, and the column is not changed |
+| 7 | Primary key checkbox | Ticking "Klucz główny" disables "Unique" and "Not Null" |
+| 8 | Context menus | Right-click on a table and on a column opens the menu, and each menu action does what `context-menu.ts` says (add column, delete, and so on) |
+| 9 | Relations | Two tables with different names, connected by dragging, for each relation type (one to one, one to many, many to many, inheritance). Snapshot the generated SQL for each |
+| 10 | Delete a relation or a table in an inheritance pair | The foreign key column and the SQL update accordingly |
+
+Notes:
+
+- New tables are all placed at the same position. Drag the first one away before adding a second.
+- Tables are renamed by editing the label in place on the canvas.
+- Scenarios 9 and 10 are the hardest because they need precise drags. If one relation type cannot be made reliable after a reasonable effort, mark that test `test.fixme` with a comment and record it in the progress log, so the user knows to check it by hand.
+
+**Done when:** the suite passes three times in a row against the Angular 11 build, and the progress log lists every scenario as covered or `fixme`.
+
+## Session 2: port to Angular 22
+
+Do not step `ng update` through eleven major versions. Generate a fresh Angular 22 project and move the source into it.
+
+1. `nvm use 22`. Add an `.nvmrc` containing `22`.
+2. Generate a new Angular 22 application in a temporary folder outside the repository: CSS styles, no server-side rendering, no routing (the app has no routes), Vitest as the test runner. Check `ng new --help` for the exact flags.
+3. Replace the project configuration with the generated one: `package.json`, `package-lock.json`, `angular.json`, all `tsconfig*.json`, `src/main.ts`, `src/index.html`. Keep the title "Erd designer" and the favicon.
+4. Delete what is obsolete: `tslint.json`, `karma.conf.js`, `browserslist`, `src/test.ts`, `src/polyfills.ts`, `src/environments/`, `src/app/app.module.ts`, `src/app/app-routing.module.ts`.
+5. Restore the `mxgraph` wiring in the new `angular.json`:
+   - `scripts`: `src/config/mxgraph-config.js`, then `node_modules/mxgraph/javascript/mxClient.js`.
+   - `assets`: copy `node_modules/mxgraph/javascript/src` to `assets/mxgraph`. `mxBasePath` in `src/config/mxgraph-config.js` is `assets/mxgraph` and must still resolve.
+   - The images in `src/assets` must still be served under `assets/`. The new scaffold uses a `public/` folder, so either move them to `public/assets/` or keep `src/assets` in the assets list.
+6. Install dependencies: `mxgraph@4.2.2`, `ngx-bootstrap@22`, `bootstrap@5`, `@fortawesome/angular-fontawesome@5` with the Font Awesome core and icon packages its peer range asks for.
+   - Do not carry over `@types/mxgraph` (a GitHub fork) or the `typeRoots` entry in the old `tsconfig.json`.
+   - [src/app/menu/context-menu.ts](src/app/menu/context-menu.ts) has `import {mxgraph} from 'mxgraph'` used only as a type. Make sure it does not pull a second copy of `mxgraph` into the bundle: use `import type` if the package's own typings resolve, otherwise drop the annotation.
+7. Keep zone.js. New Angular projects are zoneless by default, but this app changes component fields from inside `mxgraph` event callbacks (see `addSideFormListener` in `app.component.ts`), and the view only updates because zone.js triggers change detection. Add `zone.js` and `provideZoneChangeDetection()` to the application config. Without it, the side form will not open when a column is clicked.
+8. Convert to standalone: `AppComponent` and the name-validator directive become standalone, and `main.ts` uses `bootstrapApplication`. Check the `ngx-bootstrap` 22 documentation for how its components and providers are imported now, whether `forRoot()` still exists, and whether it needs an animations provider.
+9. Convert `*ngIf` and `*ngFor` in the template to `@if` and `@for`. The CLI has a schematic for this (`ng generate @angular/core:control-flow`).
+10. TypeScript strictness: the code has many untyped parameters and uninitialised fields. Keep the generated `tsconfig` but turn off `noImplicitAny` and `strictPropertyInitialization` (and other strict flags only if they force logic changes). Tightening types is not part of this migration.
+11. Bootstrap 4 → 5 in the template and styles. Move Bootstrap from the CDN link to the `styles` list in `angular.json`. Known class changes in this template:
+
+| Bootstrap 4 | Bootstrap 5 |
+|---|---|
+| `ml-*`, `mr-*`, `pl-*` | `ms-*`, `me-*`, `ps-*` |
+| `custom-select` | `form-select` |
+| `btn-block` | `w-100` |
+| `close` with an `&times;` span | `btn-close` with no content |
+| `pull-left`, `pull-right` | `float-start`, `float-end` |
+
+12. Build with `ng build`, point the Playwright project at the new output folder (Angular 22 writes to `dist/erd-tool-app/browser`), and run the suite.
+13. Compare the running app with `e2e/reference-screenshots/` by eye. Layout should match apart from normal Bootstrap 5 differences. List anything that looks different in the progress log for the user to review.
+
+**Checkpoint:** if the session is running long, a good place to stop is after step 10 with `ng build` passing and scenario 1 green. Record that in the progress log, and the next session continues from step 11.
+
+**Done when:** `ng build` passes with no errors, the whole Playwright suite passes with no edited assertions, and the visual differences are listed.
+
+## Session 3: tooling and unit tests
+
+1. Fold the Playwright project into the main `package.json` so there is a single install. Keep the tests in `e2e/`. Add an `e2e` script that builds and runs the suite.
+2. Add ESLint with `ng add angular-eslint` (flat config). Fix or explicitly disable what it reports. Do not change behaviour to satisfy a rule.
+3. Add `oxfmt` as the formatter, not Prettier, with `format` (`oxfmt`) and `format:check` (`oxfmt --check`) scripts.
+   - Tried on 2026-12-15 with version 0.83.0: it formats this project's TypeScript, CSS and Angular templates, including `@if` and `@for` blocks.
+   - It is still a 0.x release, so pin the exact version in `package.json`. A version bump may reformat files.
+   - Create the config with `oxfmt --init` and make it agree with `.editorconfig` (2 spaces, single quotes in TypeScript).
+   - Make sure no enabled ESLint rule fights the formatter. Turn off any stylistic rule that does.
+   - Recommend the Oxc editor extension in `.vscode/extensions.json` so format-on-save uses the same tool.
+4. Run the formatter over the whole project as one commit that contains nothing else, and add that commit's hash to a `.git-blame-ignore-revs` file.
+5. Add Vitest unit tests for the code that does not need a canvas:
+   - `NameValidator`: length limit of 63, allowed characters, reserved words in any letter case.
+   - `Utility.getSqlRelation`, `isManyToManyRelation`, `isInheritanceRelation`.
+   - `generateSql` on `Column`, `Table`, `ForeignKey` and `Relation`, including an inherited table and an abstract table.
+   - Do not unit test `AppComponent`, `Settings` or `ContextMenu`. They drive `mxgraph`, which needs a real browser, and the Playwright suite already covers them.
+6. Scripts in `package.json` at the end: `start`, `build`, `test`, `lint`, `format`, `format:check`, `e2e`. Remove the stale entries from the root `.gitignore`.
+
+**Done when:** `npm run lint`, `npm run format:check`, `npm test`, `npm run build` and `npm run e2e` all pass on a clean checkout under Node 22.
+
+## After the three sessions
+
+The user reviews the branch, clicks through the app once, and decides when to merge. Possible later work, each its own project: stricter typing, signals and zoneless change detection, moving from `mxgraph` to `@maxgraph/core`, continuous integration.
+
+## Progress log
+
+Each session adds its entry here: what was finished, what was left, any test marked `fixme`, any assertion that had to change and why, and anything the user needs to check by hand.
+
+- Session 1: not started
+- Session 2: not started
+- Session 3: not started
