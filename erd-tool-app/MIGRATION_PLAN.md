@@ -1,10 +1,10 @@
 # Angular 11 → 22 migration plan
 
-This plan is carried out over four separate implementer sessions (plus Session 1b, which was added later). Each session starts with no memory of the others, so everything a session needs is in this file. Read the whole file before starting, do only your session, and update the progress log at the bottom before you finish.
+This plan is carried out over five separate implementer sessions (plus Session 1b, which was added later). Each session starts with no memory of the others, so everything a session needs is in this file. Read the whole file before starting, do only your session, and update the progress log at the bottom before you finish.
 
 ## Goal
 
-Move the app from Angular 11 to Angular 22 with no change in behaviour, protected by Playwright tests that are written against the old app first. Then replace the dead tooling (TSLint, Karma, Protractor) with ESLint, oxfmt and Vitest, and finally make the code pass full TypeScript strict mode with real types.
+Move the app from Angular 11 to Angular 22 with no change in behaviour, protected by Playwright tests that are written against the old app first. Then replace the dead tooling (TSLint, Karma, Protractor) with ESLint, oxfmt and Vitest, make the code pass full TypeScript strict mode with real types, and finally move the component state to signals and drop zone.js.
 
 ## The app in brief
 
@@ -41,7 +41,7 @@ Move the app from Angular 11 to Angular 22 with no change in behaviour, protecte
 - Another frontend project is being worked on in parallel on this machine. Switch Node only with `nvm use` inside your own shell; never run `nvm alias default` or install global npm packages. Do not use port 4200 for any server (use 4300), and stop only the processes you started.
 - Do not change behaviour. Files under `src/app/model`, `src/app/logic`, `src/app/settings`, `src/app/menu`, `src/app/styles` and `src/app/validator/name-validator.ts` are ported as they are, apart from edits needed to compile. Session 3 may refactor them to satisfy its lint rules (parameter objects, an extracted method) and Session 4 changes their types; neither changes their logic.
 - Do not edit a Playwright assertion to make a failing test pass. If a test has to change, write the reason in the progress log.
-- Out of scope for all sessions: replacing `mxgraph` with `@maxgraph/core`, going zoneless or converting to signals, new features, translating the UI.
+- Out of scope for all sessions: replacing `mxgraph` with `@maxgraph/core`, new features, translating the UI. Signals and zoneless change detection belong to Session 5 only; earlier sessions do not start on them.
 
 ## Session 1: baseline Playwright tests against the Angular 11 app
 
@@ -145,7 +145,7 @@ Do not step `ng update` through eleven major versions. Generate a fresh Angular 
 
 1. Fold the Playwright project into the main `package.json` so there is a single install. Keep the tests in `e2e/`. Add an `e2e` script that builds and runs the suite.
 2. Add ESLint with `ng add angular-eslint` (flat config). Fix or explicitly disable what it reports. Do not change behaviour to satisfy a rule. Do not add types to satisfy `@typescript-eslint/no-explicit-any` or the `no-unsafe-*` rules; turn those off in the config with a comment that Session 4 turns them back on.
-   - Turn off `@angular-eslint/prefer-on-push-component-change-detection` for `AppComponent` with a comment: its `Eager` change detection is required until its state moves to signals (see Session 2, finding 1).
+   - Turn off `@angular-eslint/prefer-on-push-component-change-detection` for `AppComponent` with a comment: its `Eager` change detection is required until its state moves to signals in Session 5 (see Session 2, finding 1).
 3. Add the project's own rules, chosen by the user on 2026-12-15. Add `@stylistic/eslint-plugin` for the blank-line rule, because ESLint's own `padding-line-between-statements` is deprecated. The rule names and options below were tried on 2026-12-15 against a copy of the code (ESLint 10.17.0, typescript-eslint 8.76.0, angular-eslint 22.8.0, @stylistic/eslint-plugin 6.1.0). Counts are what each rule reported then.
 
    ```js
@@ -176,7 +176,7 @@ Do not step `ng update` through eleven major versions. Generate a fresh Angular 
    | `prefer-self-closing-tags` | 2 | `eslint --fix` |
    | `explicit-member-accessibility` | 101 | Add `public`, `protected` or `private` by hand (no autofix). Choose the narrowest visibility that compiles: template-bound members of `AppComponent` must be at least `protected`. |
    | `member-ordering` | 4 | Move members: `graphContainer` above the constructor in `AppComponent`; `getCellType` above the private methods in `ContextMenu`; `validate` and `isNameReserved` above the private method in `NameValidator`. |
-   | `prefer-inject` | 1 | `AppComponent`: `private readonly modalService = inject(BsModalService)` instead of constructor injection. |
+   | `prefer-inject` | 1 | `AppComponent`: `private readonly modalService = inject(BsModalService)` instead of constructor injection (`ng generate @angular/core:inject` does it). |
    | `max-depth` (3) | 1 | `AppComponent.isErdValid` nests four levels: move the per-table column check into a private method. |
    | `max-params` (3) | 5 | `Utility.getSqlRelation` (5 parameters) and the `ForeignKey` and `Relation` constructors (4 each) take one parameter object instead. Two signatures are dictated by mxgraph and cannot change: the `graph.addEdge` override in `settings.ts` (5) and the marker callback in `arrow-style.ts` (10). Disable the rule on those two lines with a comment naming the mxgraph API. |
    | `explicit-function-return-type` | 60 | Not in this session: most of the missing return types are mxgraph objects, which only get types in Session 4. Session 4 turns it on. |
@@ -187,6 +187,7 @@ Do not step `ng update` through eleven major versions. Generate a fresh Angular 
    - Tried on 2026-12-15 with version 0.83.0: it formats this project's TypeScript, CSS and Angular templates, including `@if` and `@for` blocks.
    - It is still a 0.x release, so pin the exact version in `package.json`. A version bump may reformat files.
    - Create the config with `oxfmt --init` and make it agree with `.editorconfig` (2 spaces, single quotes in TypeScript).
+   - Turn on import sorting (the user's choice): `"sortImports": true` in `.oxfmtrc.json`. It is off by default. Tried on 2026-12-15 on a copy of `app.component.ts`, the defaults give packages first, sorted alphabetically, then a blank line, then the app's own relative imports, sorted alphabetically. Keep the defaults, including `sortSideEffects: false`. Do not enable an ESLint import-order rule as well, because the two would fight.
    - Make sure no enabled ESLint rule fights the formatter. Turn off any stylistic rule that does.
    - Recommend the Oxc editor extension in `.vscode/extensions.json` so format-on-save uses the same tool.
 5. Run the formatter over the whole project as one commit that contains nothing else, and add that commit's hash to a `.git-blame-ignore-revs` file.
@@ -221,7 +222,7 @@ The error count understates the work. The code reaches mxgraph through 19 `decla
 - Change types, not logic. A refactor that only moves code to help the types (for example, a typed accessor for `cell.value`) is fine. A change to what the code does is not.
 - If typing reveals a real bug, do not fix it in passing. Write a test that shows it, record it in the progress log, and ask the user, as in Session 1b.
 - No `as any`, `@ts-ignore` or `// eslint-disable` without a comment that explains why the type cannot be expressed. `@ts-expect-error` is preferred to `@ts-ignore`, because it fails once the error goes away. A non-null assertion (`!`) needs a comment saying what guarantees the value.
-- Do not convert to signals or zoneless (still out of scope). Use `@ViewChild(…, {static: true})` and plain fields.
+- Do not convert to signals or zoneless; that is Session 5. Use `@ViewChild(…, {static: true})` and plain fields.
 
 **Steps**
 1. Add `@typed-mxgraph/typed-mxgraph@1.0.8` as an exact devDependency. Write `src/mxgraph-globals.d.ts`. It declares, in `declare global`, the globals the app uses (`mxGraph`, `mxEditor`, `mxCell`, `mxGeometry`, `mxRectangle`, `mxEvent`, `mxUtils`, `mxConstants`, `mxPerimeter`, `mxEdgeStyle`, `mxStackLayout`, `mxMarker`, `mxBasePath`), typed from the package: `const mxGraph: typeof import('mxgraph').mxGraph`, and so on. Delete every `declare var mx…: any`. Check that the built `main` bundle has not grown and contains no mxgraph code.
@@ -237,9 +238,31 @@ The error count understates the work. The code reaches mxgraph through 19 `decla
 
 **Done when:** `tsconfig.json` sets no strict flag to `false`, `strictTemplates` is on, `grep -rnE "declare var|: any\b|as any|@ts-ignore" src/app` finds nothing without an explanatory comment, the ESLint `any` rules are on and pass, `npm test` and `npm run build` pass, and the Playwright suite passes three times in a row with no edited assertions.
 
+## Session 5: signals and zoneless change detection
+
+Added on 2026-12-15 at the user's request. Move the component's state to signals, then drop zone.js. This removes the workaround from Session 2: `AppComponent` runs `ChangeDetectionStrategy.Eager` under zone.js only because mxgraph callbacks change plain fields that Angular cannot see. Behaviour does not change. The Playwright suite already caught exactly this kind of breakage once (Session 2, finding 1), so it is the main safety net.
+
+**What changes and what does not.** Checked on 2026-12-15 against the Session 2 code:
+- Set from mxgraph callbacks (`addSideFormListener`) and shown in the template: `isColumnClicked`, `column` and `chosenTableName`. These must become signals.
+- `sqlCode` is built step by step in `generateSql()` before the modal opens. Build the text in a local variable and set a signal once.
+- `radioModel` is only changed by `[(ngModel)]` in the template, and template events still trigger change detection without zone.js. It can stay a plain field; make it a signal only if that reads better.
+- `modalRef`, `graph`, `model`, `settings`, `editor` and `chosenCell` are never shown in the template. Keep them as plain fields (private where the Session 3 visibility rule allows).
+- `faTable`, `faProjectDiagram`, `columnTypes` and `relation` are constants: `protected readonly`, not signals.
+- The side form keeps its template-driven form (`ngModel`). Signal Forms are not part of this session.
+
+**Steps**
+1. `@ViewChild('graphContainer')` becomes `viewChild.required<ElementRef<HTMLDivElement>>('graphContainer')`. Use `ng generate @angular/core:signal-queries-migration`, then check the result by hand.
+2. Move the side form state to signals. One way that keeps the template simple is a single `selection = signal<{ cell, tableName, column } | null>(null)`, with `isColumnClicked` as `computed(() => this.selection() !== null)`. The form edits the `Column` clone in place through `[(ngModel)]`, as it does now. Inside `@if (selection(); as sel)` the bindings become `sel.column.name` and so on. Any equivalent shape is fine, if what is shown and saved stays the same.
+3. `sqlCode` becomes a signal set once per `openModal`. The modal template reads `sqlCode()`. The text area's leading and trailing whitespace is part of the SQL snapshots: keep the template text around `{{ sqlCode() }}` exactly as it is.
+4. Go zoneless: replace `provideZoneChangeDetection()` with `provideZonelessChangeDetection()` in `app.config.ts`. Remove `zone.js` from the `polyfills` in `angular.json` and from `package.json`. Remove `changeDetection: ChangeDetectionStrategy.Eager` from `AppComponent`, and the Session 3 ESLint exception for `prefer-on-push-component-change-detection`. Update the comments that explain the old setup.
+5. Find what the suite might miss: in the development configuration only, add `provideCheckNoChangesConfig({ exhaustive: true, interval: 500 })` (developer preview since Angular 20.0). It reports, as a console error, any binding that changed without Angular being told. Run the whole suite against a development build: the suite fails on any console error. Fix each report with a signal, not by marking the component for check. Remove the provider again, or keep it in the development configuration only, and record which.
+6. Run `npm run lint`, `npm test`, `npm run build`, and the Playwright suite three times in a row against the production build.
+
+**Done when:** zone.js is gone from `package.json`, `angular.json` and the bundle, `AppComponent` uses the default `OnPush`, a development build with the exhaustive no-changes check passes the whole suite with no console errors, and lint, unit tests, the production build and three Playwright runs in a row all pass with no edited assertions.
+
 ## After the sessions
 
-The user reviews the branch, clicks through the app once, and decides when to merge. Possible later work, each its own project: signals and zoneless change detection, moving from `mxgraph` to `@maxgraph/core`, continuous integration.
+The user reviews the branch, clicks through the app once, and decides when to merge. Possible later work, each its own project: moving from `mxgraph` to `@maxgraph/core`, Signal Forms for the side form, continuous integration.
 
 ## Progress log
 
@@ -342,3 +365,4 @@ Each session adds its entry here: what was finished, what was left, any test mar
   - `npm start` (`ng serve`) uses Angular's default port 4200, which the other project on this machine also uses.
 - Session 3: not started
 - Session 4: not started
+- Session 5: not started
