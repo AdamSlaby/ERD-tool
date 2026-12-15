@@ -1,0 +1,36 @@
+import { defineConfig, devices } from '@playwright/test';
+import * as path from 'path';
+
+// Folder with the built app. Angular 11 writes to dist/erd-tool-app;
+// Angular 22 writes to dist/erd-tool-app/browser. Override with E2E_APP_DIR.
+const appDir = path.resolve(__dirname, process.env.E2E_APP_DIR ?? '../dist/erd-tool-app');
+
+// Port 4200 is reserved for another project on this machine. Never reuse a server
+// already listening on the port: it might not be ours.
+const port = Number(process.env.E2E_PORT ?? 4300);
+const baseURL = `http://127.0.0.1:${port}`;
+
+export default defineConfig({
+  testDir: './tests',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: 0,
+  reporter: [['list']],
+  use: {
+    baseURL,
+    trace: 'retain-on-failure',
+    viewport: { width: 1600, height: 1000 },
+  },
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 1000 } },
+    },
+  ],
+  webServer: {
+    command: `npx http-server "${appDir}" -p ${port} -a 127.0.0.1 -c-1 --silent`,
+    url: baseURL,
+    reuseExistingServer: false,
+    timeout: 30_000,
+  },
+});
