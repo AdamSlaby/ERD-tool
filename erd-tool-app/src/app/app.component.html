@@ -3,7 +3,7 @@
   <header class="row bg-primary mb-2">
     <fa-icon [icon]="faProjectDiagram" size="2x" class="p-3"></fa-icon>
     <h3 class="my-auto">ERD designer</h3>
-    <div class="ml-3 navbar" dropdown placement="bottom right">
+    <div class="ms-3 navbar" dropdown placement="bottom right">
       <a dropdownToggle class="dropdown-toggle my-auto menu-item" aria-controls="dropdown-alignment">
         Plik <span class="caret"></span>
       </a>
@@ -13,10 +13,8 @@
         </li>
         <ng-template #template>
           <div class="modal-header">
-            <h4 class="modal-title pull-left">Kod sql</h4>
-            <button type="button" class="close pull-right" aria-label="Close" (click)="modalRef.hide()">
-              <span aria-hidden="true">&times;</span>
-            </button>
+            <h4 class="modal-title float-start">Kod sql</h4>
+            <button type="button" class="btn-close float-end" aria-label="Close" (click)="modalRef.hide()"></button>
           </div>
           <div class="modal-body">
             <textarea disabled class="textarea" cols="65" rows="32">
@@ -30,7 +28,7 @@
 
   <section>
     <div class="row">
-      <div class="col-2 pl-0">
+      <div class="col-2 ps-0">
         <accordion [isAnimated]="true">
           <accordion-group heading="Encje">
             <button class="btn" (click)="addTableToGraph()" tooltip="Encja" data-testid="add-table">
@@ -39,12 +37,12 @@
           </accordion-group>
           <accordion-group heading="Relacje">
             <div class="btn-group">
-              <label class="btn btn-light mr-2" (click)="changeRelationType(relation.ONE_TO_ONE)" data-testid="relation-one-to-one"
+              <label class="btn btn-light me-2" (click)="changeRelationType(relation.ONE_TO_ONE)" data-testid="relation-one-to-one"
                 [(ngModel)]="radioModel" btnRadio="OneToOne" tabindex="0"
                 tooltip="Jeden do jeden">
                 <img alt="one-to-one" src="assets/one-to-one.svg" width="50px" height="50px"/>
               </label>
-              <label (click)="changeRelationType(relation.ONE_TO_MANY)" class="btn btn-light mr-2" btnRadio="OneToMany" data-testid="relation-one-to-many"
+              <label (click)="changeRelationType(relation.ONE_TO_MANY)" class="btn btn-light me-2" btnRadio="OneToMany" data-testid="relation-one-to-many"
                 tabindex="0"
                 [(ngModel)]="radioModel"
                 tooltip="Jeden do wielu">
@@ -110,7 +108,7 @@
             }
             <label class="col-form-label"
             for="typeSelect">Typ kolumny</label>
-            <select id="typeSelect" class="custom-select" [(ngModel)]="column.type" name="columnType">
+            <select id="typeSelect" class="form-select" [(ngModel)]="column.type" name="columnType">
               @for (type of columnTypes; track type) {
                 <option [selected]="type == column.type"
                 >{{type}}</option>
@@ -145,7 +143,7 @@
                 [checked]="column.notNull"/>
               <label class="form-check-label" for="notNullCheckbox">Not Null</label>
             </div>
-            <input type="submit" class="btn btn-primary btn-block mt-2" value="Zapisz">
+            <input type="submit" class="btn btn-primary w-100 mt-2" value="Zapisz">
           </form>
         </div>
       }
