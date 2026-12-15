@@ -1,5 +1,4 @@
 import {Type} from '../enums/type.enum';
-import {mxgraph} from 'mxgraph';
 import {Column} from '../model/column';
 import {CellType} from '../enums/cell-type.enum';
 import {Utility} from '../logic/utility';
@@ -7,7 +6,7 @@ import {Utility} from '../logic/utility';
 export class ContextMenu {
   graph;
 
-  constructor(graph: mxgraph.mxGraph) {
+  constructor(graph) {
     this.graph = graph;
   }
 
