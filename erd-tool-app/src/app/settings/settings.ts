@@ -94,6 +94,13 @@ export class Settings {
         edge.value = new Relation(source, target, firstPrimaryKey, secondPrimaryKey);
         return this.graph.addCell(edge, parent, index, source, target);
       } else if (Utility.isInheritanceRelation(this.graph.stylesheet.getDefaultEdgeStyle())) {
+        // Walk up from the new parent: reaching the child would close a cycle.
+        for (let ancestor = target.value; ancestor != null; ancestor = ancestor.parent) {
+          if (ancestor === source.value) {
+            mxUtils.alert('Relacja dziedziczenia nie może tworzyć cyklu');
+            return null;
+          }
+        }
         source.value.parent = target.value;
         edge.value = 'Inheritance';
         edge.setStyle(style.toString());

@@ -199,6 +199,24 @@ async function personAndEmployee(page: Page) {
   await connectTables(page, 'Employee', 'Person');
 }
 
+// Added in Session 1b: before, the reverse relation was created, and generating the SQL
+// recursed forever (Table.generateSql follows Table.parent).
+test('an inheritance relation that would make a cycle shows an alert and is not created', async ({
+  page,
+  errors,
+  dialogs,
+}) => {
+  await personAndEmployee(page);
+  // Employee inherits from Person; Person inheriting from Employee would close a cycle.
+  await connectTables(page, 'Person', 'Employee');
+  await expect.poll(() => dialogs.length).toBe(1);
+  expect(dialogs[0]).toBe('alert: Relacja dziedziczenia nie może tworzyć cyklu');
+
+  // The SQL is that of the single Employee -> Person relation.
+  expect(await generateSql(page)).toMatchSnapshot('inheritance.sql');
+  expect(errors).toEqual([]);
+});
+
 test('deleting the parent table of an inheritance pair', async ({ page, errors }) => {
   await personAndEmployee(page);
   await openTableMenu(page, 'Person');
