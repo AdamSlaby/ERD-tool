@@ -1,7 +1,8 @@
 import { ForeignKey } from './foreign-key';
 
-// Stand-ins for mxgraph cells: generateSql only reads value.name.
-const cell = (name: string): { value: { name: string } } => ({ value: { name } });
+// Stand-ins for mxgraph cells: generateSql only reads value.name. mxgraph is not loaded in
+// unit tests, so a real mxCell cannot be made here.
+const cell = (name: string): mxCell => ({ value: { name } }) as unknown as mxCell;
 
 describe('ForeignKey.generateSql', () => {
   beforeEach(() => {

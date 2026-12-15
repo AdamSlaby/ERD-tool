@@ -1,3 +1,4 @@
+import { Utility } from '../logic/utility';
 import { Column } from './column';
 import { SqlGeneratorStrategy } from './sql-generator-strategy';
 
@@ -38,9 +39,9 @@ export class Table implements SqlGeneratorStrategy {
     const columnObject = new Column('ColumnId');
     const column = columnObject.getDefaultColumnCell().clone();
 
-    column.value.primaryKey = true;
+    Utility.columnOf(column).primaryKey = true;
     table.insert(column);
-    this.addColumn(column.value);
+    this.addColumn(Utility.columnOf(column));
 
     return table;
   }

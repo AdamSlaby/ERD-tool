@@ -1,6 +1,7 @@
 import { CellType } from '../enums/cell-type.enum';
 import { Type } from '../enums/type.enum';
 import { Utility } from '../logic/utility';
+import { INHERITANCE } from '../model/cell-value';
 import { Column } from '../model/column';
 
 export class ContextMenu {
@@ -39,24 +40,26 @@ export class ContextMenu {
     menu.addItem('Dodaj kolumnę', 'assets/add.png', () => this.addNewColumn(cell));
 
     if (this.checkInheritanceRelation(cell)) {
-      menu.addItem('Ustaw abstrakcję', this.setPropertyIcon(cell.value.isAbstract), () =>
+      menu.addItem('Ustaw abstrakcję', this.setPropertyIcon(Utility.tableOf(cell).isAbstract), () =>
         this.setAbstract(cell),
       );
     }
   }
 
   private defineColumnMenu(menu, cell) {
+    const column = Utility.columnOf(cell);
+
     menu.addItem('Dodaj kolumnę', 'assets/add.png', () => this.addNewColumn(cell));
     menu.addItem('Usuń kolumnę', 'assets/delete.png', () => this.deleteCell(cell));
-    menu.addItem('Primary key', this.setPropertyIcon(cell.value.primaryKey), () =>
+    menu.addItem('Primary key', this.setPropertyIcon(column.primaryKey), () =>
       this.changeColumnType(cell, Type.PRIMARY_KEY),
     );
 
-    if (!cell.value.primaryKey) {
-      menu.addItem('Unique', this.setPropertyIcon(cell.value.unique), () =>
+    if (!column.primaryKey) {
+      menu.addItem('Unique', this.setPropertyIcon(column.unique), () =>
         this.changeColumnType(cell, Type.UNIQUE),
       );
-      menu.addItem('Not null', this.setPropertyIcon(cell.value.notNull), () =>
+      menu.addItem('Not null', this.setPropertyIcon(column.notNull), () =>
         this.changeColumnType(cell, Type.NOT_NULL),
       );
     }
@@ -75,7 +78,7 @@ export class ContextMenu {
 
       for (const column of referenceColumns) {
         menu.addItem(
-          column.value.name,
+          Utility.columnOf(column).name,
           this.setReferenceColumnIcon(cell, column),
           () => this.changeReferenceColumn(cell, column),
           referenceColumnSubmenu,
@@ -95,14 +98,14 @@ export class ContextMenu {
     if (cellType === CellType.COLUMN || cellType === CellType.FOREIGN_KEY) {
       const tableCell = Utility.getTableCell(this.graph, cell);
 
-      tableCell.value.deleteColumn(cell.value);
+      Utility.tableOf(tableCell).deleteColumn(Utility.columnOf(cell));
     }
 
     this.graph.removeCells(array);
   }
 
   private changeColumnType(cell, type: Type) {
-    const value = cell.value;
+    const value = Utility.columnOf(cell);
 
     switch (type) {
       case Type.NOT_NULL:
@@ -125,7 +128,7 @@ export class ContextMenu {
     const columnObject = new Column('ColumnName');
 
     columnObject.type = 'VARCHAR(255)';
-    parent.value.addColumn(columnObject);
+    Utility.tableOf(parent).addColumn(columnObject);
 
     const column = columnObject.getDefaultColumnCell();
 
@@ -140,14 +143,16 @@ export class ContextMenu {
   private changeReferenceColumn(cell, referenceColumn) {
     this.graph.getModel().beginUpdate();
     try {
-      cell.value.foreignKey.referenceColumn = referenceColumn;
-      cell.value.type = referenceColumn.value.type;
-      cell.value.name = referenceColumn.value.name + '_FK';
+      const column = Utility.columnOf(cell);
+
+      column.foreignKey.referenceColumn = referenceColumn;
+      column.type = Utility.columnOf(referenceColumn).type;
+      column.name = Utility.columnOf(referenceColumn).name + '_FK';
 
       const connections = this.graph.getModel().getConnections(cell);
 
       this.graph.getModel().setTerminals(connections[0], cell, referenceColumn);
-      this.graph.getModel().setValue(cell, cell.value);
+      this.graph.getModel().setValue(cell, column);
     } finally {
       this.graph.getModel().endUpdate();
     }
@@ -162,7 +167,7 @@ export class ContextMenu {
   }
 
   private setReferenceColumnIcon(cell, column) {
-    if (cell.value.foreignKey.referenceColumn === column) {
+    if (Utility.columnOf(cell).foreignKey.referenceColumn === column) {
       return 'assets/correct.png';
     } else {
       return 'assets/wrong.png';
@@ -173,7 +178,7 @@ export class ContextMenu {
     if (
       !this.graph.isSwimlane(cell) &&
       !this.graph.getModel().isEdge(cell) &&
-      !cell.value.foreignKey
+      !Utility.columnOf(cell).foreignKey
     ) {
       return CellType.COLUMN;
     }
@@ -181,7 +186,7 @@ export class ContextMenu {
     if (
       !this.graph.isSwimlane(cell) &&
       !this.graph.getModel().isEdge(cell) &&
-      cell.value.foreignKey
+      Utility.columnOf(cell).foreignKey
     ) {
       return CellType.FOREIGN_KEY;
     }
@@ -194,7 +199,7 @@ export class ContextMenu {
   }
 
   private setAbstract(cell) {
-    cell.value.setAbstract();
+    Utility.tableOf(cell).setAbstract();
 
     const primaryKey = Utility.getTablePrimaryKey(this.graph, cell);
 
@@ -206,7 +211,7 @@ export class ContextMenu {
     let hasInheritance = false;
 
     connections.forEach((con) => {
-      if (con.value === 'Inheritance') {
+      if (Utility.edgeValueOf(con) === INHERITANCE) {
         hasInheritance = true;
       }
     });

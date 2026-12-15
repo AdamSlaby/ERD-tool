@@ -1,7 +1,9 @@
 import { Utility } from '../logic/utility';
+import { INHERITANCE } from '../model/cell-value';
 import { Column } from '../model/column';
 import { ForeignKey } from '../model/foreign-key';
 import { Relation } from '../model/relation';
+import { Table } from '../model/table';
 import { NameValidator } from '../validator/name-validator';
 
 export class Settings {
@@ -39,20 +41,25 @@ export class Settings {
   public setLogicForCellValueChanged() {
     this.graph.getModel().valueForCellChanged = (cell, value) => {
       if (value.name != null) {
-        if (NameValidator.validate(value.name)) {
-          cell.value.setFields(value);
+        // The side form saved a whole column.
+        const column = Utility.columnOf(cell);
 
-          return cell.value;
+        if (NameValidator.validate(value.name)) {
+          column.setFields(value);
+
+          return column;
         }
 
-        return cell.value;
+        return column;
       } else {
-        const oldName = cell.value.name;
+        // A table or column name edited in place on the canvas.
+        const named = Utility.valueOf(cell) as Table | Column;
+        const oldName = named.name;
 
         if (value === '' || !NameValidator.validate(value)) {
-          cell.value.name = oldName;
+          named.name = oldName;
         } else {
-          cell.value.name = value;
+          named.name = value;
         }
 
         return oldName;
@@ -81,7 +88,7 @@ export class Settings {
     // eslint-disable-next-line @typescript-eslint/max-params -- overrides mxGraph.addEdge(edge, parent, source, target, index), whose signature mxgraph defines
     this.graph.addEdge = (edge, parent, source, target, index) => {
       if (Utility.isManyToManyRelation(this.graph.stylesheet.getDefaultEdgeStyle())) {
-        if (source.value.isAbstract || target.value.isAbstract) {
+        if (Utility.tableOf(source).isAbstract || Utility.tableOf(target).isAbstract) {
           mxUtils.alert('Żadna z tabel nie może być abstrakcyjna');
 
           return null;
@@ -107,21 +114,25 @@ export class Settings {
         return this.graph.addCell(edge, parent, index, source, target);
       } else if (Utility.isInheritanceRelation(this.graph.stylesheet.getDefaultEdgeStyle())) {
         // Walk up from the new parent: reaching the child would close a cycle.
-        for (let ancestor = target.value; ancestor != null; ancestor = ancestor.parent) {
-          if (ancestor === source.value) {
+        for (
+          let ancestor: Table | null = Utility.tableOf(target);
+          ancestor != null;
+          ancestor = ancestor.parent
+        ) {
+          if (ancestor === Utility.tableOf(source)) {
             mxUtils.alert('Relacja dziedziczenia nie może tworzyć cyklu');
 
             return null;
           }
         }
 
-        source.value.parent = target.value;
-        edge.value = 'Inheritance';
+        Utility.tableOf(source).parent = Utility.tableOf(target);
+        edge.value = INHERITANCE;
         edge.setStyle(style.toString());
 
         return this.graph.addCell(edge, parent, index, source, target);
       } else {
-        if (source.value.isAbstract || target.value.isAbstract) {
+        if (Utility.tableOf(source).isAbstract || Utility.tableOf(target).isAbstract) {
           mxUtils.alert('Żadna z tabel nie może być abstrakcyjna');
 
           return null;
@@ -139,11 +150,13 @@ export class Settings {
         try {
           const column1 = this.graph.getModel().cloneCell(new Column('').getDefaultColumnCell());
 
-          column1.value.name = primaryKey.value.name + '_FK';
-          column1.value.type = primaryKey.value.type;
+          const foreignKeyColumn = Utility.columnOf(column1);
+
+          foreignKeyColumn.name = Utility.columnOf(primaryKey).name + '_FK';
+          foreignKeyColumn.type = Utility.columnOf(primaryKey).type;
           // One to one: each row of the target may be referenced by at most one row.
-          column1.value.unique = Utility.isOneToOneRelation(style);
-          column1.value.foreignKey = new ForeignKey({
+          foreignKeyColumn.unique = Utility.isOneToOneRelation(style);
+          foreignKeyColumn.foreignKey = new ForeignKey({
             referenceTable: target,
             referenceColumn: primaryKey,
             sourceTable: source,
@@ -152,7 +165,7 @@ export class Settings {
 
           edge.setStyle(style.toString());
           this.graph.addCell(column1, source);
-          source.value.addColumn(column1.value);
+          Utility.tableOf(source).addColumn(foreignKeyColumn);
           source = column1;
           target = primaryKey;
 
@@ -171,7 +184,7 @@ export class Settings {
       const cells = evt.getProperty('cells');
 
       for (const cell of cells) {
-        if (this.graph.getModel().isEdge(cell) && !cell.value) {
+        if (this.graph.getModel().isEdge(cell) && !Utility.edgeValueOf(cell)) {
           const terminal = this.graph.getModel().getTerminal(cell, true);
 
           // The foreign key column was removed along with its relation (for example by
@@ -180,15 +193,20 @@ export class Settings {
             continue;
           }
 
-          Utility.getTableCell(this.graph, terminal).value.deleteColumn(terminal.value);
+          Utility.tableOf(Utility.getTableCell(this.graph, terminal)).deleteColumn(
+            Utility.columnOf(terminal),
+          );
           this.graph.getModel().remove(terminal);
-        } else if (this.graph.getModel().isEdge(cell) && cell.value === 'Inheritance') {
+        } else if (
+          this.graph.getModel().isEdge(cell) &&
+          Utility.edgeValueOf(cell) === INHERITANCE
+        ) {
           // The child stops inheriting, whether the relation or either table was removed.
           const child = this.graph.getModel().getTerminal(cell, true);
           const parent = this.graph.getModel().getTerminal(cell, false);
 
-          if (child.value.parent === parent.value) {
-            child.value.parent = null;
+          if (Utility.tableOf(child).parent === Utility.tableOf(parent)) {
+            Utility.tableOf(child).parent = null;
           }
         }
       }
@@ -197,8 +215,11 @@ export class Settings {
 
   public setValueForCell() {
     this.graph.convertValueToString = (cell) => {
-      if (cell.value != null && cell.value.name != null) {
-        return cell.value.name;
+      const value = Utility.valueOf(cell);
+
+      // Tables and columns have a name; relations and the inheritance marker do not.
+      if (value != null && typeof value === 'object' && 'name' in value && value.name != null) {
+        return value.name;
       }
 
       return null;
@@ -208,38 +229,39 @@ export class Settings {
   public setVisibleLabels() {
     this.graph.getLabel = (cell) => {
       if (this.graph.isHtmlLabel(cell)) {
+        const column = Utility.columnOf(cell);
         let label = '';
 
-        if (cell.value.primaryKey) {
+        if (column.primaryKey) {
           label +=
             '<img alt="primary key" src="assets/key.png" width="16" height="16" align="top">&nbsp;';
         }
 
-        if (cell.value.foreignKey) {
+        if (column.foreignKey) {
           label +=
             '<img alt="foreign key" src="assets/foreignKey.png" width="16" height="16" align="top">&nbsp;';
         }
 
-        if (cell.value.unique) {
+        if (column.unique) {
           label +=
             '<img alt="unique" src="assets/unique.png" width="16" height="16" align="top">&nbsp;';
         }
 
-        if (cell.value.notNull) {
+        if (column.notNull) {
           label +=
             '<img alt="not null" src="assets/notNull.png" width="16" height="16" align="top">&nbsp;';
         }
 
         return (
           label +
-          mxUtils.htmlEntities(cell.value.name, false) +
+          mxUtils.htmlEntities(column.name, false) +
           ': typ ' +
-          mxUtils.htmlEntities(cell.value.type, false)
+          mxUtils.htmlEntities(column.type, false)
         );
       }
 
       if (this.graph.isSwimlane(cell)) {
-        return mxUtils.htmlEntities(cell.value.name, false);
+        return mxUtils.htmlEntities(Utility.tableOf(cell).name, false);
       }
 
       // Was mxGraph.prototype.getLabel.apply(this, arguments). In this arrow function

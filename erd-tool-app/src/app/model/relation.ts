@@ -2,17 +2,17 @@ import { Utility } from '../logic/utility';
 import { SqlGeneratorStrategy } from './sql-generator-strategy';
 
 export interface RelationCells {
-  firstTable: any;
-  secondTable: any;
-  firstPrimaryKey: any;
-  secondPrimaryKey: any;
+  firstTable: mxCell;
+  secondTable: mxCell;
+  firstPrimaryKey: mxCell;
+  secondPrimaryKey: mxCell;
 }
 
 export class Relation implements SqlGeneratorStrategy {
-  private firstTable: any;
-  private secondTable: any;
-  private firstPrimaryKey: any;
-  private secondPrimaryKey: any;
+  private firstTable: mxCell;
+  private secondTable: mxCell;
+  private firstPrimaryKey: mxCell;
+  private secondPrimaryKey: mxCell;
 
   public constructor(cells: RelationCells) {
     this.firstTable = cells.firstTable;
@@ -28,15 +28,15 @@ export class Relation implements SqlGeneratorStrategy {
     sql += Utility.getSqlRelation({
       table: this.getAdditionalTableName(),
       column: this.getAdditionalTableColumn(1),
-      referencedTable: this.firstTable.value.name,
-      referencedColumn: this.firstPrimaryKey.value.name,
+      referencedTable: Utility.tableOf(this.firstTable).name,
+      referencedColumn: Utility.columnOf(this.firstPrimaryKey).name,
       constraint: (Date.now() - 10).toString(),
     });
     sql += Utility.getSqlRelation({
       table: this.getAdditionalTableName(),
       column: this.getAdditionalTableColumn(2),
-      referencedTable: this.secondTable.value.name,
-      referencedColumn: this.secondPrimaryKey.value.name,
+      referencedTable: Utility.tableOf(this.secondTable).name,
+      referencedColumn: Utility.columnOf(this.secondPrimaryKey).name,
       constraint: Date.now().toString(),
     });
 
@@ -50,11 +50,11 @@ export class Relation implements SqlGeneratorStrategy {
       '(\n\t' +
       this.getAdditionalTableColumn(1) +
       ' ' +
-      this.firstPrimaryKey.value.type +
+      Utility.columnOf(this.firstPrimaryKey).type +
       ' NOT NULL,\n\t' +
       this.getAdditionalTableColumn(2) +
       ' ' +
-      this.secondPrimaryKey.value.type +
+      Utility.columnOf(this.secondPrimaryKey).type +
       ' NOT NULL,\n\t' +
       'PRIMARY KEY(' +
       this.getPrimaryKey() +
@@ -63,26 +63,30 @@ export class Relation implements SqlGeneratorStrategy {
   }
 
   private getAdditionalTableName(): string {
-    return this.firstTable.value.name + '_' + this.secondTable.value.name;
+    return Utility.tableOf(this.firstTable).name + '_' + Utility.tableOf(this.secondTable).name;
   }
 
   private getPrimaryKey(): string {
     return (
-      this.firstTable.value.name +
+      Utility.tableOf(this.firstTable).name +
       '_' +
-      this.firstPrimaryKey.value.name +
+      Utility.columnOf(this.firstPrimaryKey).name +
       ', ' +
-      this.secondTable.value.name +
+      Utility.tableOf(this.secondTable).name +
       '_' +
-      this.secondPrimaryKey.value.name
+      Utility.columnOf(this.secondPrimaryKey).name
     );
   }
 
   private getAdditionalTableColumn(columnNumber: number): string {
     if (columnNumber === 1) {
-      return this.firstTable.value.name + '_' + this.firstPrimaryKey.value.name;
+      return (
+        Utility.tableOf(this.firstTable).name + '_' + Utility.columnOf(this.firstPrimaryKey).name
+      );
     } else {
-      return this.secondTable.value.name + '_' + this.secondPrimaryKey.value.name;
+      return (
+        Utility.tableOf(this.secondTable).name + '_' + Utility.columnOf(this.secondPrimaryKey).name
+      );
     }
   }
 }

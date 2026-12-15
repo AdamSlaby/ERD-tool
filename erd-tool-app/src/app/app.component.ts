@@ -173,9 +173,9 @@ export class AppComponent implements AfterViewInit {
       if (Utility.isColumnClicked(cell, this.graph, event)) {
         const table = Utility.getTableCell(this.graph, cell);
 
-        this.chosenTableName = table.value.name;
+        this.chosenTableName = Utility.tableOf(table).name;
         this.chosenCell = cell;
-        this.column = cell.value.clone();
+        this.column = Utility.columnOf(cell).clone();
         this.isColumnClicked = true;
       } else {
         this.isColumnClicked = false;
@@ -193,10 +193,12 @@ export class AppComponent implements AfterViewInit {
     for (let i = 0; i < childCount; i++) {
       const child = this.model.getChildAt(parent, i);
 
-      if (!this.model.isEdge(child) && !child.value.isAbstract) {
-        this.sqlCode += '\nCREATE TABLE IF NOT EXISTS ' + child.value.name + ' (';
-        this.sqlCode += child.value.generateSql();
-        child.value.columns.forEach((column) => {
+      if (!this.model.isEdge(child) && !Utility.tableOf(child).isAbstract) {
+        const table = Utility.tableOf(child);
+
+        this.sqlCode += '\nCREATE TABLE IF NOT EXISTS ' + table.name + ' (';
+        this.sqlCode += table.generateSql();
+        table.columns.forEach((column) => {
           if (column.foreignKey) {
             relations += column.foreignKey.generateSql();
           }
@@ -204,8 +206,12 @@ export class AppComponent implements AfterViewInit {
         this.sqlCode = this.sqlCode.slice(0, -1);
         this.sqlCode += '\n);';
         this.sqlCode += '\n';
-      } else if (this.model.isEdge(child) && child.value && child.value instanceof Relation) {
-        this.sqlCode += child.value.generateSql();
+      } else if (this.model.isEdge(child)) {
+        const edgeValue = Utility.edgeValueOf(child);
+
+        if (edgeValue instanceof Relation) {
+          this.sqlCode += edgeValue.generateSql();
+        }
       }
     }
 
@@ -221,8 +227,8 @@ export class AppComponent implements AfterViewInit {
       const child = this.model.getChildAt(parent, i);
 
       if (!this.model.isEdge(child)) {
-        if (!tableNames.has(child.value.name)) {
-          tableNames.add(child.value.name);
+        if (!tableNames.has(Utility.tableOf(child).name)) {
+          tableNames.add(Utility.tableOf(child).name);
         } else {
           return false;
         }
@@ -241,7 +247,7 @@ export class AppComponent implements AfterViewInit {
     const columnCount = this.model.getChildCount(table);
 
     for (let j = 0; j < columnCount; j++) {
-      const column = this.model.getChildAt(table, j).value;
+      const column = Utility.columnOf(this.model.getChildAt(table, j));
 
       if (!columnNames.has(column.name)) {
         columnNames.add(column.name);

@@ -1,3 +1,7 @@
+import type { CellValue, EdgeValue } from '../model/cell-value';
+import type { Column } from '../model/column';
+import type { Table } from '../model/table';
+
 /** A foreign key constraint: table(column) references referencedTable(referencedColumn). */
 export interface SqlRelation {
   table: string;
@@ -8,6 +12,24 @@ export interface SqlRelation {
 }
 
 export abstract class Utility {
+  // mxgraph types cell.value as any. These accessors are the one place that says what a
+  // cell holds; everything else reads values through them.
+  public static valueOf(cell: mxCell): CellValue {
+    return cell.value as CellValue;
+  }
+
+  public static tableOf(cell: mxCell): Table {
+    return cell.value as Table;
+  }
+
+  public static columnOf(cell: mxCell): Column {
+    return cell.value as Column;
+  }
+
+  public static edgeValueOf(cell: mxCell): EdgeValue {
+    return cell.value as EdgeValue;
+  }
+
   public static getTableCell(graph, cell) {
     if (graph.isSwimlane(cell)) {
       return cell;
@@ -42,7 +64,7 @@ export abstract class Utility {
       !graph.getModel().isEdge(cell) &&
       !graph.isSwimlane(cell) &&
       mxEvent.isLeftMouseButton(event) &&
-      !cell.value.foreignKey
+      !Utility.columnOf(cell).foreignKey
     ) {
       return true;
     }
@@ -52,13 +74,13 @@ export abstract class Utility {
 
   public static getReferenceKeys(cell, graph) {
     const referenceColumns = [];
-    const table = cell.value.foreignKey.referenceTable;
+    const table = Utility.columnOf(cell).foreignKey.referenceTable;
     const childCount = graph.getModel().getChildCount(table);
 
     for (let i = 0; i < childCount; i++) {
       const column = graph.getModel().getChildAt(table, i);
 
-      if (column.value.primaryKey || column.value.unique) {
+      if (Utility.columnOf(column).primaryKey || Utility.columnOf(column).unique) {
         referenceColumns.push(column);
       }
     }
@@ -72,7 +94,7 @@ export abstract class Utility {
     for (let i = 0; i < childCount; i++) {
       const child = graph.getModel().getChildAt(table, i);
 
-      if (child.value.primaryKey) {
+      if (Utility.columnOf(child).primaryKey) {
         return child;
       }
     }

@@ -2,17 +2,17 @@ import { Utility } from '../logic/utility';
 import { SqlGeneratorStrategy } from './sql-generator-strategy';
 
 export interface ForeignKeyCells {
-  referenceTable: any;
-  referenceColumn: any;
-  sourceTable: any;
-  column: any;
+  referenceTable: mxCell;
+  referenceColumn: mxCell;
+  sourceTable: mxCell;
+  column: mxCell;
 }
 
 export class ForeignKey implements SqlGeneratorStrategy {
-  public referenceTable: any;
-  public referenceColumn: any;
-  private sourceTable: any;
-  public column: any;
+  public referenceTable: mxCell;
+  public referenceColumn: mxCell;
+  private sourceTable: mxCell;
+  public column: mxCell;
   private constraint: string;
 
   public constructor(cells: ForeignKeyCells) {
@@ -25,10 +25,10 @@ export class ForeignKey implements SqlGeneratorStrategy {
 
   public generateSql(): string {
     return Utility.getSqlRelation({
-      table: this.sourceTable.value.name,
-      column: this.column.value.name,
-      referencedTable: this.referenceTable.value.name,
-      referencedColumn: this.referenceColumn.value.name,
+      table: Utility.tableOf(this.sourceTable).name,
+      column: Utility.columnOf(this.column).name,
+      referencedTable: Utility.tableOf(this.referenceTable).name,
+      referencedColumn: Utility.columnOf(this.referenceColumn).name,
       constraint: this.constraint,
     });
   }

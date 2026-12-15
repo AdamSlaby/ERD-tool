@@ -1,9 +1,9 @@
 import { Relation } from './relation';
 
-// Stand-ins for mxgraph cells: generateSql only reads value.name and value.type.
-const cell = (name: string, type = 'INT'): { value: { name: string; type: string } } => ({
-  value: { name, type },
-});
+// Stand-ins for mxgraph cells: generateSql only reads value.name and value.type. mxgraph is
+// not loaded in unit tests, so a real mxCell cannot be made here.
+const cell = (name: string, type = 'INT'): mxCell =>
+  ({ value: { name, type } }) as unknown as mxCell;
 
 describe('Relation.generateSql (many to many)', () => {
   beforeEach(() => {
