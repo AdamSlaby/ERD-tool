@@ -33,31 +33,31 @@
       <div class="col-2 pl-0">
         <accordion [isAnimated]="true">
           <accordion-group heading="Encje">
-            <button class="btn" (click)="addTableToGraph()" tooltip="Encja">
+            <button class="btn" (click)="addTableToGraph()" tooltip="Encja" data-testid="add-table">
               <fa-icon [icon]="faTable" size="2x"></fa-icon>
             </button>
           </accordion-group>
           <accordion-group heading="Relacje">
             <div class="btn-group">
-              <label class="btn btn-light mr-2" (click)="changeRelationType(relation.ONE_TO_ONE)"
+              <label class="btn btn-light mr-2" (click)="changeRelationType(relation.ONE_TO_ONE)" data-testid="relation-one-to-one"
                      [(ngModel)]="radioModel" btnRadio="OneToOne" tabindex="0"
                      tooltip="Jeden do jeden">
                 <img alt="one-to-one" src="assets/one-to-one.svg" width="50px" height="50px"/>
               </label>
-              <label (click)="changeRelationType(relation.ONE_TO_MANY)" class="btn btn-light mr-2" btnRadio="OneToMany"
+              <label (click)="changeRelationType(relation.ONE_TO_MANY)" class="btn btn-light mr-2" btnRadio="OneToMany" data-testid="relation-one-to-many"
                      tabindex="0"
                      [(ngModel)]="radioModel"
                      tooltip="Jeden do wielu">
                 <img alt="one-to-many" src="assets/one-to-many.svg" width="50px" height="50px"/>
               </label>
-              <label class="btn btn-light" [(ngModel)]="radioModel" (click)="changeRelationType(relation.MANY_TO_MANY)"
+              <label class="btn btn-light" [(ngModel)]="radioModel" (click)="changeRelationType(relation.MANY_TO_MANY)" data-testid="relation-many-to-many"
                      btnRadio="ManyToMany" tabindex="0"
                      tooltip="Wiele do wielu">
                 <img alt="many-to-many" src="assets/many-to-many.svg" width="50px" height="50px"/>
               </label>
             </div>
             <div class="btn-group">
-              <label class="btn btn-light" [(ngModel)]="radioModel" (click)="changeRelationType(relation.INHERITANCE)"
+              <label class="btn btn-light" [(ngModel)]="radioModel" (click)="changeRelationType(relation.INHERITANCE)" data-testid="relation-inheritance"
                      btnRadio="Inheritance" tabindex="0"
                      tooltip="Dziedziczenie">
                 <img alt="inheritance" src="assets/inheritance.png" width="100px" height="40px"/>
@@ -67,7 +67,7 @@
         </accordion>
       </div>
 
-      <div #graphContainer [ngClass]="isColumnClicked ? 'col-7' : 'col-10'" style="min-height: 55rem" class="grid">
+      <div #graphContainer data-testid="canvas" [ngClass]="isColumnClicked ? 'col-7' : 'col-10'" style="min-height: 55rem" class="grid">
       </div>
 
       <div *ngIf="isColumnClicked" style="min-height: 55rem" class="col-3">

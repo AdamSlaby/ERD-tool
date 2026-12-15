@@ -1,0 +1,15 @@
+              
+CREATE TABLE IF NOT EXISTS Author (
+	ColumnId INT PRIMARY KEY,
+	ColumnName VARCHAR(255) UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS Book (
+	ColumnId INT PRIMARY KEY,
+	ColumnName_FK VARCHAR(255),
+	ColumnName VARCHAR(255)
+);
+ALTER TABLE Book ADD CONSTRAINT 1704110400000_ID FOREIGN KEY (ColumnName_FK) REFERENCES Author(ColumnName);
+
+
+            

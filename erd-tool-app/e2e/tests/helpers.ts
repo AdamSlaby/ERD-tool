@@ -1,0 +1,270 @@
+import { test as base, expect, Page } from '@playwright/test';
+
+/**
+ * Shared helpers for driving the ERD designer.
+ *
+ * Locator rules (see MIGRATION_PLAN.md): only roles, labels, visible text, element ids
+ * and data-testid. Never Bootstrap / ngx-bootstrap class names, because the migration
+ * to Bootstrap 5 and ngx-bootstrap 22 changes them.
+ *
+ * Facts about the mxgraph canvas that the helpers rely on (checked against the Angular 11 app):
+ * - A table is a 200px wide swimlane with a 30px title bar; each column row is 30px high.
+ *   New tables are always created at the top-left corner of the canvas.
+ * - The connection hotspot of a table is the middle of its title bar: +-30px horizontally
+ *   and +-4.5px vertically around the title centre. Pressing the mouse there starts drawing a
+ *   relation; pressing anywhere else on the title bar starts moving the table.
+ * - mxgraph computes event coordinates from the container's border box, but draws inside
+ *   its padding (Bootstrap column padding: 15px in Bootstrap 4, 12px in Bootstrap 5). The
+ *   hit area is therefore shifted left of the drawing by the padding. Aiming 10px left of
+ *   the visible title centre stays inside the hotspot for any padding from 0 to 40px.
+ */
+
+/** Fixed clock: generated SQL contains Date.now() based constraint names. */
+export const FIXED_TIME = new Date('2024-01-01T12:00:00Z');
+
+type Fixtures = {
+  dialogs: string[];
+  errors: string[];
+};
+
+export const test = base.extend<Fixtures>({
+  // Every alert() is recorded and accepted. alert() blocks the click that raised it,
+  // so it has to be handled by a listener, not awaited after the click.
+  dialogs: [
+    async ({ page }, use) => {
+      const dialogs: string[] = [];
+      page.on('dialog', async (dialog) => {
+        dialogs.push(`${dialog.type()}: ${dialog.message()}`);
+        await dialog.accept();
+      });
+      await use(dialogs);
+    },
+    { auto: true },
+  ],
+  // Every test starts on a freshly loaded app with a fixed clock, and can read the
+  // console errors and uncaught exceptions collected so far.
+  errors: [
+    async ({ page, dialogs: _dialogs }, use) => {
+      const errors: string[] = [];
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
+      });
+      page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+      await page.clock.setFixedTime(FIXED_TIME);
+      await page.goto('/');
+      await expect(page.getByRole('heading', { name: 'ERD designer' })).toBeVisible();
+      await use(errors);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };
+
+type Point = { x: number; y: number };
+
+/** Centre of a table's title text on the page. */
+export async function titleCentre(page: Page, tableName: string): Promise<Point> {
+  const title = page.getByText(tableName, { exact: true });
+  await expect(title).toHaveCount(1);
+  const box = await title.boundingBox();
+  if (!box) throw new Error(`Table "${tableName}" is not visible`);
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/** Point on a table's title bar that grabs the table without starting a relation. */
+export async function grabPoint(page: Page, tableName: string): Promise<Point> {
+  const c = await titleCentre(page, tableName);
+  return { x: c.x + 70, y: c.y };
+}
+
+/** Point on a table's title bar inside the connection hotspot. */
+export async function connectPoint(page: Page, tableName: string): Promise<Point> {
+  const c = await titleCentre(page, tableName);
+  return { x: c.x - 10, y: c.y };
+}
+
+async function drag(page: Page, from: Point, to: Point) {
+  // Approach the start point first so mxgraph sees a hover there before the press.
+  await page.mouse.move(from.x - 5, from.y, { steps: 2 });
+  await page.mouse.move(from.x, from.y, { steps: 2 });
+  await page.mouse.down();
+  await page.mouse.move(from.x + 8, from.y + 8, { steps: 4 });
+  await page.mouse.move(to.x, to.y, { steps: 20 });
+  await page.mouse.up();
+}
+
+async function openAccordionGroup(page: Page, heading: string, contentTestId: string) {
+  const content = page.getByTestId(contentTestId);
+  if (!(await content.isVisible())) {
+    await page.getByText(heading, { exact: true }).click();
+  }
+  await expect(content).toBeVisible();
+}
+
+/** Adds a table "Entity" at the top-left corner of the canvas. */
+export async function addTable(page: Page) {
+  await openAccordionGroup(page, 'Encje', 'add-table');
+  await page.getByTestId('add-table').click();
+}
+
+/** Moves a table by (dx, dy) by dragging its title bar. */
+export async function moveTable(page: Page, tableName: string, dx: number, dy: number) {
+  const before = await titleCentre(page, tableName);
+  const from = await grabPoint(page, tableName);
+  await drag(page, from, { x: from.x + dx, y: from.y + dy });
+  await expect
+    .poll(async () => {
+      const after = await titleCentre(page, tableName);
+      return Math.abs(after.x - before.x - dx) < 15 && Math.abs(after.y - before.y - dy) < 15;
+    })
+    .toBe(true);
+}
+
+/** A point on empty canvas, near the bottom-left corner. Tests keep tables away from it. */
+export async function emptyCanvasPoint(page: Page): Promise<Point> {
+  const box = await page.getByTestId('canvas').boundingBox();
+  if (!box) throw new Error('Canvas is not visible');
+  return { x: box.x + 40, y: box.y + box.height - 40 };
+}
+
+/** Renames a table by editing its label in place on the canvas. */
+export async function renameTable(page: Page, oldName: string, newName: string) {
+  const c = await titleCentre(page, oldName);
+  await page.mouse.dblclick(c.x + 40, c.y);
+  await page.keyboard.press('Control+A');
+  await page.keyboard.type(newName);
+  const empty = await emptyCanvasPoint(page);
+  await page.mouse.click(empty.x, empty.y);
+  await expect(page.getByText(newName, { exact: true })).toBeVisible();
+}
+
+export type RelationType = 'one-to-one' | 'one-to-many' | 'many-to-many' | 'inheritance';
+
+export async function chooseRelationType(page: Page, type: RelationType) {
+  await openAccordionGroup(page, 'Relacje', 'relation-one-to-one');
+  await page.getByTestId(`relation-${type}`).click();
+}
+
+/** Draws a relation by dragging from the source table's title to the target table's title. */
+export async function connectTables(page: Page, source: string, target: string) {
+  const from = await connectPoint(page, source);
+  const to = await titleCentre(page, target);
+  await drag(page, from, to);
+}
+
+/**
+ * Adds two tables side by side and names them. The second name ends up on the left,
+ * at the top-left corner of the canvas; the first one 450px to its right.
+ */
+export async function addTwoTables(page: Page, right: string, left: string) {
+  await addTable(page);
+  await renameTable(page, 'Entity', right);
+  await moveTable(page, right, 450, 0);
+  await addTable(page);
+  await renameTable(page, 'Entity', left);
+}
+
+/**
+ * Point at the centre of a column label. Several tables may have columns with the same
+ * label, so the label is picked by its position below the given table's title.
+ */
+export async function columnPoint(page: Page, tableName: string, label: string): Promise<Point> {
+  const title = await titleCentre(page, tableName);
+  const labels = page.getByText(label, { exact: true });
+  const count = await labels.count();
+  for (let i = 0; i < count; i++) {
+    const box = await labels.nth(i).boundingBox();
+    if (!box) continue;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    // Labels are left-aligned in a 200px wide table, so their centre is within 100px of the title centre.
+    if (Math.abs(x - title.x) < 100 && y > title.y && y < title.y + 600) {
+      return { x, y };
+    }
+  }
+  throw new Error(`Column "${label}" not found in table "${tableName}"`);
+}
+
+export async function clickColumn(page: Page, tableName: string, label: string) {
+  const p = await columnPoint(page, tableName, label);
+  await page.mouse.click(p.x, p.y);
+}
+
+/** Right-clicks a table's title bar (away from the relation hotspot). */
+export async function openTableMenu(page: Page, tableName: string) {
+  const p = await grabPoint(page, tableName);
+  await page.mouse.click(p.x, p.y, { button: 'right' });
+}
+
+export async function openColumnMenu(page: Page, tableName: string, label: string) {
+  const p = await columnPoint(page, tableName, label);
+  await page.mouse.click(p.x, p.y, { button: 'right' });
+}
+
+/** Clicks an item of the open mxgraph context menu. */
+export async function clickMenuItem(page: Page, item: string) {
+  // Menu items are table cells of the mxgraph popup, which keeps them apart from
+  // form labels with the same text (for example "Unique").
+  const cell = page.getByRole('cell', { name: item, exact: true });
+  await cell.click();
+  await expect(cell).toBeHidden();
+}
+
+/** Returns the visible texts of the open mxgraph context menu, in order. */
+export async function menuItems(page: Page, first: string): Promise<string[]> {
+  // Items are table rows of the popup; read the rows of the table that holds `first`.
+  const cell = page.getByRole('cell', { name: first, exact: true });
+  await expect(cell).toBeVisible();
+  const rows = page.getByRole('table').filter({ has: cell }).getByRole('row');
+  return (await rows.allInnerTexts()).map((t) => t.trim()).filter((t) => t.length > 0);
+}
+
+/** Opens "Plik" -> "Generuj sql", returns the text area content and closes the modal. */
+export async function generateSql(page: Page): Promise<string> {
+  await page.getByText('Plik', { exact: true }).click();
+  await page.getByText('Generuj sql', { exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: 'Kod sql' })).toBeVisible();
+  const sql = await dialog.getByRole('textbox').inputValue();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+  return sql;
+}
+
+/**
+ * All labels on the canvas (tables and columns), one per line, whitespace collapsed.
+ * Icons are images, so they only show up as the spacing that is collapsed here.
+ */
+export async function canvasText(page: Page): Promise<string> {
+  const text = await page.getByTestId('canvas').innerText();
+  return text
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter((line) => line.length > 0)
+    .join('\n');
+}
+
+/**
+ * A point on a relation drawn from a table on the left to a table on the right.
+ * mxgraph's EntityRelation edge style leaves the left table horizontally for 30px at the
+ * height of its terminal, so the point is 15px right of the left table's border.
+ * `y` is the page y of the terminal: a column label centre for a foreign key relation,
+ * or the table's vertical centre for many-to-many and inheritance (table to table).
+ */
+export async function relationPoint(page: Page, leftTable: string, y: number): Promise<Point> {
+  const title = await titleCentre(page, leftTable);
+  return { x: title.x + 100 + 15, y };
+}
+
+/** Vertical centre of a table with `columns` rows. */
+export async function tableCentreY(page: Page, tableName: string, columns: number): Promise<number> {
+  const title = await titleCentre(page, tableName);
+  const top = title.y - 15;
+  return top + (30 + 30 * columns) / 2;
+}
+
+export async function openRelationMenu(page: Page, point: Point) {
+  await page.mouse.click(point.x, point.y, { button: 'right' });
+  await expect(page.getByRole('cell', { name: 'Usuń relację', exact: true })).toBeVisible();
+}
