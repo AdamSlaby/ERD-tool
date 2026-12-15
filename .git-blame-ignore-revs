@@ -1,5 +1,5 @@
 # Commits that only reformat code. git blame skips them with:
-#   git config blame.ignoreRevsFile erd-tool-app/.git-blame-ignore-revs
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
 
 # Format the whole project with oxfmt (Session 3)
 042f634d51e5255c2e18e7207ffb6fc2f8552933
