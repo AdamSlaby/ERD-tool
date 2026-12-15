@@ -34,6 +34,7 @@ describe('ForeignKey.generateSql', () => {
     const foreignKey = new ForeignKey({
       referenceTable: cell('Author'),
       referenceColumn: cell('ColumnId'),
+      // A stand-in cell whose table name the test changes below.
       sourceTable: { value: book } as unknown as mxCell,
       column: cell('ColumnId_FK'),
     });
