@@ -86,22 +86,22 @@
               required appForbiddenName maxlength="63" pattern="^[0-9a-zA-Z$_]+$"/>
             @if (f.submitted && columnName.invalid) {
               <div class="invalid-feedback">
-                @if (columnName.errors?.required) {
+                @if (columnName.errors?.['required']) {
                   <div>
                     Musisz podać nazwę kolumny
                   </div>
                 }
-                @if (columnName.errors?.reservedWord) {
+                @if (columnName.errors?.['reservedWord']) {
                   <div>
                     Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę
                   </div>
                 }
-                @if (columnName.errors?.maxlength) {
+                @if (columnName.errors?.['maxlength']) {
                   <div>
                     Podana nazwa jest zbyt długa. Maksymalnie może mieć 63 znaki
                   </div>
                 }
-                @if (columnName.errors?.pattern) {
+                @if (columnName.errors?.['pattern']) {
                   <div>
                     Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i podkreślenie.
                   </div>
