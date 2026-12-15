@@ -1,5 +1,5 @@
-import {Column} from './column';
-import {SqlGeneratorStrategy} from './sql-generator-strategy';
+import { Column } from './column';
+import { SqlGeneratorStrategy } from './sql-generator-strategy';
 
 declare const mxUtils: any;
 declare const mxCell: any;
@@ -23,14 +23,14 @@ export class Table implements SqlGeneratorStrategy {
   }
 
   public deleteColumn(column: Column) {
-    this.columns = this.columns.filter(col => col !== column);
+    this.columns = this.columns.filter((col) => col !== column);
   }
 
   public setAbstract() {
     this.isAbstract = !this.isAbstract;
 
     if (this.isAbstract) {
-      this.columns = this.columns.filter(col => col.primaryKey !== true);
+      this.columns = this.columns.filter((col) => col.primaryKey !== true);
     }
   }
 
@@ -52,7 +52,7 @@ export class Table implements SqlGeneratorStrategy {
   public generateSql(isInherited?: boolean): string {
     let sql = '';
 
-    this.columns.forEach(column => {
+    this.columns.forEach((column) => {
       if (!(column.primaryKey && isInherited)) {
         sql += column.generateSql();
       }

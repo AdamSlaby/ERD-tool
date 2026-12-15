@@ -1,7 +1,6 @@
 declare const mxEvent: any;
 
 export abstract class Utility {
-
   public static getTableCell(graph, cell) {
     if (graph.isSwimlane(cell)) {
       return cell;
@@ -31,8 +30,13 @@ export abstract class Utility {
   }
 
   public static isColumnClicked(cell, graph, event): boolean {
-    if ((cell != null && !graph.getModel().isEdge(cell) && !graph.isSwimlane(cell)
-      && mxEvent.isLeftMouseButton(event) && !cell.value.foreignKey)) {
+    if (
+      cell != null &&
+      !graph.getModel().isEdge(cell) &&
+      !graph.isSwimlane(cell) &&
+      mxEvent.isLeftMouseButton(event) &&
+      !cell.value.foreignKey
+    ) {
       return true;
     }
 
@@ -70,9 +74,28 @@ export abstract class Utility {
   }
 
   // eslint-disable-next-line @typescript-eslint/max-params -- TEMPORARY: becomes a parameter object in Session 3, after the unit tests (step 8) exist
-  public static getSqlRelation(firstTableName: string, firstColumnName: string,
-                        secondTableName: string, secondColumnName: string, constraint: string): string {
-    return 'ALTER TABLE ' + firstTableName + ' ADD CONSTRAINT ' + constraint + '_ID' + ' FOREIGN KEY' + ' (' +
-      firstColumnName + ')' + ' REFERENCES ' + secondTableName + '(' + secondColumnName + ');\n\n';
+  public static getSqlRelation(
+    firstTableName: string,
+    firstColumnName: string,
+    secondTableName: string,
+    secondColumnName: string,
+    constraint: string,
+  ): string {
+    return (
+      'ALTER TABLE ' +
+      firstTableName +
+      ' ADD CONSTRAINT ' +
+      constraint +
+      '_ID' +
+      ' FOREIGN KEY' +
+      ' (' +
+      firstColumnName +
+      ')' +
+      ' REFERENCES ' +
+      secondTableName +
+      '(' +
+      secondColumnName +
+      ');\n\n'
+    );
   }
 }

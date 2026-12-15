@@ -1,24 +1,33 @@
-import {AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, TemplateRef, ViewChild} from '@angular/core';
-import {NgClass} from '@angular/common';
-import {FormsModule} from '@angular/forms';
-import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
-import {AccordionModule} from 'ngx-bootstrap/accordion';
-import {ButtonsModule} from 'ngx-bootstrap/buttons';
-import {BsDropdownModule} from 'ngx-bootstrap/dropdown';
-import {TooltipModule} from 'ngx-bootstrap/tooltip';
-import {NameValidatorDirectiveDirective} from './validator/name-validator-directive.directive';
-import {faProjectDiagram, faTable} from '@fortawesome/free-solid-svg-icons';
-import {Styles} from './styles/vertex-styles';
-import {Table} from './model/table';
-import {Settings} from './settings/settings';
-import {ContextMenu} from './menu/context-menu';
-import {Utility} from './logic/utility';
-import {ColumnType} from './model/column-type';
-import {ArrowStyle} from './styles/arrow-style';
-import {Relations} from './enums/relation.enum';
-import {BsModalRef, BsModalService} from 'ngx-bootstrap/modal';
-import {Relation} from './model/relation';
-import {Column} from './model/column';
+import { NgClass } from '@angular/common';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { faProjectDiagram, faTable } from '@fortawesome/free-solid-svg-icons';
+import { AccordionModule } from 'ngx-bootstrap/accordion';
+import { ButtonsModule } from 'ngx-bootstrap/buttons';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
+import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
+
+import { Relations } from './enums/relation.enum';
+import { Utility } from './logic/utility';
+import { ContextMenu } from './menu/context-menu';
+import { Column } from './model/column';
+import { ColumnType } from './model/column-type';
+import { Relation } from './model/relation';
+import { Table } from './model/table';
+import { Settings } from './settings/settings';
+import { ArrowStyle } from './styles/arrow-style';
+import { Styles } from './styles/vertex-styles';
+import { NameValidatorDirectiveDirective } from './validator/name-validator-directive.directive';
 
 declare const mxEditor: any;
 declare const mxEvent: any;
@@ -41,9 +50,8 @@ declare const mxRectangle: any;
   // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection -- until Session 5 moves the state to signals
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css']
+  styleUrls: ['./app.component.css'],
 })
-
 export class AppComponent implements AfterViewInit {
   protected faTable = faTable;
   protected faProjectDiagram = faProjectDiagram;
@@ -88,14 +96,17 @@ export class AppComponent implements AfterViewInit {
     ArrowStyle.addOneToManyArrow();
     Styles.setOneToOneEdgeStyle(this.graph);
 
-
     const menu = new ContextMenu(this.graph);
 
     menu.defineContextMenu();
 
-    window.addEventListener('contextmenu', (evt) => {
-      evt.preventDefault();
-    }, false);
+    window.addEventListener(
+      'contextmenu',
+      (evt) => {
+        evt.preventDefault();
+      },
+      false,
+    );
   }
 
   protected addTableToGraph() {
@@ -108,7 +119,12 @@ export class AppComponent implements AfterViewInit {
     this.model.beginUpdate();
     try {
       this.graph.addCell(entity, parent);
-      entity.geometry.alternateBounds = new mxRectangle(0, 0, entity.geometry.width, entity.geometry.height);
+      entity.geometry.alternateBounds = new mxRectangle(
+        0,
+        0,
+        entity.geometry.width,
+        entity.geometry.height,
+      );
     } finally {
       this.model.endUpdate();
     }
@@ -145,10 +161,12 @@ export class AppComponent implements AfterViewInit {
 
     if (this.isErdValid()) {
       this.generateSql();
-      this.modalRef = this.modalService.show(template, {class: 'modal-lg'});
+      this.modalRef = this.modalService.show(template, { class: 'modal-lg' });
     } else {
       alert('Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne');
-      console.error('Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne');
+      console.error(
+        'Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne',
+      );
     }
   }
 
@@ -183,10 +201,11 @@ export class AppComponent implements AfterViewInit {
       if (!this.model.isEdge(child) && !child.value.isAbstract) {
         this.sqlCode += '\nCREATE TABLE IF NOT EXISTS ' + child.value.name + ' (';
         this.sqlCode += child.value.generateSql();
-        child.value.columns.forEach(column => {
+        child.value.columns.forEach((column) => {
           if (column.foreignKey) {
             relations += column.foreignKey.generateSql();
-          }});
+          }
+        });
         this.sqlCode = this.sqlCode.slice(0, -1);
         this.sqlCode += '\n);';
         this.sqlCode += '\n';

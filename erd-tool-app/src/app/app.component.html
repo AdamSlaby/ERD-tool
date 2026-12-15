@@ -1,20 +1,30 @@
 <div class="container-fluid">
-
   <header class="row bg-primary mb-2">
     <fa-icon [icon]="faProjectDiagram" size="2x" class="col-auto p-3" />
     <h3 class="col-auto px-0 my-auto">ERD designer</h3>
     <div class="col-auto px-3 ms-3 navbar" dropdown placement="bottom right">
-      <a dropdownToggle class="dropdown-toggle my-auto menu-item" aria-controls="dropdown-alignment">
+      <a
+        dropdownToggle
+        class="dropdown-toggle my-auto menu-item"
+        aria-controls="dropdown-alignment"
+      >
         Plik <span class="caret"></span>
       </a>
       <ul *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-alignment">
         <li role="menuitem">
-          <a class="dropdown-item" href="#" (click)="$event.preventDefault(); openModal(template)">Generuj sql</a>
+          <a class="dropdown-item" href="#" (click)="$event.preventDefault(); openModal(template)"
+            >Generuj sql</a
+          >
         </li>
         <ng-template #template>
           <div class="modal-header">
             <h4 class="modal-title float-start">Kod sql</h4>
-            <button type="button" class="btn-close float-end" aria-label="Close" (click)="modalRef.hide()"></button>
+            <button
+              type="button"
+              class="btn-close float-end"
+              aria-label="Close"
+              (click)="modalRef.hide()"
+            ></button>
           </div>
           <div class="modal-body">
             <textarea disabled class="textarea" cols="65" rows="32">
@@ -38,116 +48,148 @@
           <accordion-group heading="Relacje">
             <div class="btn-group">
               <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/label-has-associated-control -- known issue: Space selects the button (btnRadio) without changing the relation type; see the Session 3 progress log -->
-              <label class="btn btn-light me-2" (click)="changeRelationType(relation.ONE_TO_ONE)" data-testid="relation-one-to-one"
-                [(ngModel)]="radioModel" btnRadio="OneToOne" tabindex="0"
-                tooltip="Jeden do jeden">
-                <img alt="one-to-one" src="assets/one-to-one.svg" width="50px" height="50px"/>
+              <label
+                class="btn btn-light me-2"
+                (click)="changeRelationType(relation.ONE_TO_ONE)"
+                data-testid="relation-one-to-one"
+                [(ngModel)]="radioModel"
+                btnRadio="OneToOne"
+                tabindex="0"
+                tooltip="Jeden do jeden"
+              >
+                <img alt="one-to-one" src="assets/one-to-one.svg" width="50px" height="50px" />
               </label>
               <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/label-has-associated-control -- known issue: Space selects the button (btnRadio) without changing the relation type; see the Session 3 progress log -->
-              <label (click)="changeRelationType(relation.ONE_TO_MANY)" class="btn btn-light me-2" btnRadio="OneToMany" data-testid="relation-one-to-many"
+              <label
+                (click)="changeRelationType(relation.ONE_TO_MANY)"
+                class="btn btn-light me-2"
+                btnRadio="OneToMany"
+                data-testid="relation-one-to-many"
                 tabindex="0"
                 [(ngModel)]="radioModel"
-                tooltip="Jeden do wielu">
-                <img alt="one-to-many" src="assets/one-to-many.svg" width="50px" height="50px"/>
+                tooltip="Jeden do wielu"
+              >
+                <img alt="one-to-many" src="assets/one-to-many.svg" width="50px" height="50px" />
               </label>
               <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/label-has-associated-control -- known issue: Space selects the button (btnRadio) without changing the relation type; see the Session 3 progress log -->
-              <label class="btn btn-light" [(ngModel)]="radioModel" (click)="changeRelationType(relation.MANY_TO_MANY)" data-testid="relation-many-to-many"
-                btnRadio="ManyToMany" tabindex="0"
-                tooltip="Wiele do wielu">
-                <img alt="many-to-many" src="assets/many-to-many.svg" width="50px" height="50px"/>
+              <label
+                class="btn btn-light"
+                [(ngModel)]="radioModel"
+                (click)="changeRelationType(relation.MANY_TO_MANY)"
+                data-testid="relation-many-to-many"
+                btnRadio="ManyToMany"
+                tabindex="0"
+                tooltip="Wiele do wielu"
+              >
+                <img alt="many-to-many" src="assets/many-to-many.svg" width="50px" height="50px" />
               </label>
             </div>
             <div class="btn-group">
               <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/label-has-associated-control -- known issue: Space selects the button (btnRadio) without changing the relation type; see the Session 3 progress log -->
-              <label class="btn btn-light" [(ngModel)]="radioModel" (click)="changeRelationType(relation.INHERITANCE)" data-testid="relation-inheritance"
-                btnRadio="Inheritance" tabindex="0"
-                tooltip="Dziedziczenie">
-                <img alt="inheritance" src="assets/inheritance.png" width="100px" height="40px"/>
+              <label
+                class="btn btn-light"
+                [(ngModel)]="radioModel"
+                (click)="changeRelationType(relation.INHERITANCE)"
+                data-testid="relation-inheritance"
+                btnRadio="Inheritance"
+                tabindex="0"
+                tooltip="Dziedziczenie"
+              >
+                <img alt="inheritance" src="assets/inheritance.png" width="100px" height="40px" />
               </label>
             </div>
           </accordion-group>
         </accordion>
       </div>
 
-      <div #graphContainer data-testid="canvas" [ngClass]="isColumnClicked ? 'col-7' : 'col-10'" style="min-height: 55rem" class="grid">
-      </div>
+      <div
+        #graphContainer
+        data-testid="canvas"
+        [ngClass]="isColumnClicked ? 'col-7' : 'col-10'"
+        style="min-height: 55rem"
+        class="grid"
+      ></div>
 
       @if (isColumnClicked) {
         <div style="min-height: 55rem" class="col-3">
-          <h3 class="text-center mt-2">Tabela {{chosenTableName}}</h3>
+          <h3 class="text-center mt-2">Tabela {{ chosenTableName }}</h3>
           <form (ngSubmit)="f.form.valid && saveColumn()" #f="ngForm">
-            <label class="col-form-label"
-            for="nameInput">Nazwa kolumny</label>
-            <input class="form-control"
+            <label class="col-form-label" for="nameInput">Nazwa kolumny</label>
+            <input
+              class="form-control"
               id="nameInput"
               [(ngModel)]="column.name"
               name="columnName"
-              [ngClass]="{'is-invalid': f.submitted && columnName.invalid}"
+              [ngClass]="{ 'is-invalid': f.submitted && columnName.invalid }"
               #columnName="ngModel"
-              type="text" [value]="column.name"
-              required appForbiddenName maxlength="63" pattern="^[0-9a-zA-Z$_]+$"/>
+              type="text"
+              [value]="column.name"
+              required
+              appForbiddenName
+              maxlength="63"
+              pattern="^[0-9a-zA-Z$_]+$"
+            />
             @if (f.submitted && columnName.invalid) {
               <div class="invalid-feedback">
                 @if (columnName.errors?.['required']) {
-                  <div>
-                    Musisz podać nazwę kolumny
-                  </div>
+                  <div>Musisz podać nazwę kolumny</div>
                 }
                 @if (columnName.errors?.['reservedWord']) {
-                  <div>
-                    Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę
-                  </div>
+                  <div>Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę</div>
                 }
                 @if (columnName.errors?.['maxlength']) {
-                  <div>
-                    Podana nazwa jest zbyt długa. Maksymalnie może mieć 63 znaki
-                  </div>
+                  <div>Podana nazwa jest zbyt długa. Maksymalnie może mieć 63 znaki</div>
                 }
                 @if (columnName.errors?.['pattern']) {
                   <div>
-                    Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i podkreślenie.
+                    Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i
+                    podkreślenie.
                   </div>
                 }
               </div>
             }
-            <label class="col-form-label"
-            for="typeSelect">Typ kolumny</label>
+            <label class="col-form-label" for="typeSelect">Typ kolumny</label>
             <select id="typeSelect" class="form-select" [(ngModel)]="column.type" name="columnType">
               @for (type of columnTypes; track type) {
-                <option [selected]="type === column.type"
-                >{{type}}</option>
+                <option [selected]="type === column.type">{{ type }}</option>
               }
             </select>
             <div class="form-check mt-2">
-              <input type="checkbox"
+              <input
+                type="checkbox"
                 class="form-check-input"
                 [(ngModel)]="column.primaryKey"
                 name="primaryKey"
                 id="primaryKeyCheckbox"
-                [checked]="column.primaryKey"/>
+                [checked]="column.primaryKey"
+              />
               <label class="form-check-label" for="primaryKeyCheckbox">Klucz główny</label>
             </div>
             <div class="form-check mt-2">
-              <input type="checkbox"
+              <input
+                type="checkbox"
                 class="form-check-input"
                 [(ngModel)]="column.unique"
                 name="unique"
                 id="uniqueCheckbox"
                 [disabled]="column.primaryKey"
-                [checked]="column.unique"/>
+                [checked]="column.unique"
+              />
               <label class="form-check-label" for="uniqueCheckbox">Unique</label>
             </div>
             <div class="form-check mt-2">
-              <input type="checkbox"
+              <input
+                type="checkbox"
                 class="form-check-input"
                 [(ngModel)]="column.notNull"
                 name="notNull"
                 id="notNullCheckbox"
                 [disabled]="column.primaryKey"
-                [checked]="column.notNull"/>
+                [checked]="column.notNull"
+              />
               <label class="form-check-label" for="notNullCheckbox">Not Null</label>
             </div>
-            <input type="submit" class="btn btn-primary w-100 mt-2" value="Zapisz">
+            <input type="submit" class="btn btn-primary w-100 mt-2" value="Zapisz" />
           </form>
         </div>
       }

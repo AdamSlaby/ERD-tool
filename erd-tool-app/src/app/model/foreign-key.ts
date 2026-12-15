@@ -1,5 +1,5 @@
-import {Utility} from '../logic/utility';
-import {SqlGeneratorStrategy} from './sql-generator-strategy';
+import { Utility } from '../logic/utility';
+import { SqlGeneratorStrategy } from './sql-generator-strategy';
 
 export class ForeignKey implements SqlGeneratorStrategy {
   public referenceTable: any;
@@ -18,7 +18,12 @@ export class ForeignKey implements SqlGeneratorStrategy {
   }
 
   public generateSql(): string {
-    return Utility.getSqlRelation(this.sourceTable.value.name, this.column.value.name,
-      this.referenceTable.value.name, this.referenceColumn.value.name, this.constraint);
+    return Utility.getSqlRelation(
+      this.sourceTable.value.name,
+      this.column.value.name,
+      this.referenceTable.value.name,
+      this.referenceColumn.value.name,
+      this.constraint,
+    );
   }
 }

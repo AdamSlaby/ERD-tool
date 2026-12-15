@@ -44,7 +44,11 @@ test('column menu: add, delete and toggle primary key / unique / not null', asyn
   await addTable(page);
 
   await openColumnMenu(page, 'Entity', 'ColumnId: typ INT');
-  expect(await menuItems(page, 'Dodaj kolumnę')).toEqual(['Dodaj kolumnę', 'Usuń kolumnę', 'Primary key']);
+  expect(await menuItems(page, 'Dodaj kolumnę')).toEqual([
+    'Dodaj kolumnę',
+    'Usuń kolumnę',
+    'Primary key',
+  ]);
   await clickMenuItem(page, 'Dodaj kolumnę');
   expect(await canvasText(page)).toBe('Entity\nColumnId: typ INT\nColumnName: typ VARCHAR(255)');
 
@@ -116,16 +120,22 @@ test('foreign key menu: add, delete, and choose the reference column', async ({ 
   expect(await menuItems(page, 'ColumnName')).toEqual(['ColumnId', 'ColumnName']);
   await clickMenuItem(page, 'ColumnName');
 
-  await expect(canvas(page).getByText('ColumnName_FK: typ VARCHAR(255)', { exact: true })).toBeVisible();
+  await expect(
+    canvas(page).getByText('ColumnName_FK: typ VARCHAR(255)', { exact: true }),
+  ).toBeVisible();
   expect(await generateSql(page)).toMatchSnapshot('reference-column-changed.sql');
 
   await openColumnMenu(page, 'Book', 'ColumnName_FK: typ VARCHAR(255)');
   await clickMenuItem(page, 'Dodaj kolumnę');
-  await expect(canvas(page).getByText('ColumnName: typ VARCHAR(255)', { exact: true })).toHaveCount(2);
+  await expect(canvas(page).getByText('ColumnName: typ VARCHAR(255)', { exact: true })).toHaveCount(
+    2,
+  );
 
   await openColumnMenu(page, 'Book', 'ColumnName_FK: typ VARCHAR(255)');
   await clickMenuItem(page, 'Usuń kolumnę');
-  await expect(canvas(page).getByText('ColumnName_FK: typ VARCHAR(255)', { exact: true })).toHaveCount(0);
+  await expect(
+    canvas(page).getByText('ColumnName_FK: typ VARCHAR(255)', { exact: true }),
+  ).toHaveCount(0);
   expect(await canvasText(page)).toBe(
     'Author\nColumnId: typ INT\nColumnName: typ VARCHAR(255)\nBook\nColumnId: typ INT\nColumnName: typ VARCHAR(255)',
   );

@@ -30,10 +30,30 @@ test('clicking a column opens the side form; "Zapisz" updates the canvas and the
 
   const options = await page.locator('#typeSelect').getByRole('option').allInnerTexts();
   expect(options.map((o) => o.trim())).toEqual([
-    'BIGINT', 'BINARY(32)', 'BIT(8)', 'BLOB', 'BOOLEAN', 'CHAR(255)', 'DATE', 'DATETIME',
-    'DECIMAL(9,2)', 'DOUBLE', 'FLOAT(24)', 'INT', 'LONGBLOB', 'LONGTEXT', 'MEDIUMBLOB',
-    'MEDIUMINT', 'MEDIUMTEXT', 'TEXT', 'TIME', 'TINYBLOB', 'TINYINT', 'TINYTEXT',
-    'VARBINARY(255)', 'VARCHAR(255)',
+    'BIGINT',
+    'BINARY(32)',
+    'BIT(8)',
+    'BLOB',
+    'BOOLEAN',
+    'CHAR(255)',
+    'DATE',
+    'DATETIME',
+    'DECIMAL(9,2)',
+    'DOUBLE',
+    'FLOAT(24)',
+    'INT',
+    'LONGBLOB',
+    'LONGTEXT',
+    'MEDIUMBLOB',
+    'MEDIUMINT',
+    'MEDIUMTEXT',
+    'TEXT',
+    'TIME',
+    'TINYBLOB',
+    'TINYINT',
+    'TINYTEXT',
+    'VARBINARY(255)',
+    'VARCHAR(255)',
   ]);
 
   await page.locator('#nameInput').fill('UserId');
@@ -120,7 +140,9 @@ test('ticking "Klucz główny" disables "Unique" and "Not Null"', async ({ page,
   // The default column is a primary key; add a plain one through the table menu.
   await openTableMenu(page, 'Entity');
   await clickMenuItem(page, 'Dodaj kolumnę');
-  await expect(canvas(page).getByText('ColumnName: typ VARCHAR(255)', { exact: true })).toBeVisible();
+  await expect(
+    canvas(page).getByText('ColumnName: typ VARCHAR(255)', { exact: true }),
+  ).toBeVisible();
 
   await clickColumn(page, 'Entity', 'ColumnId: typ INT');
   await expect(page.getByLabel('Klucz główny')).toBeChecked();

@@ -148,7 +148,12 @@ async function waitUntilStill(page: Page, testId: string) {
     .toBe(true);
 }
 
-async function openAccordionGroup(page: Page, heading: string, contentTestId: string, clickTestId: string) {
+async function openAccordionGroup(
+  page: Page,
+  heading: string,
+  contentTestId: string,
+  clickTestId: string,
+) {
   const content = page.getByTestId(contentTestId);
   if (!(await content.isVisible())) {
     await page.getByText(heading, { exact: true }).click();
@@ -320,7 +325,11 @@ export async function relationPoint(page: Page, leftTable: string, y: number): P
 }
 
 /** Vertical centre of a table with `columns` rows. */
-export async function tableCentreY(page: Page, tableName: string, columns: number): Promise<number> {
+export async function tableCentreY(
+  page: Page,
+  tableName: string,
+  columns: number,
+): Promise<number> {
   const title = await titleCentre(page, tableName);
   const top = title.y - 15;
   return top + (30 + 30 * columns) / 2;

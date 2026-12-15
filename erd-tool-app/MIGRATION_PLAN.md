@@ -25,16 +25,16 @@ Move the app from Angular 11 to Angular 22 with no change in behaviour, protecte
 - From Session 3 on, the package manager is pnpm (latest 12.29.0). corepack 0.36.0 comes with Node 22 under nvm. Dependencies that run install scripts today: `esbuild`, `lmdb`, `msgpackr-extract`, `@parcel/watcher`, and `fsevents` (macOS only). The e2e project has none.
 - Latest versions and peer ranges:
 
-| Package | Latest | Requires |
-|---|---|---|
-| `@angular/core` | 22.3.3 | `rxjs ^6.5.3 \|\| ^7.4.0`, `zone.js ~0.15 \|\| ~0.16` |
-| `ngx-bootstrap` | 22.0.1 | Angular `^22.0.0` |
-| `@fortawesome/angular-fontawesome` | 5.1.0 | Angular `^22.0.0` |
-| `angular-eslint` | 22.8.0 | `eslint ^9 \|\| ^10`, `typescript-eslint ^8` |
-| `mxgraph` | 4.2.2 | nothing (abandoned, framework-independent) |
-| `@playwright/test` | 1.66.0 | — |
-| `bootstrap` | 5.3.9 | — |
-| `oxfmt` | 0.83.0 | Node `^20.19.0 \|\| >=22.12.0` |
+| Package                            | Latest | Requires                                              |
+| ---------------------------------- | ------ | ----------------------------------------------------- |
+| `@angular/core`                    | 22.3.3 | `rxjs ^6.5.3 \|\| ^7.4.0`, `zone.js ~0.15 \|\| ~0.16` |
+| `ngx-bootstrap`                    | 22.0.1 | Angular `^22.0.0`                                     |
+| `@fortawesome/angular-fontawesome` | 5.1.0  | Angular `^22.0.0`                                     |
+| `angular-eslint`                   | 22.8.0 | `eslint ^9 \|\| ^10`, `typescript-eslint ^8`          |
+| `mxgraph`                          | 4.2.2  | nothing (abandoned, framework-independent)            |
+| `@playwright/test`                 | 1.66.0 | —                                                     |
+| `bootstrap`                        | 5.3.9  | —                                                     |
+| `oxfmt`                            | 0.83.0 | Node `^20.19.0 \|\| >=22.12.0`                        |
 
 ## Rules for every session
 
@@ -71,18 +71,18 @@ The migration changes Bootstrap 4 to 5 and `ngx-bootstrap` 6 to 22, so class nam
 
 ### Scenarios
 
-| # | Scenario | What to assert |
-|---|---|---|
-| 1 | Page loads | Header "ERD designer" is visible, the canvas exists, no console errors and no uncaught page errors |
-| 2 | Add a table | A table "Entity" with a column "ColumnId" appears on the canvas |
-| 3 | Generate SQL for one table | "Plik" → "Generuj sql" opens a modal whose text area holds the SQL. Store the full text as a snapshot |
-| 4 | Duplicate table names | With two tables both named "Entity", "Generuj sql" raises a browser `alert` starting "Nazwy tabel muszą być unikalne" and no modal opens |
-| 5 | Edit a column | Clicking a column opens the side form titled "Tabela Entity". Changing name and type and pressing "Zapisz" updates the canvas label and the generated SQL |
-| 6 | Column name validation | A reserved word (`select`), a name with a space, and an empty name each show their own error message after submit, and the column is not changed |
-| 7 | Primary key checkbox | Ticking "Klucz główny" disables "Unique" and "Not Null" |
-| 8 | Context menus | Right-click on a table and on a column opens the menu, and each menu action does what `context-menu.ts` says (add column, delete, and so on) |
-| 9 | Relations | Two tables with different names, connected by dragging, for each relation type (one to one, one to many, many to many, inheritance). Snapshot the generated SQL for each |
-| 10 | Delete a relation or a table in an inheritance pair | The foreign key column and the SQL update accordingly |
+| #   | Scenario                                            | What to assert                                                                                                                                                           |
+| --- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Page loads                                          | Header "ERD designer" is visible, the canvas exists, no console errors and no uncaught page errors                                                                       |
+| 2   | Add a table                                         | A table "Entity" with a column "ColumnId" appears on the canvas                                                                                                          |
+| 3   | Generate SQL for one table                          | "Plik" → "Generuj sql" opens a modal whose text area holds the SQL. Store the full text as a snapshot                                                                    |
+| 4   | Duplicate table names                               | With two tables both named "Entity", "Generuj sql" raises a browser `alert` starting "Nazwy tabel muszą być unikalne" and no modal opens                                 |
+| 5   | Edit a column                                       | Clicking a column opens the side form titled "Tabela Entity". Changing name and type and pressing "Zapisz" updates the canvas label and the generated SQL                |
+| 6   | Column name validation                              | A reserved word (`select`), a name with a space, and an empty name each show their own error message after submit, and the column is not changed                         |
+| 7   | Primary key checkbox                                | Ticking "Klucz główny" disables "Unique" and "Not Null"                                                                                                                  |
+| 8   | Context menus                                       | Right-click on a table and on a column opens the menu, and each menu action does what `context-menu.ts` says (add column, delete, and so on)                             |
+| 9   | Relations                                           | Two tables with different names, connected by dragging, for each relation type (one to one, one to many, many to many, inheritance). Snapshot the generated SQL for each |
+| 10  | Delete a relation or a table in an inheritance pair | The foreign key column and the SQL update accordingly                                                                                                                    |
 
 Notes:
 
@@ -129,13 +129,13 @@ Do not step `ng update` through eleven major versions. Generate a fresh Angular 
 10. TypeScript strictness: the code has many untyped parameters and uninitialised fields. Keep the generated `tsconfig` but turn off `noImplicitAny` and `strictPropertyInitialization` (and other strict flags only if they force logic changes). Tightening types is not part of this migration.
 11. Bootstrap 4 → 5 in the template and styles. Move Bootstrap from the CDN link to the `styles` list in `angular.json`. Known class changes in this template:
 
-| Bootstrap 4 | Bootstrap 5 |
-|---|---|
-| `ml-*`, `mr-*`, `pl-*` | `ms-*`, `me-*`, `ps-*` |
-| `custom-select` | `form-select` |
-| `btn-block` | `w-100` |
+| Bootstrap 4                    | Bootstrap 5                 |
+| ------------------------------ | --------------------------- |
+| `ml-*`, `mr-*`, `pl-*`         | `ms-*`, `me-*`, `ps-*`      |
+| `custom-select`                | `form-select`               |
+| `btn-block`                    | `w-100`                     |
 | `close` with an `&times;` span | `btn-close` with no content |
-| `pull-left`, `pull-right` | `float-start`, `float-end` |
+| `pull-left`, `pull-right`      | `float-start`, `float-end`  |
 
 12. Build with `ng build`, point the Playwright project at the new output folder (Angular 22 writes to `dist/erd-tool-app/browser`), and run the suite.
 13. Compare the running app with `e2e/reference-screenshots/` by eye. Layout should match apart from normal Bootstrap 5 differences. List anything that looks different in the progress log for the user to review.
@@ -187,18 +187,18 @@ Do not step `ng update` through eleven major versions. Generate a fresh Angular 
    '@angular-eslint/template/prefer-self-closing-tags': 'error',
    ```
 
-   | Rule | Reported | How to fix |
-   |---|---|---|
-   | `curly` | 0 | — |
-   | `max-lines` (500, without blank lines and comments) | 0 | — |
-   | `padding-line-between-statements` | 98 | `eslint --fix`. Then, once step 6 has added oxfmt, check that `oxfmt --check` still passes: the formatter keeps single blank lines, so the two should agree. |
-   | `prefer-self-closing-tags` | 2 | `eslint --fix` |
-   | `explicit-member-accessibility` | 101 | Add `public`, `protected` or `private` by hand (no autofix). Choose the narrowest visibility that compiles: template-bound members of `AppComponent` must be at least `protected`. |
-   | `member-ordering` | 4 | Move members: `graphContainer` above the constructor in `AppComponent`; `getCellType` above the private methods in `ContextMenu`; `validate` and `isNameReserved` above the private method in `NameValidator`. |
-   | `prefer-inject` | 1 | `AppComponent`: `private readonly modalService = inject(BsModalService)` instead of constructor injection (`ng generate @angular/core:inject` does it). |
-   | `max-depth` (3) | 1 | `AppComponent.isErdValid` nests four levels: move the per-table column check into a private method. |
-   | `max-params` (3) | 5 | `Utility.getSqlRelation` (5 parameters) and the `ForeignKey` and `Relation` constructors (4 each) take one parameter object instead. Two signatures are dictated by mxgraph and cannot change: the `graph.addEdge` override in `settings.ts` (5) and the marker callback in `arrow-style.ts` (10). Disable the rule on those two lines with a comment naming the mxgraph API. |
-   | `explicit-function-return-type` | 60 | Not in this session: most of the missing return types are mxgraph objects, which only get types in Session 4. Session 4 turns it on. |
+   | Rule                                                | Reported | How to fix                                                                                                                                                                                                                                                                                                                                                                    |
+   | --------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `curly`                                             | 0        | —                                                                                                                                                                                                                                                                                                                                                                             |
+   | `max-lines` (500, without blank lines and comments) | 0        | —                                                                                                                                                                                                                                                                                                                                                                             |
+   | `padding-line-between-statements`                   | 98       | `eslint --fix`. Then, once step 6 has added oxfmt, check that `oxfmt --check` still passes: the formatter keeps single blank lines, so the two should agree.                                                                                                                                                                                                                  |
+   | `prefer-self-closing-tags`                          | 2        | `eslint --fix`                                                                                                                                                                                                                                                                                                                                                                |
+   | `explicit-member-accessibility`                     | 101      | Add `public`, `protected` or `private` by hand (no autofix). Choose the narrowest visibility that compiles: template-bound members of `AppComponent` must be at least `protected`.                                                                                                                                                                                            |
+   | `member-ordering`                                   | 4        | Move members: `graphContainer` above the constructor in `AppComponent`; `getCellType` above the private methods in `ContextMenu`; `validate` and `isNameReserved` above the private method in `NameValidator`.                                                                                                                                                                |
+   | `prefer-inject`                                     | 1        | `AppComponent`: `private readonly modalService = inject(BsModalService)` instead of constructor injection (`ng generate @angular/core:inject` does it).                                                                                                                                                                                                                       |
+   | `max-depth` (3)                                     | 1        | `AppComponent.isErdValid` nests four levels: move the per-table column check into a private method.                                                                                                                                                                                                                                                                           |
+   | `max-params` (3)                                    | 5        | `Utility.getSqlRelation` (5 parameters) and the `ForeignKey` and `Relation` constructors (4 each) take one parameter object instead. Two signatures are dictated by mxgraph and cannot change: the `graph.addEdge` override in `settings.ts` (5) and the marker callback in `arrow-style.ts` (10). Disable the rule on those two lines with a comment naming the mxgraph API. |
+   | `explicit-function-return-type`                     | 60       | Not in this session: most of the missing return types are mxgraph objects, which only get types in Session 4. Session 4 turns it on.                                                                                                                                                                                                                                          |
 
    These rules change no behaviour; the parameter objects and the extracted method are refactors only. Do the `max-params` refactor after step 8, so the unit tests of `getSqlRelation`, `ForeignKey` and `Relation` exist before their signatures change. The Playwright SQL snapshots cover them too.
 
@@ -225,25 +225,27 @@ Added on 2026-12-15 at the user's request. The goal is type checking that actual
 
 **Facts measured on 2026-12-15, after Session 2.** Turning `noImplicitAny`, `strictNullChecks` and `strictPropertyInitialization` back on gives 108 errors in 9 files:
 
-| Count | Error | Where |
-|---|---|---|
-| 74 | untyped parameter (TS7006) | mostly mxgraph callbacks in `settings.ts`, `context-menu.ts`, `utility.ts`, `arrow-style.ts` |
-| 24 | indexing a style object with an `any` key (TS7053) | `styles/vertex-styles.ts` (`style[mxConstants.STYLE_SHAPE] = …`) |
-| 5 | field never initialised (TS2564) | `app.component.ts` (`column`, `modalRef`, `chosenTableName`, `settings`, `graphContainer`) |
-| 3 | untyped field (TS7008) | `graph` in `ContextMenu` and `Settings`, `editor` in `Settings` |
-| 2 | `null` assigned to a typed field (TS2322) | `Table.parent`, `Column.foreignKey` |
+| Count | Error                                              | Where                                                                                        |
+| ----- | -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 74    | untyped parameter (TS7006)                         | mostly mxgraph callbacks in `settings.ts`, `context-menu.ts`, `utility.ts`, `arrow-style.ts` |
+| 24    | indexing a style object with an `any` key (TS7053) | `styles/vertex-styles.ts` (`style[mxConstants.STYLE_SHAPE] = …`)                             |
+| 5     | field never initialised (TS2564)                   | `app.component.ts` (`column`, `modalRef`, `chosenTableName`, `settings`, `graphContainer`)   |
+| 3     | untyped field (TS7008)                             | `graph` in `ContextMenu` and `Settings`, `editor` in `Settings`                              |
+| 2     | `null` assigned to a typed field (TS2322)          | `Table.parent`, `Column.foreignKey`                                                          |
 
 The error count understates the work. The code reaches mxgraph through 19 `declare var mxSomething: any` lines (13 different globals), and every `graph`, `cell` and `cell.value` is `any`. Strict mode could be satisfied while all of that stays `any`, which would check nothing. This session types it.
 
 **mxgraph typings.** `@typed-mxgraph/typed-mxgraph` 1.0.8 has declarations for mxgraph 4.2.2. It was last published in 2023, which is fine for a library that no longer changes. It declares the classes inside `declare module 'mxgraph'`, for apps that load mxgraph through its factory function. This app loads mxgraph as global scripts, and that stays as it is. Use the declarations for types only: `import type` is erased, so no second copy of mxgraph enters the bundle. `@types/mxgraph` does not exist on npm.
 
 **Rules for this session**
+
 - Change types, not logic. A refactor that only moves code to help the types (for example, a typed accessor for `cell.value`) is fine. A change to what the code does is not.
 - If typing reveals a real bug, do not fix it in passing. Write a test that shows it, record it in the progress log, and ask the user, as in Session 1b.
 - No `as any`, `@ts-ignore` or `// eslint-disable` without a comment that explains why the type cannot be expressed. `@ts-expect-error` is preferred to `@ts-ignore`, because it fails once the error goes away. A non-null assertion (`!`) needs a comment saying what guarantees the value.
 - Do not convert to signals or zoneless; that is Session 5. Use `@ViewChild(…, {static: true})` and plain fields.
 
 **Steps**
+
 1. Add `@typed-mxgraph/typed-mxgraph@1.0.8` as a devDependency (exact, as every dependency is from Session 3 on). Write `src/mxgraph-globals.d.ts`. It declares, in `declare global`, the globals the app uses (`mxGraph`, `mxEditor`, `mxCell`, `mxGeometry`, `mxRectangle`, `mxEvent`, `mxUtils`, `mxConstants`, `mxPerimeter`, `mxEdgeStyle`, `mxStackLayout`, `mxMarker`, `mxBasePath`), typed from the package: `const mxGraph: typeof import('mxgraph').mxGraph`, and so on. Delete every `declare var mx…: any`. Check that the built `main` bundle has not grown and contains no mxgraph code.
    - Where the typings are wrong or missing a member the app uses (for example `mxEditor.layoutSwimlanes`, `createSwimlaneLayout`, or `graph.addEdge` being replaced), add an interface augmentation in the same file with a comment. Do not cast.
    - If the package turns out to be badly wrong, fall back to a hand-written `.d.ts` covering only the classes and members the app uses (a small surface), and record the decision.
@@ -262,6 +264,7 @@ The error count understates the work. The code reaches mxgraph through 19 `decla
 Added on 2026-12-15 at the user's request. Move the component's state to signals, then drop zone.js. This removes the workaround from Session 2: `AppComponent` runs `ChangeDetectionStrategy.Eager` under zone.js only because mxgraph callbacks change plain fields that Angular cannot see. Behaviour does not change. The Playwright suite already caught exactly this kind of breakage once (Session 2, finding 1), so it is the main safety net.
 
 **What changes and what does not.** Checked on 2026-12-15 against the Session 2 code:
+
 - Set from mxgraph callbacks (`addSideFormListener`) and shown in the template: `isColumnClicked`, `column` and `chosenTableName`. These must become signals.
 - `sqlCode` is built step by step in `generateSql()` before the modal opens. Build the text in a local variable and set a signal once.
 - `radioModel` is only changed by `[(ngModel)]` in the template, and template events still trigger change detection without zone.js. It can stay a plain field; make it a signal only if that reads better.
@@ -270,6 +273,7 @@ Added on 2026-12-15 at the user's request. Move the component's state to signals
 - The side form keeps its template-driven form (`ngModel`). Signal Forms are not part of this session.
 
 **Steps**
+
 1. `@ViewChild('graphContainer')` becomes `viewChild.required<ElementRef<HTMLDivElement>>('graphContainer')`. Use `ng generate @angular/core:signal-queries-migration`, then check the result by hand.
 2. Move the side form state to signals. One way that keeps the template simple is a single `selection = signal<{ cell, tableName, column } | null>(null)`, with `isColumnClicked` as `computed(() => this.selection() !== null)`. The form edits the `Column` clone in place through `[(ngModel)]`, as it does now. Inside `@if (selection(); as sel)` the bindings become `sel.column.name` and so on. Any equivalent shape is fine, if what is shown and saved stays the same.
 3. `sqlCode` becomes a signal set once per `openModal`. The modal template reads `sqlCode()`. The text area's leading and trailing whitespace is part of the SQL snapshots: keep the template text around `{{ sqlCode() }}` exactly as it is.
@@ -299,14 +303,15 @@ Each session adds its entry here: what was finished, what was left, any test mar
   - Screenshots: `npm run screenshots` in `e2e/` **overwrites** `e2e/reference-screenshots/`. Do not run that in Session 2. To capture the new app for comparison, use `E2E_SCREENSHOT_DIR=new-screenshots npx playwright test screenshots` (and do not commit that folder).
 
   **Coverage** (spec file → scenario)
-  | # | Covered by | Status |
-  |---|---|---|
-  | 1 | `01-page-load` | covered |
-  | 2, 3, 4 | `02-tables-and-sql` | covered |
-  | 5, 6, 7 | `03-side-form` | covered (6 also checks mixed-case `SeLeCt`) |
-  | 8 | `04-context-menu` (table, column and foreign-key menus, reference-column submenu); `05-relations` ("Ustaw abstrakcję") | covered |
-  | 9 | `05-relations`: one to one, one to many, many to many, inheritance, plus the "needs a primary key" and "abstract table" alerts | covered, SQL snapshots for each type |
-  | 10 | `05-relations`: delete a 1:N relation, the referenced table of a 1:N, an M:N relation, the parent or child table of an inheritance pair, an inheritance relation | covered |
+
+  | #       | Covered by                                                                                                                                                       | Status                                      |
+  | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+  | 1       | `01-page-load`                                                                                                                                                   | covered                                     |
+  | 2, 3, 4 | `02-tables-and-sql`                                                                                                                                              | covered                                     |
+  | 5, 6, 7 | `03-side-form`                                                                                                                                                   | covered (6 also checks mixed-case `SeLeCt`) |
+  | 8       | `04-context-menu` (table, column and foreign-key menus, reference-column submenu); `05-relations` ("Ustaw abstrakcję")                                           | covered                                     |
+  | 9       | `05-relations`: one to one, one to many, many to many, inheritance, plus the "needs a primary key" and "abstract table" alerts                                   | covered, SQL snapshots for each type        |
+  | 10      | `05-relations`: delete a 1:N relation, the referenced table of a 1:N, an M:N relation, the parent or child table of an inheritance pair, an inheritance relation | covered                                     |
 
   SQL snapshots are in `e2e/tests/__snapshots__/<spec>/*.sql`. They were recorded from the Angular 11 app and checked by hand against the model code.
 
@@ -333,6 +338,7 @@ Each session adds its entry here: what was finished, what was left, any test mar
   - Locators the tests depend on, besides the test ids: the ids `#nameInput`, `#typeSelect`, `#primaryKeyCheckbox`; the form labels "Nazwa kolumny", "Klucz główny", "Unique", "Not Null"; the texts "Plik", "Generuj sql", "Encje", "Relacje" and "Zapisz"; `role=dialog` with heading "Kod sql", a textbox and a button named "Close" (`aria-label`).
 
   **Please check by hand:** the arrow shapes of the four relation types (the tests only compare SQL and icons; screenshots `04` and `05` show 1:N and inheritance).
+
 - Session 1b: **done** (2026-12-15). Steps 1–7 finished, nothing left over. No test is `fixme`.
 
   **Result.** 23 tests (one new). Each bug's test was changed first and failed against the unfixed build, then passed after the fix. After the last change: type-check clean, and three full runs in a row, each 23 passed, 5 skipped (about 17 s). The new and changed tests also passed 140 runs at 20 workers.
@@ -350,6 +356,7 @@ Each session adds its entry here: what was finished, what was left, any test mar
   **For Session 2:** the "do not change behaviour" rule now applies to the fixed app. The ported `settings.ts`, `context-menu.ts`, `utility.ts`, `app.component.ts` and `app.component.css` must keep these fixes, including `modal-lg` with the ngx-bootstrap 22 modal service.
 
   **Please check by hand:** the larger SQL modal (screenshot `03`), and whether the Polish wording of the new cycle alert suits you.
+
 - Session 2: **done** (2026-12-15). Steps 1–13 finished, nothing left over. No test is `fixme`, and no test or assertion was changed. The only e2e change is the default app folder in `playwright.config.ts`.
 
   **Result.** `ng build` (production) passes with no errors or warnings. After a clean `npm ci`, the suite passed three runs in a row against the Angular 22 build (23 passed, 5 skipped, about 13 s each), plus 115 runs at 20 workers.
@@ -382,6 +389,7 @@ Each session adds its entry here: what was finished, what was left, any test mar
   - Click through the app once.
   - Decide whether the underlined links should be restyled to look as they did. That would be a CSS change on top of the port.
   - `npm start` (`ng serve`) uses Angular's default port 4200, which the other project on this machine also uses.
+
 - Session 3: not started
 - Session 4: not started
 - Session 5: not started

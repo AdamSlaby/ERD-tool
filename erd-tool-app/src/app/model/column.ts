@@ -1,5 +1,5 @@
-import {ForeignKey} from './foreign-key';
-import {SqlGeneratorStrategy} from './sql-generator-strategy';
+import { ForeignKey } from './foreign-key';
+import { SqlGeneratorStrategy } from './sql-generator-strategy';
 
 declare const mxCell: any;
 declare const mxGeometry: any;
@@ -78,6 +78,6 @@ export class Column implements SqlGeneratorStrategy {
   }
 
   private isForeignKey(): boolean {
-      return !this.foreignKey;
+    return !this.foreignKey;
   }
 }

@@ -1,8 +1,8 @@
-import {NameValidator} from '../validator/name-validator';
-import {Column} from '../model/column';
-import {ForeignKey} from '../model/foreign-key';
-import {Utility} from '../logic/utility';
-import {Relation} from '../model/relation';
+import { Utility } from '../logic/utility';
+import { Column } from '../model/column';
+import { ForeignKey } from '../model/foreign-key';
+import { Relation } from '../model/relation';
+import { NameValidator } from '../validator/name-validator';
 
 declare const mxUtils: any;
 declare const mxStackLayout: any;
@@ -205,23 +205,31 @@ export class Settings {
         let label = '';
 
         if (cell.value.primaryKey) {
-          label += '<img alt="primary key" src="assets/key.png" width="16" height="16" align="top">&nbsp;';
+          label +=
+            '<img alt="primary key" src="assets/key.png" width="16" height="16" align="top">&nbsp;';
         }
 
         if (cell.value.foreignKey) {
-          label += '<img alt="foreign key" src="assets/foreignKey.png" width="16" height="16" align="top">&nbsp;';
+          label +=
+            '<img alt="foreign key" src="assets/foreignKey.png" width="16" height="16" align="top">&nbsp;';
         }
 
         if (cell.value.unique) {
-          label += '<img alt="unique" src="assets/unique.png" width="16" height="16" align="top">&nbsp;';
+          label +=
+            '<img alt="unique" src="assets/unique.png" width="16" height="16" align="top">&nbsp;';
         }
 
         if (cell.value.notNull) {
-          label += '<img alt="not null" src="assets/notNull.png" width="16" height="16" align="top">&nbsp;';
+          label +=
+            '<img alt="not null" src="assets/notNull.png" width="16" height="16" align="top">&nbsp;';
         }
 
-        return label + mxUtils.htmlEntities(cell.value.name, false) + ': typ ' +
-          mxUtils.htmlEntities(cell.value.type, false);
+        return (
+          label +
+          mxUtils.htmlEntities(cell.value.name, false) +
+          ': typ ' +
+          mxUtils.htmlEntities(cell.value.type, false)
+        );
       }
 
       if (this.graph.isSwimlane(cell)) {

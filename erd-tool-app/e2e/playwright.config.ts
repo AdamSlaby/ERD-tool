@@ -1,5 +1,6 @@
-import { defineConfig, devices } from '@playwright/test';
 import * as path from 'path';
+
+import { defineConfig, devices } from '@playwright/test';
 
 // Folder with the built app (Angular 22 writes to dist/erd-tool-app/browser).
 // Override with E2E_APP_DIR.

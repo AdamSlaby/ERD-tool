@@ -1,7 +1,7 @@
-import {Type} from '../enums/type.enum';
-import {Column} from '../model/column';
-import {CellType} from '../enums/cell-type.enum';
-import {Utility} from '../logic/utility';
+import { CellType } from '../enums/cell-type.enum';
+import { Type } from '../enums/type.enum';
+import { Utility } from '../logic/utility';
+import { Column } from '../model/column';
 
 export class ContextMenu {
   private graph;
@@ -39,18 +39,26 @@ export class ContextMenu {
     menu.addItem('Dodaj kolumnę', 'assets/add.png', () => this.addNewColumn(cell));
 
     if (this.checkInheritanceRelation(cell)) {
-      menu.addItem('Ustaw abstrakcję', this.setPropertyIcon(cell.value.isAbstract), () => this.setAbstract(cell));
+      menu.addItem('Ustaw abstrakcję', this.setPropertyIcon(cell.value.isAbstract), () =>
+        this.setAbstract(cell),
+      );
     }
   }
 
   private defineColumnMenu(menu, cell) {
     menu.addItem('Dodaj kolumnę', 'assets/add.png', () => this.addNewColumn(cell));
     menu.addItem('Usuń kolumnę', 'assets/delete.png', () => this.deleteCell(cell));
-    menu.addItem('Primary key', this.setPropertyIcon(cell.value.primaryKey), () => this.changeColumnType(cell, Type.PRIMARY_KEY));
+    menu.addItem('Primary key', this.setPropertyIcon(cell.value.primaryKey), () =>
+      this.changeColumnType(cell, Type.PRIMARY_KEY),
+    );
 
     if (!cell.value.primaryKey) {
-      menu.addItem('Unique', this.setPropertyIcon(cell.value.unique), () => this.changeColumnType(cell, Type.UNIQUE));
-      menu.addItem('Not null', this.setPropertyIcon(cell.value.notNull), () => this.changeColumnType(cell, Type.NOT_NULL));
+      menu.addItem('Unique', this.setPropertyIcon(cell.value.unique), () =>
+        this.changeColumnType(cell, Type.UNIQUE),
+      );
+      menu.addItem('Not null', this.setPropertyIcon(cell.value.notNull), () =>
+        this.changeColumnType(cell, Type.NOT_NULL),
+      );
     }
   }
 
@@ -66,8 +74,12 @@ export class ContextMenu {
       const referenceColumnSubmenu = menu.addItem('Kolumna odniesienia', null, null);
 
       for (const column of referenceColumns) {
-        menu.addItem(column.value.name, this.setReferenceColumnIcon(cell, column),
-          () => this.changeReferenceColumn(cell, column), referenceColumnSubmenu);
+        menu.addItem(
+          column.value.name,
+          this.setReferenceColumnIcon(cell, column),
+          () => this.changeReferenceColumn(cell, column),
+          referenceColumnSubmenu,
+        );
       }
     }
   }
@@ -158,11 +170,19 @@ export class ContextMenu {
   }
 
   private getCellType(cell) {
-    if (!this.graph.isSwimlane(cell) && !this.graph.getModel().isEdge(cell) && !cell.value.foreignKey) {
+    if (
+      !this.graph.isSwimlane(cell) &&
+      !this.graph.getModel().isEdge(cell) &&
+      !cell.value.foreignKey
+    ) {
       return CellType.COLUMN;
     }
 
-    if (!this.graph.isSwimlane(cell) && !this.graph.getModel().isEdge(cell) && cell.value.foreignKey) {
+    if (
+      !this.graph.isSwimlane(cell) &&
+      !this.graph.getModel().isEdge(cell) &&
+      cell.value.foreignKey
+    ) {
       return CellType.FOREIGN_KEY;
     }
 
@@ -185,7 +205,7 @@ export class ContextMenu {
     const connections = this.graph.getModel().getConnections(cell);
     let hasInheritance = false;
 
-    connections.forEach(con => {
+    connections.forEach((con) => {
       if (con.value === 'Inheritance') {
         hasInheritance = true;
       }

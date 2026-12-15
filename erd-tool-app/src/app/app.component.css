@@ -1,7 +1,7 @@
-.grid{
+.grid {
   background-image:
-    linear-gradient(rgba(0, 0, 0, .1) .1em, transparent .1em),
-    linear-gradient(90deg, rgba(0, 0, 0, .1) .1em, transparent .1em);
+    linear-gradient(rgba(0, 0, 0, 0.1) 0.1em, transparent 0.1em),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0.1em, transparent 0.1em);
   background-size: 1em 1em;
 }
 

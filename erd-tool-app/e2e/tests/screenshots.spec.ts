@@ -1,4 +1,5 @@
 import * as path from 'path';
+
 import {
   test,
   expect,
@@ -49,12 +50,15 @@ test('SQL modal', async ({ page }) => {
   // ngx-bootstrap fades and slides the modal in after inserting it: wait until it stops moving.
   let lastY = -1;
   await expect
-    .poll(async () => {
-      const y = (await textarea.boundingBox())?.y ?? -1;
-      const settled = y === lastY;
-      lastY = y;
-      return settled;
-    }, { intervals: [250] })
+    .poll(
+      async () => {
+        const y = (await textarea.boundingBox())?.y ?? -1;
+        const settled = y === lastY;
+        lastY = y;
+        return settled;
+      },
+      { intervals: [250] },
+    )
     .toBe(true);
   await page.screenshot(shot('03-sql-modal'));
 });
