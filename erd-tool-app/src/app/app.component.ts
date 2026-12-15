@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, ElementRef, TemplateRef, ViewChild} from '@angular/core';
+import {AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, TemplateRef, ViewChild} from '@angular/core';
 import {NgClass} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
@@ -36,6 +36,9 @@ declare var mxRectangle: any;
     TooltipModule,
     NameValidatorDirectiveDirective,
   ],
+  // Angular 22 makes OnPush the default. This component changes its fields from mxgraph
+  // callbacks (addSideFormListener), so it must be checked on every pass, as in Angular 11.
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
