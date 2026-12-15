@@ -1,19 +1,19 @@
 import {Column} from './column';
 import {SqlGeneratorStrategy} from './sql-generator-strategy';
 
-declare var mxUtils: any;
-declare var mxCell: any;
-declare var mxGeometry: any;
+declare const mxUtils: any;
+declare const mxCell: any;
+declare const mxGeometry: any;
 
 export class Table implements SqlGeneratorStrategy {
   name: string;
-  columns: Array<Column>;
+  columns: Column[];
   parent: Table;
   isAbstract: boolean;
 
   constructor(name: string) {
     this.name = name;
-    this.columns = new Array<Column>();
+    this.columns = [];
     this.parent = null;
     this.isAbstract = false;
   }
@@ -52,8 +52,7 @@ export class Table implements SqlGeneratorStrategy {
   generateSql(isInherited?: boolean): string {
     let sql = '';
     this.columns.forEach(column => {
-      if (column.primaryKey && isInherited) {
-      } else {
+      if (!(column.primaryKey && isInherited)) {
         sql += column.generateSql();
       }
     });

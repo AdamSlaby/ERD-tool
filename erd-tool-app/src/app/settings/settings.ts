@@ -4,10 +4,9 @@ import {ForeignKey} from '../model/foreign-key';
 import {Utility} from '../logic/utility';
 import {Relation} from '../model/relation';
 
-declare var mxGraph: any;
-declare var mxUtils: any;
-declare var mxStackLayout: any;
-declare var mxEvent: any;
+declare const mxUtils: any;
+declare const mxStackLayout: any;
+declare const mxEvent: any;
 
 export class Settings {
   graph;
@@ -67,7 +66,7 @@ export class Settings {
       layout.fill = true;
       layout.resizeParent = true;
 
-      layout.isVertexMovable = (cell) => {
+      layout.isVertexMovable = () => {
         return true;
       };
       return layout;
@@ -204,7 +203,10 @@ export class Settings {
       if (this.graph.isSwimlane(cell)) {
         return mxUtils.htmlEntities(cell.value.name, false);
       }
-      return mxGraph.prototype.getLabel.apply(this, arguments);
+      // Was mxGraph.prototype.getLabel.apply(this, arguments). In this arrow function
+      // `this` is Settings and `arguments` (of setVisibleLabels) is empty, so mxGraph's
+      // getLabel always returned '': relation edges have never shown a label.
+      return '';
     };
   }
 

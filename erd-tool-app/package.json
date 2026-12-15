@@ -8,7 +8,8 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "e2e": "ng build && playwright test -c e2e/playwright.config.ts",
-    "e2e:screenshots": "E2E_SCREENSHOT_DIR=reference-screenshots playwright test -c e2e/playwright.config.ts screenshots"
+    "e2e:screenshots": "E2E_SCREENSHOT_DIR=reference-screenshots playwright test -c e2e/playwright.config.ts screenshots",
+    "lint": "ng lint"
   },
   "private": true,
   "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
@@ -33,14 +34,19 @@
     "zone.js": "0.16.4"
   },
   "devDependencies": {
+    "@angular-eslint/builder": "22.8.0",
     "@angular/build": "22.3.1",
     "@angular/cli": "22.3.1",
     "@angular/compiler-cli": "22.3.3",
+    "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.0",
     "@types/node": "24.19.5",
+    "angular-eslint": "22.8.0",
+    "eslint": "10.16.0",
     "http-server": "14.1.1",
     "jsdom": "31.0.1",
     "typescript": "6.0.3",
+    "typescript-eslint": "8.72.2",
     "vitest": "5.1.2"
   }
 }

@@ -1,6 +1,5 @@
 import {Utility} from '../logic/utility';
 import {SqlGeneratorStrategy} from './sql-generator-strategy';
-declare var mxUtils: any;
 
 export class ForeignKey implements SqlGeneratorStrategy {
   referenceTable: any;

@@ -7,8 +7,6 @@ import {NameValidator} from './name-validator';
   providers: [{provide: NG_VALIDATORS, useExisting: NameValidatorDirectiveDirective, multi: true}]
 })
 export class NameValidatorDirectiveDirective implements Validator {
-  constructor() {
-  }
 
   validate(control: AbstractControl): ValidationErrors | null {
     if (control.value === null) {

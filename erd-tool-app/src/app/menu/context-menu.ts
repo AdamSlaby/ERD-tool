@@ -11,7 +11,7 @@ export class ContextMenu {
   }
 
   defineContextMenu() {
-    this.graph.popupMenuHandler.factoryMethod = (menu, cell, evt) => {
+    this.graph.popupMenuHandler.factoryMethod = (menu, cell) => {
       if (cell != null) {
         switch (this.getCellType(cell)) {
           case CellType.TABLE: {

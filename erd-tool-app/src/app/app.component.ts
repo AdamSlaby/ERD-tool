@@ -1,4 +1,4 @@
-import {AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, TemplateRef, ViewChild} from '@angular/core';
+import {AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, TemplateRef, ViewChild} from '@angular/core';
 import {NgClass} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
@@ -20,9 +20,9 @@ import {BsModalRef, BsModalService} from 'ngx-bootstrap/modal';
 import {Relation} from './model/relation';
 import {Column} from './model/column';
 
-declare var mxEditor: any;
-declare var mxEvent: any;
-declare var mxRectangle: any;
+declare const mxEditor: any;
+declare const mxEvent: any;
+declare const mxRectangle: any;
 
 @Component({
   selector: 'app-root',
@@ -38,6 +38,7 @@ declare var mxRectangle: any;
   ],
   // Angular 22 makes OnPush the default. This component changes its fields from mxgraph
   // callbacks (addSideFormListener), so it must be checked on every pass, as in Angular 11.
+  // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection -- until Session 5 moves the state to signals
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
@@ -61,8 +62,7 @@ export class AppComponent implements AfterViewInit {
   settings: Settings;
   isColumnClicked = false;
 
-  constructor(private modalService: BsModalService) {
-  }
+  private readonly modalService = inject(BsModalService);
 
   @ViewChild('graphContainer') graphContainer: ElementRef;
 

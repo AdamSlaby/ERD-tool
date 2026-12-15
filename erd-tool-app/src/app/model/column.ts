@@ -1,9 +1,8 @@
 import {ForeignKey} from './foreign-key';
 import {SqlGeneratorStrategy} from './sql-generator-strategy';
 
-declare var mxCell: any;
-declare var mxGeometry: any;
-declare var mxUtils: any;
+declare const mxCell: any;
+declare const mxGeometry: any;
 
 export class Column implements SqlGeneratorStrategy {
   name: string;

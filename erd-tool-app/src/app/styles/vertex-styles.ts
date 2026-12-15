@@ -1,6 +1,6 @@
-declare var mxConstants: any;
-declare var mxPerimeter: any;
-declare var mxEdgeStyle: any;
+declare const mxConstants: any;
+declare const mxPerimeter: any;
+declare const mxEdgeStyle: any;
 
 export abstract class Styles {
   static getColumnStyle() {

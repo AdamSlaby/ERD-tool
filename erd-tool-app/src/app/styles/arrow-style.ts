@@ -1,8 +1,8 @@
-declare var mxMarker: any;
+declare const mxMarker: any;
 
 export abstract class ArrowStyle {
   static addOneToManyArrow() {
-    mxMarker.addMarker('oneToMany', (canvas, shape, type, pe, unitX, unitY, size, source, sw, filled) => {
+    mxMarker.addMarker('oneToMany', (canvas, shape, type, pe, unitX, unitY, size, source, sw) => {
       const nx = unitX * (size + sw + 9);
       const ny = unitY * (size + sw + 9);
 

@@ -1,4 +1,4 @@
-declare var mxEvent: any;
+declare const mxEvent: any;
 
 export abstract class Utility {
 
