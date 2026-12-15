@@ -5,7 +5,7 @@ export class Column implements SqlGeneratorStrategy {
   public name: string;
   public type: string;
   public primaryKey: boolean;
-  public foreignKey: ForeignKey;
+  public foreignKey: ForeignKey | null;
   public notNull: boolean;
   public unique: boolean;
 

@@ -53,37 +53,42 @@ export class AppComponent implements AfterViewInit {
   protected faProjectDiagram = faProjectDiagram;
   private editor = new mxEditor();
   protected columnTypes = ColumnType.getAllColumnTypes().sort();
-  protected column: Column;
+  // Set by the column click listener before isColumnClicked shows the side form.
+  protected column!: Column;
   private chosenCell;
-  protected modalRef: BsModalRef;
-  protected chosenTableName: string;
+  // Set by openModal before the modal template that uses it is shown.
+  protected modalRef!: BsModalRef;
+  protected chosenTableName = '';
   private graph;
   private model;
   protected sqlCode = '';
   protected relation = Relations;
   protected radioModel = 'OneToOne';
-  private settings: Settings;
   protected isColumnClicked = false;
 
   private readonly modalService = inject(BsModalService);
 
-  @ViewChild('graphContainer') private graphContainer: ElementRef;
+  // The container is always in the template (never inside @if), so the static query
+  // has it before ngAfterViewInit.
+  @ViewChild('graphContainer', { static: true })
+  private graphContainer!: ElementRef<HTMLDivElement>;
 
   public ngAfterViewInit() {
     this.editor.setGraphContainer(this.graphContainer.nativeElement);
     this.graph = this.editor.graph;
     this.model = this.graph.getModel();
 
-    this.settings = new Settings(this.editor);
-    this.settings.setGeneralSettings();
-    this.settings.setCellHtmlLabel();
-    this.settings.setCellProperties();
-    this.settings.setLogicForCellValueChanged();
-    this.settings.setValueForCell();
-    this.settings.setVisibleLabels();
-    this.settings.setLayoutForSwimlane();
-    this.settings.setBehaviourOfRelationCreated();
-    this.settings.setDeletedEdgeListener();
+    const settings = new Settings(this.editor);
+
+    settings.setGeneralSettings();
+    settings.setCellHtmlLabel();
+    settings.setCellProperties();
+    settings.setLogicForCellValueChanged();
+    settings.setValueForCell();
+    settings.setVisibleLabels();
+    settings.setLayoutForSwimlane();
+    settings.setBehaviourOfRelationCreated();
+    settings.setDeletedEdgeListener();
     this.addSideFormListener();
 
     this.graph.getStylesheet().putDefaultVertexStyle(Styles.getColumnStyle());

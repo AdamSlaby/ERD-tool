@@ -145,7 +145,7 @@ export class ContextMenu {
     try {
       const column = Utility.columnOf(cell);
 
-      column.foreignKey.referenceColumn = referenceColumn;
+      Utility.foreignKeyOf(cell).referenceColumn = referenceColumn;
       column.type = Utility.columnOf(referenceColumn).type;
       column.name = Utility.columnOf(referenceColumn).name + '_FK';
 
@@ -167,7 +167,7 @@ export class ContextMenu {
   }
 
   private setReferenceColumnIcon(cell, column) {
-    if (Utility.columnOf(cell).foreignKey.referenceColumn === column) {
+    if (Utility.foreignKeyOf(cell).referenceColumn === column) {
       return 'assets/correct.png';
     } else {
       return 'assets/wrong.png';

@@ -4,8 +4,6 @@
   "compileOnSave": false,
   "compilerOptions": {
     "noImplicitAny": false,
-    "strictPropertyInitialization": false,
-    "strictNullChecks": false,
     "noUnusedLocals": true,
     "noImplicitOverride": true,
     "noPropertyAccessFromIndexSignature": true,

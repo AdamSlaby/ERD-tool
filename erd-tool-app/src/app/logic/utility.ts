@@ -1,5 +1,6 @@
 import type { CellValue, EdgeValue } from '../model/cell-value';
 import type { Column } from '../model/column';
+import type { ForeignKey } from '../model/foreign-key';
 import type { Table } from '../model/table';
 
 /** A foreign key constraint: table(column) references referencedTable(referencedColumn). */
@@ -28,6 +29,17 @@ export abstract class Utility {
 
   public static edgeValueOf(cell: mxCell): EdgeValue {
     return cell.value as EdgeValue;
+  }
+
+  /** The foreign key of a foreign key column; only call it for such a column. */
+  public static foreignKeyOf(cell: mxCell): ForeignKey {
+    const foreignKey = Utility.columnOf(cell).foreignKey;
+
+    if (foreignKey === null) {
+      throw new Error('The cell is not a foreign key column');
+    }
+
+    return foreignKey;
   }
 
   public static getTableCell(graph, cell) {
@@ -73,8 +85,8 @@ export abstract class Utility {
   }
 
   public static getReferenceKeys(cell, graph) {
-    const referenceColumns = [];
-    const table = Utility.columnOf(cell).foreignKey.referenceTable;
+    const referenceColumns: mxCell[] = [];
+    const table = Utility.foreignKeyOf(cell).referenceTable;
     const childCount = graph.getModel().getChildCount(table);
 
     for (let i = 0; i < childCount; i++) {

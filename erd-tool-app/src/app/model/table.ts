@@ -5,7 +5,7 @@ import { SqlGeneratorStrategy } from './sql-generator-strategy';
 export class Table implements SqlGeneratorStrategy {
   public name: string;
   public columns: Column[];
-  public parent: Table;
+  public parent: Table | null;
   public isAbstract: boolean;
 
   public constructor(name: string) {
