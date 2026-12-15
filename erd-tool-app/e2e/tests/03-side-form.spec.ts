@@ -1,3 +1,5 @@
+import type { Locator } from '@playwright/test';
+
 import {
   test,
   expect,
@@ -12,7 +14,7 @@ import {
   clickCanvasAt,
 } from './helpers';
 
-const sideFormHeading = (page: import('@playwright/test').Page, table: string) =>
+const sideFormHeading = (page: import('@playwright/test').Page, table: string): Locator =>
   page.getByRole('heading', { name: `Tabela ${table}` });
 
 test('clicking a column opens the side form; "Zapisz" updates the canvas and the SQL', async ({
@@ -95,7 +97,7 @@ test('invalid column names show their own error and do not change the column', a
   const nameInput = page.locator('#nameInput');
   const save = page.getByRole('button', { name: 'Zapisz' });
 
-  const expectOnly = async (key: keyof typeof messages) => {
+  const expectOnly = async (key: keyof typeof messages): Promise<void> => {
     for (const [messageKey, text] of Object.entries(messages)) {
       const msg = page.getByText(text, { exact: true });
 

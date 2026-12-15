@@ -86,6 +86,7 @@ export abstract class Styles {
     // Known issue, kept as it is: mxgraph has no mxConstants.HTML, so this line sets a
     // style key named "undefined".
     // @ts-expect-error mxConstants.HTML does not exist
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access -- same reason
     edge[mxConstants.HTML] = '1';
   }
 }

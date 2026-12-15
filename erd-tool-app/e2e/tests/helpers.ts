@@ -1,4 +1,4 @@
-import { test as base, expect, Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Shared helpers for driving the ERD designer.
@@ -31,7 +31,7 @@ export const test = base.extend<Fixtures>({
   // Every alert() is recorded and accepted. alert() blocks the click that raised it,
   // so it has to be handled by a listener, not awaited after the click.
   dialogs: [
-    async ({ page }, use) => {
+    async ({ page }, use): Promise<void> => {
       const dialogs: string[] = [];
 
       page.on('dialog', async (dialog) => {
@@ -47,7 +47,7 @@ export const test = base.extend<Fixtures>({
   errors: [
     // Naming `dialogs` makes Playwright set it up first, so its alert handler is in place
     // before the page loads. Its value is not needed here.
-    async ({ page, dialogs: _dialogs }, use) => {
+    async ({ page, dialogs: _dialogs }, use): Promise<void> => {
       const errors: string[] = [];
 
       page.on('console', (msg) => {
@@ -73,7 +73,7 @@ interface Point {
 }
 
 /** The mxgraph canvas. Table and column labels are looked up inside it only. */
-export const canvas = (page: Page) => page.getByTestId('canvas');
+export const canvas = (page: Page): Locator => page.getByTestId('canvas');
 
 /**
  * Moves the pointer to a point on the canvas and makes sure the canvas is what is under it.
@@ -82,7 +82,7 @@ export const canvas = (page: Page) => page.getByTestId('canvas');
  * would hit the tooltip instead of the cell. mxgraph hides the tooltip when the pointer
  * leaves the canvas, so leave and come back until the point is clear.
  */
-export async function pointAt(page: Page, point: Point) {
+export async function pointAt(page: Page, point: Point): Promise<void> {
   for (let attempt = 0; attempt < 5; attempt++) {
     await page.mouse.move(point.x, point.y, { steps: 3 });
 
@@ -106,7 +106,7 @@ export async function clickCanvasAt(
   page: Page,
   point: Point,
   options?: { button?: 'left' | 'right' },
-) {
+): Promise<void> {
   await pointAt(page, point);
   await page.mouse.click(point.x, point.y, options);
 }
@@ -140,7 +140,7 @@ export async function connectPoint(page: Page, tableName: string): Promise<Point
   return { x: title.x - 10, y: title.y };
 }
 
-async function drag(page: Page, start: Point, end: Point) {
+async function drag(page: Page, start: Point, end: Point): Promise<void> {
   // Approach the start point first so mxgraph sees a hover there before the press.
   await page.mouse.move(start.x - 5, start.y, { steps: 2 });
   await pointAt(page, start);
@@ -156,7 +156,7 @@ async function drag(page: Page, start: Point, end: Point) {
  * during a stalled frame, press it, and the panel then moves before the release, so the
  * press and the release land on different elements and no click happens.
  */
-async function waitUntilStill(page: Page, testId: string) {
+async function waitUntilStill(page: Page, testId: string): Promise<void> {
   const target = page.getByTestId(testId);
   let last = '';
 
@@ -187,7 +187,7 @@ async function openAccordionGroup(
     contentTestId,
     clickTestId,
   }: { heading: string; contentTestId: string; clickTestId: string },
-) {
+): Promise<void> {
   const content = page.getByTestId(contentTestId);
 
   if (!(await content.isVisible())) {
@@ -199,7 +199,7 @@ async function openAccordionGroup(
 }
 
 /** Adds a table "Entity" at the top-left corner of the canvas. */
-export async function addTable(page: Page) {
+export async function addTable(page: Page): Promise<void> {
   await openAccordionGroup(page, {
     heading: 'Encje',
     contentTestId: 'add-table',
@@ -213,7 +213,7 @@ export async function moveTable(
   page: Page,
   tableName: string,
   { dx, dy }: { dx: number; dy: number },
-) {
+): Promise<void> {
   const before = await titleCentre(page, tableName);
   const from = await grabPoint(page, tableName);
 
@@ -239,7 +239,7 @@ export async function emptyCanvasPoint(page: Page): Promise<Point> {
 }
 
 /** Renames a table by editing its label in place on the canvas. */
-export async function renameTable(page: Page, oldName: string, newName: string) {
+export async function renameTable(page: Page, oldName: string, newName: string): Promise<void> {
   const title = await titleCentre(page, oldName);
 
   await pointAt(page, { x: title.x + 40, y: title.y });
@@ -255,7 +255,7 @@ export async function renameTable(page: Page, oldName: string, newName: string) 
 
 export type RelationType = 'one-to-one' | 'one-to-many' | 'many-to-many' | 'inheritance';
 
-export async function chooseRelationType(page: Page, type: RelationType) {
+export async function chooseRelationType(page: Page, type: RelationType): Promise<void> {
   await openAccordionGroup(page, {
     heading: 'Relacje',
     contentTestId: 'relation-one-to-one',
@@ -269,7 +269,7 @@ export async function chooseRelationTypeWithKey(
   page: Page,
   type: RelationType,
   key: 'Space' | 'Enter',
-) {
+): Promise<void> {
   await openAccordionGroup(page, {
     heading: 'Relacje',
     contentTestId: 'relation-one-to-one',
@@ -280,7 +280,7 @@ export async function chooseRelationTypeWithKey(
 }
 
 /** Draws a relation by dragging from the source table's title to the target table's title. */
-export async function connectTables(page: Page, source: string, target: string) {
+export async function connectTables(page: Page, source: string, target: string): Promise<void> {
   const start = await connectPoint(page, source);
   const end = await titleCentre(page, target);
 
@@ -291,7 +291,7 @@ export async function connectTables(page: Page, source: string, target: string) 
  * Adds two tables side by side and names them. The second name ends up on the left,
  * at the top-left corner of the canvas; the first one 450px to its right.
  */
-export async function addTwoTables(page: Page, right: string, left: string) {
+export async function addTwoTables(page: Page, right: string, left: string): Promise<void> {
   await addTable(page);
   await renameTable(page, 'Entity', right);
   await moveTable(page, right, { dx: 450, dy: 0 });
@@ -327,21 +327,21 @@ export async function columnPoint(page: Page, tableName: string, label: string):
   throw new Error(`Column "${label}" not found in table "${tableName}"`);
 }
 
-export async function clickColumn(page: Page, tableName: string, label: string) {
+export async function clickColumn(page: Page, tableName: string, label: string): Promise<void> {
   await clickCanvasAt(page, await columnPoint(page, tableName, label));
 }
 
 /** Right-clicks a table's title bar (away from the relation hotspot). */
-export async function openTableMenu(page: Page, tableName: string) {
+export async function openTableMenu(page: Page, tableName: string): Promise<void> {
   await clickCanvasAt(page, await grabPoint(page, tableName), { button: 'right' });
 }
 
-export async function openColumnMenu(page: Page, tableName: string, label: string) {
+export async function openColumnMenu(page: Page, tableName: string, label: string): Promise<void> {
   await clickCanvasAt(page, await columnPoint(page, tableName, label), { button: 'right' });
 }
 
 /** Clicks an item of the open mxgraph context menu. */
-export async function clickMenuItem(page: Page, item: string) {
+export async function clickMenuItem(page: Page, item: string): Promise<void> {
   // Menu items are table cells of the mxgraph popup, which keeps them apart from
   // form labels with the same text (for example "Unique").
   const cell = page.getByRole('cell', { name: item, exact: true });
@@ -354,7 +354,7 @@ export async function clickMenuItem(page: Page, item: string) {
  * Closes the open mxgraph context menu without choosing an item. mxgraph has no Escape
  * handling here; a press on the canvas closes the menu, as it does for a user.
  */
-export async function closeMenu(page: Page, anyItem: string) {
+export async function closeMenu(page: Page, anyItem: string): Promise<void> {
   await clickCanvasAt(page, await emptyCanvasPoint(page));
   await expect(page.getByRole('cell', { name: anyItem, exact: true })).toBeHidden();
 }
@@ -427,7 +427,7 @@ export async function tableCentreY(
   return top + (30 + 30 * columns) / 2;
 }
 
-export async function openRelationMenu(page: Page, point: Point) {
+export async function openRelationMenu(page: Page, point: Point): Promise<void> {
   await clickCanvasAt(page, point, { button: 'right' });
   await expect(page.getByRole('cell', { name: 'Usuń relację', exact: true })).toBeVisible();
 }

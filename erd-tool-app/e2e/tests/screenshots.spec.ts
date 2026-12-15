@@ -1,5 +1,7 @@
 import * as path from 'path';
 
+import type { PageScreenshotOptions } from '@playwright/test';
+
 import {
   test,
   expect,
@@ -23,7 +25,7 @@ const dir = process.env.E2E_SCREENSHOT_DIR;
 
 test.skip(!dir, 'Set E2E_SCREENSHOT_DIR to capture screenshots');
 
-const shot = (name: string) => ({
+const shot = (name: string): PageScreenshotOptions => ({
   path: path.resolve(__dirname, '..', dir ?? '', `${name}.png`),
   fullPage: true,
   animations: 'disabled' as const,

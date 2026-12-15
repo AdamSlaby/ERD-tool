@@ -1,5 +1,5 @@
 export abstract class ArrowStyle {
-  public static addOneToManyArrow() {
+  public static addOneToManyArrow(): void {
     mxMarker.addMarker(
       'oneToMany',
       // eslint-disable-next-line @typescript-eslint/max-params -- mxMarker.addMarker calls its factory with these arguments; mxgraph defines the signature
@@ -7,7 +7,7 @@ export abstract class ArrowStyle {
         const offsetX = unitX * (size + strokeWidth + 9);
         const offsetY = unitY * (size + strokeWidth + 9);
 
-        return () => {
+        return (): void => {
           canvas.begin();
           canvas.moveTo(endPoint.x - offsetX - offsetY / 2, endPoint.y - offsetY + offsetX / 2);
           canvas.moveTo(endPoint.x + offsetY / 2, endPoint.y - offsetX / 2);

@@ -10,7 +10,7 @@ import { NameValidator } from './name-validator';
   ],
 })
 export class NameValidatorDirectiveDirective implements Validator {
-  public validate(control: AbstractControl): ValidationErrors | null {
+  public validate(control: AbstractControl<string | null>): ValidationErrors | null {
     if (control.value === null) {
       return null;
     }

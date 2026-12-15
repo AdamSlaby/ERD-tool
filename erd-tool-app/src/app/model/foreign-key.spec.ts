@@ -30,15 +30,15 @@ describe('ForeignKey.generateSql', () => {
   });
 
   it('uses the current names of the cells', () => {
-    const book = cell('Book');
+    const book = { name: 'Book' };
     const foreignKey = new ForeignKey({
       referenceTable: cell('Author'),
       referenceColumn: cell('ColumnId'),
-      sourceTable: book,
+      sourceTable: { value: book } as unknown as mxCell,
       column: cell('ColumnId_FK'),
     });
 
-    book.value.name = 'Novel';
+    book.name = 'Novel';
 
     expect(foreignKey.generateSql()).toContain('ALTER TABLE Novel ');
   });

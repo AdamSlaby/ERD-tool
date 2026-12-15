@@ -18,7 +18,7 @@ export class Column implements SqlGeneratorStrategy {
     this.unique = false;
   }
 
-  public getDefaultColumnCell() {
+  public getDefaultColumnCell(): mxCell {
     const column = new mxCell(this, new mxGeometry(0, 0, 0, 30));
 
     column.setVertex(true);

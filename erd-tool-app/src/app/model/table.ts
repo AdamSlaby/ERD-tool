@@ -15,15 +15,15 @@ export class Table implements SqlGeneratorStrategy {
     this.isAbstract = false;
   }
 
-  public addColumn(column: Column) {
+  public addColumn(column: Column): void {
     this.columns.push(column);
   }
 
-  public deleteColumn(column: Column) {
+  public deleteColumn(column: Column): void {
     this.columns = this.columns.filter((col) => col !== column);
   }
 
-  public setAbstract() {
+  public setAbstract(): void {
     this.isAbstract = !this.isAbstract;
 
     if (this.isAbstract) {
@@ -31,7 +31,7 @@ export class Table implements SqlGeneratorStrategy {
     }
   }
 
-  public getTableCell() {
+  public getTableCell(): mxCell {
     const table = new mxCell(this, new mxGeometry(0, 0, 200, 30), 'table');
 
     table.setVertex(true);
@@ -62,7 +62,8 @@ export class Table implements SqlGeneratorStrategy {
     return sql;
   }
 
-  public clone() {
-    return mxUtils.clone(this);
+  public clone(): Table {
+    // mxUtils.clone returns any; it copies the object with its constructor.
+    return mxUtils.clone(this) as Table;
   }
 }

@@ -15,7 +15,7 @@ export class Settings {
     this.graph = editor.graph;
   }
 
-  public setGeneralSettings() {
+  public setGeneralSettings(): void {
     this.graph.setConnectable(true);
     this.graph.setCellsDisconnectable(false);
     this.graph.setCellsCloneable(false);
@@ -24,23 +24,28 @@ export class Settings {
     this.editor.layoutSwimlanes = true;
   }
 
-  public setCellProperties() {
-    this.graph.isCellResizable = (cell) => {
+  public setCellProperties(): void {
+    this.graph.isCellResizable = (cell): boolean => {
       return this.graph.isSwimlane(cell);
     };
 
-    this.graph.isCellMovable = (cell) => {
+    this.graph.isCellMovable = (cell): boolean => {
       return this.graph.isSwimlane(cell);
     };
 
-    this.graph.isCellEditable = (cell) => {
+    this.graph.isCellEditable = (cell): boolean => {
       return !this.graph.getModel().isEdge(cell);
     };
   }
 
-  public setLogicForCellValueChanged() {
-    this.graph.getModel().valueForCellChanged = (cell, value) => {
-      if (value.name != null) {
+  public setLogicForCellValueChanged(): void {
+    // The value is a Column from the side form or the context menu, or a string from editing
+    // a name in place on the canvas.
+    this.graph.getModel().valueForCellChanged = (
+      cell: mxCell,
+      value: Column | string,
+    ): Column | string => {
+      if (typeof value !== 'string') {
         // The side form saved a whole column.
         const column = Utility.columnOf(cell);
 
@@ -67,14 +72,14 @@ export class Settings {
     };
   }
 
-  public setLayoutForSwimlane() {
-    this.editor.createSwimlaneLayout = () => {
+  public setLayoutForSwimlane(): void {
+    this.editor.createSwimlaneLayout = (): mxStackLayout => {
       const layout = new mxStackLayout(this.graph, false);
 
       layout.fill = true;
       layout.resizeParent = true;
 
-      layout.isVertexMovable = () => {
+      layout.isVertexMovable = (): boolean => {
         return true;
       };
 
@@ -82,7 +87,7 @@ export class Settings {
     };
   }
 
-  public setBehaviourOfRelationCreated() {
+  public setBehaviourOfRelationCreated(): void {
     const style = this.graph.stylesheet.getDefaultEdgeStyle();
 
     // Overrides mxGraph.addEdge(edge, parent, source, target, index), whose signature mxgraph
@@ -95,7 +100,7 @@ export class Settings {
       source: mxCell,
       target: mxCell,
       index: number,
-    ) => {
+    ): mxCell | null => {
       if (Utility.isManyToManyRelation(this.graph.stylesheet.getDefaultEdgeStyle())) {
         if (Utility.tableOf(source).isAbstract || Utility.tableOf(target).isAbstract) {
           mxUtils.alert('Żadna z tabel nie może być abstrakcyjna');
@@ -189,9 +194,10 @@ export class Settings {
     /* eslint-enable @typescript-eslint/max-params */
   }
 
-  public setDeletedEdgeListener() {
-    this.graph.addListener(mxEvent.REMOVE_CELLS, (_sender, evt) => {
-      const cells = evt.getProperty('cells');
+  public setDeletedEdgeListener(): void {
+    this.graph.addListener(mxEvent.REMOVE_CELLS, (_sender: unknown, evt: mxEventObject) => {
+      // mxEventObject.getProperty returns any; mxGraph.removeCells documents 'cells'.
+      const cells = evt.getProperty('cells') as mxCell[];
 
       for (const cell of cells) {
         if (this.graph.getModel().isEdge(cell) && !Utility.edgeValueOf(cell)) {
@@ -223,8 +229,8 @@ export class Settings {
     });
   }
 
-  public setValueForCell() {
-    this.graph.convertValueToString = (cell) => {
+  public setValueForCell(): void {
+    this.graph.convertValueToString = (cell): string | null => {
       const value = Utility.valueOf(cell);
 
       // Tables and columns have a name; relations and the inheritance marker do not.
@@ -236,8 +242,8 @@ export class Settings {
     };
   }
 
-  public setVisibleLabels() {
-    this.graph.getLabel = (cell) => {
+  public setVisibleLabels(): void {
+    this.graph.getLabel = (cell): string => {
       if (this.graph.isHtmlLabel(cell)) {
         const column = Utility.columnOf(cell);
         let label = '';
@@ -281,8 +287,8 @@ export class Settings {
     };
   }
 
-  public setCellHtmlLabel() {
-    this.graph.isHtmlLabel = (cell) => {
+  public setCellHtmlLabel(): void {
+    this.graph.isHtmlLabel = (cell): boolean => {
       return !this.graph.isSwimlane(cell) && !this.graph.getModel().isEdge(cell);
     };
   }

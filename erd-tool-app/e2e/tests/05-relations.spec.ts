@@ -25,7 +25,7 @@ import {
 // "Book" is on the left, "Author" on the right; every relation is drawn from Book
 // (source) to Author (target).
 
-async function bookToAuthor(page: Page, type: RelationType) {
+async function bookToAuthor(page: Page, type: RelationType): Promise<void> {
   await addTwoTables(page, 'Author', 'Book');
   await chooseRelationType(page, type);
   await connectTables(page, 'Book', 'Author');
@@ -250,7 +250,7 @@ test('deleting a many-to-many relation removes the join table', async ({ page, e
   expect(errors).toEqual([]);
 });
 
-async function personAndEmployee(page: Page) {
+async function personAndEmployee(page: Page): Promise<void> {
   await addTwoTables(page, 'Person', 'Employee');
   await openTableMenu(page, 'Person');
   await clickMenuItem(page, 'Dodaj kolumnę');

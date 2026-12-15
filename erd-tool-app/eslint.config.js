@@ -16,6 +16,8 @@ module.exports = defineConfig([
       angular.configs.tsRecommended,
     ],
     processor: angular.processInlineTemplates,
+    // Typed linting: the no-unsafe-* rules below need the TypeScript program.
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: __dirname } },
     plugins: { '@stylistic': stylistic, 'unused-imports': unusedImports },
     rules: {
       curly: ['error', 'all'],
@@ -65,8 +67,13 @@ module.exports = defineConfig([
         { blankLine: 'always', prev: ['if', 'for', 'const', 'let', 'var'], next: '*' },
         { blankLine: 'any', prev: ['const', 'let', 'var'], next: ['const', 'let', 'var'] },
       ],
-      // Off while mxgraph is untyped: every graph, cell and cell value is any.
-      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-unsafe-argument': 'error',
+      '@typescript-eslint/no-unsafe-assignment': 'error',
+      '@typescript-eslint/no-unsafe-call': 'error',
+      '@typescript-eslint/no-unsafe-member-access': 'error',
+      '@typescript-eslint/no-unsafe-return': 'error',
+      '@typescript-eslint/explicit-function-return-type': 'error',
       '@angular-eslint/directive-selector': [
         'error',
         {

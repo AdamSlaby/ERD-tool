@@ -76,7 +76,11 @@ export abstract class Utility {
     return false;
   }
 
-  public static isColumnClicked(cell: mxCell | null, graph: mxGraph, event: MouseEvent): boolean {
+  public static isColumnClicked(
+    cell: mxCell | null,
+    graph: mxGraph,
+    event: MouseEvent,
+  ): cell is mxCell {
     if (
       cell != null &&
       !graph.getModel().isEdge(cell) &&

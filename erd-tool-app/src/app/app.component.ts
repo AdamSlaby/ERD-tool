@@ -74,7 +74,7 @@ export class AppComponent implements AfterViewInit {
   @ViewChild('graphContainer', { static: true })
   private graphContainer!: ElementRef<HTMLDivElement>;
 
-  public ngAfterViewInit() {
+  public ngAfterViewInit(): void {
     this.editor.setGraphContainer(this.graphContainer.nativeElement);
 
     const settings = new Settings(this.editor);
@@ -108,7 +108,7 @@ export class AppComponent implements AfterViewInit {
     );
   }
 
-  protected addTableToGraph() {
+  protected addTableToGraph(): void {
     this.graph.stopEditing(false);
 
     const parent = this.graph.getDefaultParent();
@@ -129,7 +129,7 @@ export class AppComponent implements AfterViewInit {
     }
   }
 
-  protected saveColumn() {
+  protected saveColumn(): void {
     if (this.column.primaryKey) {
       this.column.notNull = false;
       this.column.unique = false;
@@ -139,7 +139,7 @@ export class AppComponent implements AfterViewInit {
     this.isColumnClicked = false;
   }
 
-  protected changeRelationType(relation: Relations) {
+  protected changeRelationType(relation: Relations): void {
     switch (relation) {
       case Relations.ONE_TO_ONE:
         Styles.setOneToOneEdgeStyle(this.graph);
@@ -155,7 +155,7 @@ export class AppComponent implements AfterViewInit {
     }
   }
 
-  protected openModal(template: TemplateRef<any>) {
+  protected openModal(template: TemplateRef<unknown>): void {
     this.sqlCode = '';
 
     if (this.isErdValid()) {
@@ -169,10 +169,11 @@ export class AppComponent implements AfterViewInit {
     }
   }
 
-  private addSideFormListener() {
-    this.graph.addListener(mxEvent.CLICK, (_sender, evt) => {
-      const cell = evt.getProperty('cell');
-      const event = evt.getProperty('event');
+  private addSideFormListener(): void {
+    this.graph.addListener(mxEvent.CLICK, (_sender: unknown, evt: mxEventObject) => {
+      // mxEventObject.getProperty returns any; mxGraph.click documents these two.
+      const cell = evt.getProperty('cell') as mxCell | null;
+      const event = evt.getProperty('event') as MouseEvent;
 
       if (Utility.isColumnClicked(cell, this.graph, event)) {
         const table = Utility.getTableCell(this.graph, cell);
@@ -189,7 +190,7 @@ export class AppComponent implements AfterViewInit {
     });
   }
 
-  private generateSql() {
+  private generateSql(): void {
     const parent = this.graph.getDefaultParent();
     const childCount = this.model.getChildCount(parent);
     let relations = '';

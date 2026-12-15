@@ -1,5 +1,5 @@
 export abstract class ColumnType {
-  public static getAllColumnTypes() {
+  public static getAllColumnTypes(): string[] {
     return [
       'CHAR(255)',
       'VARCHAR(255)',
