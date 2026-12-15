@@ -23,6 +23,16 @@ test('"Plik" -> "Generuj sql" shows the SQL of one table in a modal', async ({ p
   await expect(textarea).toBeDisabled();
   expect(await textarea.inputValue()).toMatchSnapshot('one-table.sql');
 
+  // The text area fits inside the modal: it starts no further left than the heading and
+  // ends no further right than the Close button (both inside the modal's padding). The
+  // dialog element itself covers the whole page, so it cannot be measured.
+  // (Added in Session 1b: the text area used to overflow the modal on the right.)
+  const heading = (await dialog.getByRole('heading', { name: 'Kod sql' }).boundingBox())!;
+  const close = (await dialog.getByRole('button', { name: 'Close' }).boundingBox())!;
+  const area = (await textarea.boundingBox())!;
+  expect(area.x).toBeGreaterThanOrEqual(heading.x - 1);
+  expect(area.x + area.width).toBeLessThanOrEqual(close.x + close.width + 1);
+
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
 

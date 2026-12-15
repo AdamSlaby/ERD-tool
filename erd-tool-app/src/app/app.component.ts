@@ -136,7 +136,7 @@ export class AppComponent implements AfterViewInit {
     this.sqlCode = '';
     if (this.isErdValid()) {
       this.generateSql();
-      this.modalRef = this.modalService.show(template);
+      this.modalRef = this.modalService.show(template, {class: 'modal-lg'});
     } else {
       alert('Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne');
       console.error('Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne');
