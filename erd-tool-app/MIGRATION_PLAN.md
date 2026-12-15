@@ -432,6 +432,7 @@ Each session adds its entry here: what was finished, what was left, any test mar
   - **Unused imports** are a lint error that `eslint --fix` removes (`eslint-plugin-unused-imports` 4.4.1). Its `no-unused-vars` replaces `@typescript-eslint/no-unused-vars` with the same defaults.
   - **Explicit names** (`id-length`, minimum 3 characters). Allowed exceptions: loop indexes `i` and `j`, coordinates and offsets `x`, `y`, `dx` and `dy`, and `_` for a deliberately ignored value. 19 short names were renamed, each only within its own function.
   - **`pnpm lint` also covers `e2e/**/*.ts`**, with the same rules as the app. The `openAccordionGroup` and `moveTable` helpers take objects now (max-params). The `errors` fixture names `dialogs` only so that Playwright sets it up first; that is a commented exception. No assertion changed.
+  - **Unused parameters** are all reported (`args: 'all'`). A leading underscore marks one that is unused on purpose, such as the arguments mxgraph passes to its callbacks.
   - **`noUnusedLocals`** is on in `tsconfig.json`, so the build fails on unused private members, locals and imports. It found exactly the four dead members above.
   - The suite now has 25 Playwright tests (23 passed, plus the 2 keyboard tests). After these changes: lint, format check, 46 unit tests, build and all 25 Playwright tests pass.
 
