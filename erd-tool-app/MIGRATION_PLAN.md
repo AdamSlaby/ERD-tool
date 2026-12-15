@@ -1,10 +1,10 @@
 # Angular 11 → 22 migration plan
 
-This plan is carried out over three separate implementer sessions. Each session starts with no memory of the others, so everything a session needs is in this file. Read the whole file before starting, do only your session, and update the progress log at the bottom before you finish.
+This plan is carried out over four separate implementer sessions (plus Session 1b, which was added later). Each session starts with no memory of the others, so everything a session needs is in this file. Read the whole file before starting, do only your session, and update the progress log at the bottom before you finish.
 
 ## Goal
 
-Move the app from Angular 11 to Angular 22 with no change in behaviour, protected by Playwright tests that are written against the old app first. Then replace the dead tooling (TSLint, Karma, Protractor) with ESLint, oxfmt and Vitest.
+Move the app from Angular 11 to Angular 22 with no change in behaviour, protected by Playwright tests that are written against the old app first. Then replace the dead tooling (TSLint, Karma, Protractor) with ESLint, oxfmt and Vitest, and finally make the code pass full TypeScript strict mode with real types.
 
 ## The app in brief
 
@@ -39,7 +39,7 @@ Move the app from Angular 11 to Angular 22 with no change in behaviour, protecte
 - Work on the branch `angular-22`. Session 1 creates it from `master`. Never commit to `master`.
 - Commit on the branch at the end of each numbered step. Do not push, merge or open a pull request unless the user asks.
 - Another frontend project is being worked on in parallel on this machine. Switch Node only with `nvm use` inside your own shell; never run `nvm alias default` or install global npm packages. Do not use port 4200 for any server (use 4300), and stop only the processes you started.
-- Do not change behaviour. Files under `src/app/model`, `src/app/logic`, `src/app/settings`, `src/app/menu`, `src/app/styles` and `src/app/validator/name-validator.ts` are ported as they are, apart from edits needed to compile.
+- Do not change behaviour. Files under `src/app/model`, `src/app/logic`, `src/app/settings`, `src/app/menu`, `src/app/styles` and `src/app/validator/name-validator.ts` are ported as they are, apart from edits needed to compile. Session 4 changes their types, but never their logic.
 - Do not edit a Playwright assertion to make a failing test pass. If a test has to change, write the reason in the progress log.
 - Out of scope for all sessions: replacing `mxgraph` with `@maxgraph/core`, going zoneless or converting to signals, new features, translating the UI.
 
@@ -144,7 +144,7 @@ Do not step `ng update` through eleven major versions. Generate a fresh Angular 
 ## Session 3: tooling and unit tests
 
 1. Fold the Playwright project into the main `package.json` so there is a single install. Keep the tests in `e2e/`. Add an `e2e` script that builds and runs the suite.
-2. Add ESLint with `ng add angular-eslint` (flat config). Fix or explicitly disable what it reports. Do not change behaviour to satisfy a rule.
+2. Add ESLint with `ng add angular-eslint` (flat config). Fix or explicitly disable what it reports. Do not change behaviour to satisfy a rule. Do not add types to satisfy `@typescript-eslint/no-explicit-any` or the `no-unsafe-*` rules; turn those off in the config with a comment that Session 4 turns them back on.
 3. Add `oxfmt` as the formatter, not Prettier, with `format` (`oxfmt`) and `format:check` (`oxfmt --check`) scripts.
    - Tried on 2026-12-15 with version 0.83.0: it formats this project's TypeScript, CSS and Angular templates, including `@if` and `@for` blocks.
    - It is still a 0.x release, so pin the exact version in `package.json`. A version bump may reformat files.
@@ -154,16 +154,54 @@ Do not step `ng update` through eleven major versions. Generate a fresh Angular 
 4. Run the formatter over the whole project as one commit that contains nothing else, and add that commit's hash to a `.git-blame-ignore-revs` file.
 5. Add Vitest unit tests for the code that does not need a canvas:
    - `NameValidator`: length limit of 63, allowed characters, reserved words in any letter case.
-   - `Utility.getSqlRelation`, `isManyToManyRelation`, `isInheritanceRelation`.
+   - `Utility.getSqlRelation`, `isManyToManyRelation`, `isOneToOneRelation`, `isInheritanceRelation`.
    - `generateSql` on `Column`, `Table`, `ForeignKey` and `Relation`, including an inherited table and an abstract table.
    - Do not unit test `AppComponent`, `Settings` or `ContextMenu`. They drive `mxgraph`, which needs a real browser, and the Playwright suite already covers them.
 6. Scripts in `package.json` at the end: `start`, `build`, `test`, `lint`, `format`, `format:check`, `e2e`. Remove the stale entries from the root `.gitignore`.
 
 **Done when:** `npm run lint`, `npm run format:check`, `npm test`, `npm run build` and `npm run e2e` all pass on a clean checkout under Node 22.
 
-## After the three sessions
+## Session 4: full TypeScript strict mode
 
-The user reviews the branch, clicks through the app once, and decides when to merge. Possible later work, each its own project: stricter typing, signals and zoneless change detection, moving from `mxgraph` to `@maxgraph/core`, continuous integration.
+Added on 2026-12-15 at the user's request. The goal is type checking that actually checks: full `strict` with no flag turned off, strict template checking, and real types for `mxgraph` instead of `any`. Behaviour does not change. The Session 3 unit tests and the Playwright suite are the safety net.
+
+**Facts measured on 2026-12-15, after Session 2.** Turning `noImplicitAny`, `strictNullChecks` and `strictPropertyInitialization` back on gives 108 errors in 9 files:
+
+| Count | Error | Where |
+|---|---|---|
+| 74 | untyped parameter (TS7006) | mostly mxgraph callbacks in `settings.ts`, `context-menu.ts`, `utility.ts`, `arrow-style.ts` |
+| 24 | indexing a style object with an `any` key (TS7053) | `styles/vertex-styles.ts` (`style[mxConstants.STYLE_SHAPE] = …`) |
+| 5 | field never initialised (TS2564) | `app.component.ts` (`column`, `modalRef`, `chosenTableName`, `settings`, `graphContainer`) |
+| 3 | untyped field (TS7008) | `graph` in `ContextMenu` and `Settings`, `editor` in `Settings` |
+| 2 | `null` assigned to a typed field (TS2322) | `Table.parent`, `Column.foreignKey` |
+
+The error count understates the work. The code reaches mxgraph through 19 `declare var mxSomething: any` lines (13 different globals), and every `graph`, `cell` and `cell.value` is `any`. Strict mode could be satisfied while all of that stays `any`, which would check nothing. This session types it.
+
+**mxgraph typings.** `@typed-mxgraph/typed-mxgraph` 1.0.8 has declarations for mxgraph 4.2.2. It was last published in 2023, which is fine for a library that no longer changes. It declares the classes inside `declare module 'mxgraph'`, for apps that load mxgraph through its factory function. This app loads mxgraph as global scripts, and that stays as it is. Use the declarations for types only: `import type` is erased, so no second copy of mxgraph enters the bundle. `@types/mxgraph` does not exist on npm.
+
+**Rules for this session**
+- Change types, not logic. A refactor that only moves code to help the types (for example, a typed accessor for `cell.value`) is fine. A change to what the code does is not.
+- If typing reveals a real bug, do not fix it in passing. Write a test that shows it, record it in the progress log, and ask the user, as in Session 1b.
+- No `as any`, `@ts-ignore` or `// eslint-disable` without a comment that explains why the type cannot be expressed. `@ts-expect-error` is preferred to `@ts-ignore`, because it fails once the error goes away. A non-null assertion (`!`) needs a comment saying what guarantees the value.
+- Do not convert to signals or zoneless (still out of scope). Use `@ViewChild(…, {static: true})` and plain fields.
+
+**Steps**
+1. Add `@typed-mxgraph/typed-mxgraph@1.0.8` as an exact devDependency. Write `src/mxgraph-globals.d.ts`. It declares, in `declare global`, the globals the app uses (`mxGraph`, `mxEditor`, `mxCell`, `mxGeometry`, `mxRectangle`, `mxEvent`, `mxUtils`, `mxConstants`, `mxPerimeter`, `mxEdgeStyle`, `mxStackLayout`, `mxMarker`, `mxBasePath`), typed from the package: `const mxGraph: typeof import('mxgraph').mxGraph`, and so on. Delete every `declare var mx…: any`. Check that the built `main` bundle has not grown and contains no mxgraph code.
+   - Where the typings are wrong or missing a member the app uses (for example `mxEditor.layoutSwimlanes`, `createSwimlaneLayout`, or `graph.addEdge` being replaced), add an interface augmentation in the same file with a comment. Do not cast.
+   - If the package turns out to be badly wrong, fall back to a hand-written `.d.ts` covering only the classes and members the app uses (a small surface), and record the decision.
+2. Type the domain. A cell's `value` is a `Table`, a `Column`, a `Relation`, the string `'Inheritance'` or nothing. Give that a type, give `ForeignKey` and `Relation` typed fields (`mxCell`, not `any`), and add typed helpers (for example, `Utility.tableOf(cell): Table`), so code stops reading `cell.value` as `any`. Name the `'Inheritance'` marker with one constant instead of repeating the string.
+3. Turn on `strictNullChecks` and `strictPropertyInitialization`. Make `Table.parent` `Table | null`, `Column.foreignKey` `ForeignKey | null`, and `Utility.getReferenceKeys` return `mxCell[]`. In `AppComponent`, initialise fields where a sensible initial value exists. Otherwise use `!` with a comment (for example, `graphContainer` with `{static: true}`, `settings` set in `ngAfterViewInit`).
+4. Turn on `noImplicitAny` and type every parameter. mxgraph callbacks (`popupMenuHandler.factoryMethod`, `addListener`, `convertValueToString`, `getLabel`, the marker function in `arrow-style.ts`) take their types from the typings. Give style objects in `vertex-styles.ts` an explicit type (`{ [key: string]: string | number }`) rather than `Object`.
+5. Turn on `strictTemplates` in `angularCompilerOptions`. The side form reads `column` while it may be unset: guard it in the template or initialise it, without changing what is shown.
+6. `tsconfig.json` ends with no strict flag turned off. `noPropertyAccessFromIndexSignature` stays on. Stricter options outside `strict` (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) are not part of this session; list in the progress log what they would report, for the user to decide.
+7. Turn the ESLint rules that Session 3 switched off (`no-explicit-any`, `no-unsafe-*`) back on. Every `any` left must carry its explanatory comment.
+8. Run `npm run lint`, `npm test`, `npm run build`, and the Playwright suite three times in a row.
+
+**Done when:** `tsconfig.json` sets no strict flag to `false`, `strictTemplates` is on, `grep -rnE "declare var|: any\b|as any|@ts-ignore" src/app` finds nothing without an explanatory comment, the ESLint `any` rules are on and pass, `npm test` and `npm run build` pass, and the Playwright suite passes three times in a row with no edited assertions.
+
+## After the sessions
+
+The user reviews the branch, clicks through the app once, and decides when to merge. Possible later work, each its own project: signals and zoneless change detection, moving from `mxgraph` to `@maxgraph/core`, continuous integration.
 
 ## Progress log
 
@@ -265,3 +303,4 @@ Each session adds its entry here: what was finished, what was left, any test mar
   - Decide whether the underlined links should be restyled to look as they did. That would be a CSS change on top of the port.
   - `npm start` (`ng serve`) uses Angular's default port 4200, which the other project on this machine also uses.
 - Session 3: not started
+- Session 4: not started
