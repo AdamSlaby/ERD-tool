@@ -21,6 +21,8 @@ Move the app from Angular 11 to Angular 22 with no change in behaviour, protecte
 - `nvm` has Node 16.20.2 (the default), 18.20.8 and 22.23.5. Load it with `source ~/.nvm/nvm.sh`.
 - Angular CLI 22 requires Node `^22.22.3 || ^24.15.0 || >=26`, so Node 22.23.5 is enough.
 - `@angular/build` 22.3 requires TypeScript `>=6.0 <6.1`. Do not install TypeScript 7.
+- From Session 3 on, the project uses Node 24 (the user's choice on 2026-12-15). Node 22 support ends on 2027-04-30; Node 24 is the current long-term support release, supported until April 2028. The latest Node 24 is 24.24.0. It is not installed yet. Every tool in this plan accepts it: Angular CLI and `@angular/build` 22.3 (`^24.15.0`), Vitest 5, ESLint 10, oxfmt 0.83.0, Playwright 1.66.0 and pnpm.
+- From Session 3 on, the package manager is pnpm (latest 12.29.0). corepack 0.36.0 comes with Node 22 under nvm. Dependencies that run install scripts today: `esbuild`, `lmdb`, `msgpackr-extract`, `@parcel/watcher`, and `fsevents` (macOS only). The e2e project has none.
 - Latest versions and peer ranges:
 
 | Package | Latest | Requires |
@@ -40,6 +42,7 @@ Move the app from Angular 11 to Angular 22 with no change in behaviour, protecte
 - Commit on the branch at the end of each numbered step. Do not push, merge or open a pull request unless the user asks.
 - Another frontend project is being worked on in parallel on this machine. Switch Node only with `nvm use` inside your own shell; never run `nvm alias default` or install global npm packages. Do not use port 4200 for any server (use 4300), and stop only the processes you started.
 - Do not change behaviour. Files under `src/app/model`, `src/app/logic`, `src/app/settings`, `src/app/menu`, `src/app/styles` and `src/app/validator/name-validator.ts` are ported as they are, apart from edits needed to compile. Session 3 may refactor them to satisfy its lint rules (parameter objects, an extracted method) and Session 4 changes their types; neither changes their logic.
+- Never run `corepack enable`: it writes a `pnpm` shim into the Node folder under nvm, which the other project on this machine may share. Run pnpm as `corepack pnpm@12.29.0 …`. Install Node 24 with `nvm install 24.24.0`; that is per-user, and the no-`nvm alias default` rule still applies.
 - Do not edit a Playwright assertion to make a failing test pass. If a test has to change, write the reason in the progress log.
 - Out of scope for all sessions: replacing `mxgraph` with `@maxgraph/core`, new features, translating the UI. Signals and zoneless change detection belong to Session 5 only; earlier sessions do not start on them.
 
@@ -143,10 +146,26 @@ Do not step `ng update` through eleven major versions. Generate a fresh Angular 
 
 ## Session 3: tooling and unit tests
 
-1. Fold the Playwright project into the main `package.json` so there is a single install. Keep the tests in `e2e/`. Add an `e2e` script that builds and runs the suite.
-2. Add ESLint with `ng add angular-eslint` (flat config). Fix or explicitly disable what it reports. Do not change behaviour to satisfy a rule. Do not add types to satisfy `@typescript-eslint/no-explicit-any` or the `no-unsafe-*` rules; turn those off in the config with a comment that Session 4 turns them back on.
+1. Node 24, pinned (the user's choice on 2026-12-15).
+   - `nvm install 24.24.0`, then `nvm use`. Set `.nvmrc` to `24.24.0` (exact, not `24`).
+   - Add `"engines": { "node": "24.24.0" }` to `package.json`, and make installs fail under any other version. That is pnpm's engine-strict setting, which step 2 adds; check its exact name in the pnpm 12 documentation.
+   - Change `@types/node` to the 24.x line.
+   - Before anything else, rebuild and run the Playwright suite under Node 24 and commit. A Node problem should not mix with the tooling changes that follow.
+2. Switch from npm to pnpm (the user's choice on 2026-12-15), and fold the Playwright project into the main `package.json` so there is a single install. Keep the tests in `e2e/`.
+   - Run pnpm as `corepack pnpm@12.29.0 …` (see the rules: no `corepack enable`). `corepack use pnpm@12.29.0` writes `"packageManager": "pnpm@12.29.0+sha512…"` to `package.json`, pinning the exact pnpm by its hash.
+   - Convert `package-lock.json` with `pnpm import`, so the resolved versions stay the same. Then merge `e2e/package.json` into the main one, delete both `package-lock.json` files and `e2e/package.json`, and commit `pnpm-lock.yaml`. Every install from here on is `pnpm install --frozen-lockfile`, in scripts, in the plan's commands, and in the progress log.
+   - Install scripts are blocked by default in pnpm. Allow only the packages that need them for the build and tests to work: start from the list in the facts section, and leave out any that still work without their script. Record each decision in the progress log. Check the setting's name in the pnpm 12 documentation; it has changed between major versions.
+   - Turn on pnpm's minimum release age for new versions (7 days), so a just-published and possibly hijacked release is not installed. Check the setting's name in the pnpm 12 documentation.
+   - Set `"cli": { "packageManager": "pnpm" }` in `angular.json` (it says `npm` now), so `ng add` and `ng update` install with pnpm.
+   - Add an `e2e` script that builds and runs the suite. Install the browser with `pnpm exec playwright install chromium`.
+   - Run the build and the Playwright suite, and commit.
+3. Exact dependency versions (the user's choice on 2026-12-15).
+   - Replace every `^` and `~` in `package.json` with the exact version now in the lockfile. Do not upgrade anything in this step. There were 21 ranges in the main `package.json` on 2026-12-15, plus the e2e ones folded in by step 2.
+   - Set pnpm's save prefix to empty (`savePrefix: ''`; check the name in the pnpm 12 documentation), so `pnpm add` also writes exact versions.
+   - Run `pnpm audit` and record the result. The known mxgraph advisory (see Session 2) stays. Pinned versions no longer pick up security fixes on their own; an update routine is listed under possible later work.
+4. Add ESLint with `ng add angular-eslint` (flat config). Fix or explicitly disable what it reports. Do not change behaviour to satisfy a rule. Do not add types to satisfy `@typescript-eslint/no-explicit-any` or the `no-unsafe-*` rules; turn those off in the config with a comment that Session 4 turns them back on.
    - Turn off `@angular-eslint/prefer-on-push-component-change-detection` for `AppComponent` with a comment: its `Eager` change detection is required until its state moves to signals in Session 5 (see Session 2, finding 1).
-3. Add the project's own rules, chosen by the user on 2026-12-15. Add `@stylistic/eslint-plugin` for the blank-line rule, because ESLint's own `padding-line-between-statements` is deprecated. The rule names and options below were tried on 2026-12-15 against a copy of the code (ESLint 10.17.0, typescript-eslint 8.76.0, angular-eslint 22.8.0, @stylistic/eslint-plugin 6.1.0). Counts are what each rule reported then.
+5. Add the project's own rules, chosen by the user on 2026-12-15. Add `@stylistic/eslint-plugin` for the blank-line rule, because ESLint's own `padding-line-between-statements` is deprecated. The rule names and options below were tried on 2026-12-15 against a copy of the code (ESLint 10.17.0, typescript-eslint 8.76.0, angular-eslint 22.8.0, @stylistic/eslint-plugin 6.1.0). Counts are what each rule reported then.
 
    ```js
    // in the *.ts block
@@ -172,7 +191,7 @@ Do not step `ng update` through eleven major versions. Generate a fresh Angular 
    |---|---|---|
    | `curly` | 0 | — |
    | `max-lines` (500, without blank lines and comments) | 0 | — |
-   | `padding-line-between-statements` | 98 | `eslint --fix`. Then check that `oxfmt --check` still passes: the formatter keeps single blank lines, so the two should agree. |
+   | `padding-line-between-statements` | 98 | `eslint --fix`. Then, once step 6 has added oxfmt, check that `oxfmt --check` still passes: the formatter keeps single blank lines, so the two should agree. |
    | `prefer-self-closing-tags` | 2 | `eslint --fix` |
    | `explicit-member-accessibility` | 101 | Add `public`, `protected` or `private` by hand (no autofix). Choose the narrowest visibility that compiles: template-bound members of `AppComponent` must be at least `protected`. |
    | `member-ordering` | 4 | Move members: `graphContainer` above the constructor in `AppComponent`; `getCellType` above the private methods in `ContextMenu`; `validate` and `isNameReserved` above the private method in `NameValidator`. |
@@ -181,24 +200,24 @@ Do not step `ng update` through eleven major versions. Generate a fresh Angular 
    | `max-params` (3) | 5 | `Utility.getSqlRelation` (5 parameters) and the `ForeignKey` and `Relation` constructors (4 each) take one parameter object instead. Two signatures are dictated by mxgraph and cannot change: the `graph.addEdge` override in `settings.ts` (5) and the marker callback in `arrow-style.ts` (10). Disable the rule on those two lines with a comment naming the mxgraph API. |
    | `explicit-function-return-type` | 60 | Not in this session: most of the missing return types are mxgraph objects, which only get types in Session 4. Session 4 turns it on. |
 
-   These rules change no behaviour; the parameter objects and the extracted method are refactors only. Do the `max-params` refactor after step 6, so the unit tests of `getSqlRelation`, `ForeignKey` and `Relation` exist before their signatures change. The Playwright SQL snapshots cover them too.
+   These rules change no behaviour; the parameter objects and the extracted method are refactors only. Do the `max-params` refactor after step 8, so the unit tests of `getSqlRelation`, `ForeignKey` and `Relation` exist before their signatures change. The Playwright SQL snapshots cover them too.
 
-4. Add `oxfmt` as the formatter, not Prettier, with `format` (`oxfmt`) and `format:check` (`oxfmt --check`) scripts.
+6. Add `oxfmt` as the formatter, not Prettier, with `format` (`oxfmt`) and `format:check` (`oxfmt --check`) scripts.
    - Tried on 2026-12-15 with version 0.83.0: it formats this project's TypeScript, CSS and Angular templates, including `@if` and `@for` blocks.
    - It is still a 0.x release, so pin the exact version in `package.json`. A version bump may reformat files.
    - Create the config with `oxfmt --init` and make it agree with `.editorconfig` (2 spaces, single quotes in TypeScript).
    - Turn on import sorting (the user's choice): `"sortImports": true` in `.oxfmtrc.json`. It is off by default. Tried on 2026-12-15 on a copy of `app.component.ts`, the defaults give packages first, sorted alphabetically, then a blank line, then the app's own relative imports, sorted alphabetically. Keep the defaults, including `sortSideEffects: false`. Do not enable an ESLint import-order rule as well, because the two would fight.
    - Make sure no enabled ESLint rule fights the formatter. Turn off any stylistic rule that does.
    - Recommend the Oxc editor extension in `.vscode/extensions.json` so format-on-save uses the same tool.
-5. Run the formatter over the whole project as one commit that contains nothing else, and add that commit's hash to a `.git-blame-ignore-revs` file.
-6. Add Vitest unit tests for the code that does not need a canvas:
+7. Run the formatter over the whole project as one commit that contains nothing else, and add that commit's hash to a `.git-blame-ignore-revs` file.
+8. Add Vitest unit tests for the code that does not need a canvas:
    - `NameValidator`: length limit of 63, allowed characters, reserved words in any letter case.
    - `Utility.getSqlRelation`, `isManyToManyRelation`, `isOneToOneRelation`, `isInheritanceRelation`.
    - `generateSql` on `Column`, `Table`, `ForeignKey` and `Relation`, including an inherited table and an abstract table.
    - Do not unit test `AppComponent`, `Settings` or `ContextMenu`. They drive `mxgraph`, which needs a real browser, and the Playwright suite already covers them.
-7. Scripts in `package.json` at the end: `start`, `build`, `test`, `lint`, `format`, `format:check`, `e2e`. Remove the stale entries from the root `.gitignore`.
+9. Scripts in `package.json` at the end: `start`, `build`, `test`, `lint`, `format`, `format:check`, `e2e`. Remove the stale entries from the root `.gitignore`.
 
-**Done when:** `npm run lint`, `npm run format:check`, `npm test`, `npm run build` and `npm run e2e` all pass on a clean checkout under Node 22.
+**Done when:** on a clean checkout under Node 24.24.0, `corepack pnpm@12.29.0 install --frozen-lockfile` succeeds and `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build` and `pnpm e2e` all pass. Every dependency in `package.json` is an exact version, and there is no `package-lock.json` left.
 
 ## Session 4: full TypeScript strict mode
 
@@ -225,7 +244,7 @@ The error count understates the work. The code reaches mxgraph through 19 `decla
 - Do not convert to signals or zoneless; that is Session 5. Use `@ViewChild(…, {static: true})` and plain fields.
 
 **Steps**
-1. Add `@typed-mxgraph/typed-mxgraph@1.0.8` as an exact devDependency. Write `src/mxgraph-globals.d.ts`. It declares, in `declare global`, the globals the app uses (`mxGraph`, `mxEditor`, `mxCell`, `mxGeometry`, `mxRectangle`, `mxEvent`, `mxUtils`, `mxConstants`, `mxPerimeter`, `mxEdgeStyle`, `mxStackLayout`, `mxMarker`, `mxBasePath`), typed from the package: `const mxGraph: typeof import('mxgraph').mxGraph`, and so on. Delete every `declare var mx…: any`. Check that the built `main` bundle has not grown and contains no mxgraph code.
+1. Add `@typed-mxgraph/typed-mxgraph@1.0.8` as a devDependency (exact, as every dependency is from Session 3 on). Write `src/mxgraph-globals.d.ts`. It declares, in `declare global`, the globals the app uses (`mxGraph`, `mxEditor`, `mxCell`, `mxGeometry`, `mxRectangle`, `mxEvent`, `mxUtils`, `mxConstants`, `mxPerimeter`, `mxEdgeStyle`, `mxStackLayout`, `mxMarker`, `mxBasePath`), typed from the package: `const mxGraph: typeof import('mxgraph').mxGraph`, and so on. Delete every `declare var mx…: any`. Check that the built `main` bundle has not grown and contains no mxgraph code.
    - Where the typings are wrong or missing a member the app uses (for example `mxEditor.layoutSwimlanes`, `createSwimlaneLayout`, or `graph.addEdge` being replaced), add an interface augmentation in the same file with a comment. Do not cast.
    - If the package turns out to be badly wrong, fall back to a hand-written `.d.ts` covering only the classes and members the app uses (a small surface), and record the decision.
 2. Type the domain. A cell's `value` is a `Table`, a `Column`, a `Relation`, the string `'Inheritance'` or nothing. Give that a type, give `ForeignKey` and `Relation` typed fields (`mxCell`, not `any`), and add typed helpers (for example, `Utility.tableOf(cell): Table`), so code stops reading `cell.value` as `any`. Name the `'Inheritance'` marker with one constant instead of repeating the string.
@@ -234,9 +253,9 @@ The error count understates the work. The code reaches mxgraph through 19 `decla
 5. Turn on `strictTemplates` in `angularCompilerOptions`. The side form reads `column` while it may be unset: guard it in the template or initialise it, without changing what is shown.
 6. `tsconfig.json` ends with no strict flag turned off. `noPropertyAccessFromIndexSignature` stays on. Stricter options outside `strict` (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) are not part of this session; list in the progress log what they would report, for the user to decide.
 7. Turn the ESLint rules that Session 3 switched off (`no-explicit-any`, `no-unsafe-*`) back on. Every `any` left must carry its explanatory comment. Turn on `@typescript-eslint/explicit-function-return-type` (the user's rule: every function and method declares its return type). With mxgraph typed, keep the default `allowTypedFunctionExpressions`, so callbacks whose type comes from mxgraph's typings do not need to repeat it.
-8. Run `npm run lint`, `npm test`, `npm run build`, and the Playwright suite three times in a row.
+8. Run `pnpm lint`, `pnpm test`, `pnpm build`, and the Playwright suite three times in a row.
 
-**Done when:** `tsconfig.json` sets no strict flag to `false`, `strictTemplates` is on, `grep -rnE "declare var|: any\b|as any|@ts-ignore" src/app` finds nothing without an explanatory comment, the ESLint `any` rules are on and pass, `npm test` and `npm run build` pass, and the Playwright suite passes three times in a row with no edited assertions.
+**Done when:** `tsconfig.json` sets no strict flag to `false`, `strictTemplates` is on, `grep -rnE "declare var|: any\b|as any|@ts-ignore" src/app` finds nothing without an explanatory comment, the ESLint `any` rules are on and pass, `pnpm test` and `pnpm build` pass, and the Playwright suite passes three times in a row with no edited assertions.
 
 ## Session 5: signals and zoneless change detection
 
@@ -254,15 +273,15 @@ Added on 2026-12-15 at the user's request. Move the component's state to signals
 1. `@ViewChild('graphContainer')` becomes `viewChild.required<ElementRef<HTMLDivElement>>('graphContainer')`. Use `ng generate @angular/core:signal-queries-migration`, then check the result by hand.
 2. Move the side form state to signals. One way that keeps the template simple is a single `selection = signal<{ cell, tableName, column } | null>(null)`, with `isColumnClicked` as `computed(() => this.selection() !== null)`. The form edits the `Column` clone in place through `[(ngModel)]`, as it does now. Inside `@if (selection(); as sel)` the bindings become `sel.column.name` and so on. Any equivalent shape is fine, if what is shown and saved stays the same.
 3. `sqlCode` becomes a signal set once per `openModal`. The modal template reads `sqlCode()`. The text area's leading and trailing whitespace is part of the SQL snapshots: keep the template text around `{{ sqlCode() }}` exactly as it is.
-4. Go zoneless: replace `provideZoneChangeDetection()` with `provideZonelessChangeDetection()` in `app.config.ts`. Remove `zone.js` from the `polyfills` in `angular.json` and from `package.json`. Remove `changeDetection: ChangeDetectionStrategy.Eager` from `AppComponent`, and the Session 3 ESLint exception for `prefer-on-push-component-change-detection`. Update the comments that explain the old setup.
+4. Go zoneless: replace `provideZoneChangeDetection()` with `provideZonelessChangeDetection()` in `app.config.ts`. Remove `zone.js` from the `polyfills` in `angular.json` and from `package.json` (`pnpm remove zone.js`). Remove `changeDetection: ChangeDetectionStrategy.Eager` from `AppComponent`, and the Session 3 ESLint exception for `prefer-on-push-component-change-detection`. Update the comments that explain the old setup.
 5. Find what the suite might miss: in the development configuration only, add `provideCheckNoChangesConfig({ exhaustive: true, interval: 500 })` (developer preview since Angular 20.0). It reports, as a console error, any binding that changed without Angular being told. Run the whole suite against a development build: the suite fails on any console error. Fix each report with a signal, not by marking the component for check. Remove the provider again, or keep it in the development configuration only, and record which.
-6. Run `npm run lint`, `npm test`, `npm run build`, and the Playwright suite three times in a row against the production build.
+6. Run `pnpm lint`, `pnpm test`, `pnpm build`, and the Playwright suite three times in a row against the production build.
 
 **Done when:** zone.js is gone from `package.json`, `angular.json` and the bundle, `AppComponent` uses the default `OnPush`, a development build with the exhaustive no-changes check passes the whole suite with no console errors, and lint, unit tests, the production build and three Playwright runs in a row all pass with no edited assertions.
 
 ## After the sessions
 
-The user reviews the branch, clicks through the app once, and decides when to merge. Possible later work, each its own project: moving from `mxgraph` to `@maxgraph/core`, Signal Forms for the side form, continuous integration.
+The user reviews the branch, clicks through the app once, and decides when to merge. Possible later work, each its own project: a dependency update routine (Renovate or Dependabot, because exact versions no longer update themselves, security fixes included), moving from `mxgraph` to `@maxgraph/core`, Signal Forms for the side form, continuous integration.
 
 ## Progress log
 
