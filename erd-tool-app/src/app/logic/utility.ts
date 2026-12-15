@@ -1,5 +1,14 @@
 declare const mxEvent: any;
 
+/** A foreign key constraint: table(column) references referencedTable(referencedColumn). */
+export interface SqlRelation {
+  table: string;
+  column: string;
+  referencedTable: string;
+  referencedColumn: string;
+  constraint: string;
+}
+
 export abstract class Utility {
   public static getTableCell(graph, cell) {
     if (graph.isSwimlane(cell)) {
@@ -73,28 +82,21 @@ export abstract class Utility {
     return null;
   }
 
-  // eslint-disable-next-line @typescript-eslint/max-params -- TEMPORARY: becomes a parameter object in Session 3, after the unit tests (step 8) exist
-  public static getSqlRelation(
-    firstTableName: string,
-    firstColumnName: string,
-    secondTableName: string,
-    secondColumnName: string,
-    constraint: string,
-  ): string {
+  public static getSqlRelation(relation: SqlRelation): string {
     return (
       'ALTER TABLE ' +
-      firstTableName +
+      relation.table +
       ' ADD CONSTRAINT ' +
-      constraint +
+      relation.constraint +
       '_ID' +
       ' FOREIGN KEY' +
       ' (' +
-      firstColumnName +
+      relation.column +
       ')' +
       ' REFERENCES ' +
-      secondTableName +
+      relation.referencedTable +
       '(' +
-      secondColumnName +
+      relation.referencedColumn +
       ');\n\n'
     );
   }

@@ -14,12 +14,12 @@ describe('ForeignKey.generateSql', () => {
   });
 
   it('names the constraint after the time the foreign key was created', () => {
-    const foreignKey = new ForeignKey(
-      cell('Author'),
-      cell('ColumnId'),
-      cell('Book'),
-      cell('ColumnId_FK'),
-    );
+    const foreignKey = new ForeignKey({
+      referenceTable: cell('Author'),
+      referenceColumn: cell('ColumnId'),
+      sourceTable: cell('Book'),
+      column: cell('ColumnId_FK'),
+    });
 
     vi.setSystemTime(new Date('2025-06-01T00:00:00Z'));
 
@@ -30,7 +30,12 @@ describe('ForeignKey.generateSql', () => {
 
   it('uses the current names of the cells', () => {
     const book = cell('Book');
-    const foreignKey = new ForeignKey(cell('Author'), cell('ColumnId'), book, cell('ColumnId_FK'));
+    const foreignKey = new ForeignKey({
+      referenceTable: cell('Author'),
+      referenceColumn: cell('ColumnId'),
+      sourceTable: book,
+      column: cell('ColumnId_FK'),
+    });
 
     book.value.name = 'Novel';
 

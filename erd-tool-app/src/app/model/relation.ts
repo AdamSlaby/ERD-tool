@@ -1,43 +1,44 @@
 import { Utility } from '../logic/utility';
 import { SqlGeneratorStrategy } from './sql-generator-strategy';
 
+export interface RelationCells {
+  firstTable: any;
+  secondTable: any;
+  firstPrimaryKey: any;
+  secondPrimaryKey: any;
+}
+
 export class Relation implements SqlGeneratorStrategy {
   private firstTable: any;
   private secondTable: any;
   private firstPrimaryKey: any;
   private secondPrimaryKey: any;
 
-  // eslint-disable-next-line @typescript-eslint/max-params -- TEMPORARY: becomes a parameter object in Session 3, after the unit tests (step 8) exist
-  public constructor(
-    firstTable: any,
-    secondTable: any,
-    firstPrimaryKey: any,
-    secondPrimaryKey: any,
-  ) {
-    this.firstTable = firstTable;
-    this.secondTable = secondTable;
-    this.firstPrimaryKey = firstPrimaryKey;
-    this.secondPrimaryKey = secondPrimaryKey;
+  public constructor(cells: RelationCells) {
+    this.firstTable = cells.firstTable;
+    this.secondTable = cells.secondTable;
+    this.firstPrimaryKey = cells.firstPrimaryKey;
+    this.secondPrimaryKey = cells.secondPrimaryKey;
   }
 
   public generateSql(): string {
     let sql = '';
 
     sql += this.generateAdditionalTable();
-    sql += Utility.getSqlRelation(
-      this.getAdditionalTableName(),
-      this.getAdditionalTableColumn(1),
-      this.firstTable.value.name,
-      this.firstPrimaryKey.value.name,
-      (Date.now() - 10).toString(),
-    );
-    sql += Utility.getSqlRelation(
-      this.getAdditionalTableName(),
-      this.getAdditionalTableColumn(2),
-      this.secondTable.value.name,
-      this.secondPrimaryKey.value.name,
-      Date.now().toString(),
-    );
+    sql += Utility.getSqlRelation({
+      table: this.getAdditionalTableName(),
+      column: this.getAdditionalTableColumn(1),
+      referencedTable: this.firstTable.value.name,
+      referencedColumn: this.firstPrimaryKey.value.name,
+      constraint: (Date.now() - 10).toString(),
+    });
+    sql += Utility.getSqlRelation({
+      table: this.getAdditionalTableName(),
+      column: this.getAdditionalTableColumn(2),
+      referencedTable: this.secondTable.value.name,
+      referencedColumn: this.secondPrimaryKey.value.name,
+      constraint: Date.now().toString(),
+    });
 
     return sql;
   }

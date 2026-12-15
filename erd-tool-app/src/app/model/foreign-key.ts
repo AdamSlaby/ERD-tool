@@ -1,6 +1,13 @@
 import { Utility } from '../logic/utility';
 import { SqlGeneratorStrategy } from './sql-generator-strategy';
 
+export interface ForeignKeyCells {
+  referenceTable: any;
+  referenceColumn: any;
+  sourceTable: any;
+  column: any;
+}
+
 export class ForeignKey implements SqlGeneratorStrategy {
   public referenceTable: any;
   public referenceColumn: any;
@@ -8,22 +15,21 @@ export class ForeignKey implements SqlGeneratorStrategy {
   public column: any;
   private constraint: string;
 
-  // eslint-disable-next-line @typescript-eslint/max-params -- TEMPORARY: becomes a parameter object in Session 3, after the unit tests (step 8) exist
-  public constructor(referenceTable: any, referenceColumn: any, sourceTable: any, column: any) {
-    this.referenceTable = referenceTable;
-    this.referenceColumn = referenceColumn;
-    this.sourceTable = sourceTable;
-    this.column = column;
+  public constructor(cells: ForeignKeyCells) {
+    this.referenceTable = cells.referenceTable;
+    this.referenceColumn = cells.referenceColumn;
+    this.sourceTable = cells.sourceTable;
+    this.column = cells.column;
     this.constraint = Date.now().toString();
   }
 
   public generateSql(): string {
-    return Utility.getSqlRelation(
-      this.sourceTable.value.name,
-      this.column.value.name,
-      this.referenceTable.value.name,
-      this.referenceColumn.value.name,
-      this.constraint,
-    );
+    return Utility.getSqlRelation({
+      table: this.sourceTable.value.name,
+      column: this.column.value.name,
+      referencedTable: this.referenceTable.value.name,
+      referencedColumn: this.referenceColumn.value.name,
+      constraint: this.constraint,
+    });
   }
 }

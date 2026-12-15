@@ -16,7 +16,12 @@ describe('Relation.generateSql (many to many)', () => {
   });
 
   it('writes a join table and a foreign key to each table', () => {
-    const relation = new Relation(cell('Book'), cell('Author'), cell('ColumnId'), cell('ColumnId'));
+    const relation = new Relation({
+      firstTable: cell('Book'),
+      secondTable: cell('Author'),
+      firstPrimaryKey: cell('ColumnId'),
+      secondPrimaryKey: cell('ColumnId'),
+    });
 
     expect(relation.generateSql()).toBe(
       '\nCREATE TABLE IF NOT EXISTS Book_Author(\n' +
@@ -30,12 +35,12 @@ describe('Relation.generateSql (many to many)', () => {
   });
 
   it('takes the column types from the two primary keys', () => {
-    const relation = new Relation(
-      cell('Book'),
-      cell('Author'),
-      cell('Isbn', 'VARCHAR(13)'),
-      cell('Id', 'BIGINT'),
-    );
+    const relation = new Relation({
+      firstTable: cell('Book'),
+      secondTable: cell('Author'),
+      firstPrimaryKey: cell('Isbn', 'VARCHAR(13)'),
+      secondPrimaryKey: cell('Id', 'BIGINT'),
+    });
 
     expect(relation.generateSql()).toContain(
       '\tBook_Isbn VARCHAR(13) NOT NULL,\n\tAuthor_Id BIGINT NOT NULL,\n',

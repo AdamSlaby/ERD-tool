@@ -101,7 +101,12 @@ export class Settings {
         }
 
         edge.setStyle(style.toString());
-        edge.value = new Relation(source, target, firstPrimaryKey, secondPrimaryKey);
+        edge.value = new Relation({
+          firstTable: source,
+          secondTable: target,
+          firstPrimaryKey,
+          secondPrimaryKey,
+        });
 
         return this.graph.addCell(edge, parent, index, source, target);
       } else if (Utility.isInheritanceRelation(this.graph.stylesheet.getDefaultEdgeStyle())) {
@@ -142,7 +147,12 @@ export class Settings {
           column1.value.type = primaryKey.value.type;
           // One to one: each row of the target may be referenced by at most one row.
           column1.value.unique = Utility.isOneToOneRelation(style);
-          column1.value.foreignKey = new ForeignKey(target, primaryKey, source, column1);
+          column1.value.foreignKey = new ForeignKey({
+            referenceTable: target,
+            referenceColumn: primaryKey,
+            sourceTable: source,
+            column: column1,
+          });
 
           edge.setStyle(style.toString());
           this.graph.addCell(column1, source);
