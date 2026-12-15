@@ -20,6 +20,7 @@ import {
  *   E2E_SCREENSHOT_DIR=new-screenshots npx playwright test screenshots         (to compare later)
  */
 const dir = process.env.E2E_SCREENSHOT_DIR;
+
 test.skip(!dir, 'Set E2E_SCREENSHOT_DIR to capture screenshots');
 
 const shot = (name: string) => ({
@@ -45,16 +46,22 @@ test('SQL modal', async ({ page }) => {
   await addTable(page);
   await page.getByText('Plik', { exact: true }).click();
   await page.getByText('Generuj sql', { exact: true }).click();
+
   const textarea = page.getByRole('dialog').getByRole('textbox');
+
   await expect(textarea).toBeVisible();
+
   // ngx-bootstrap fades and slides the modal in after inserting it: wait until it stops moving.
   let lastY = -1;
+
   await expect
     .poll(
       async () => {
         const y = (await textarea.boundingBox())?.y ?? -1;
         const settled = y === lastY;
+
         lastY = y;
+
         return settled;
       },
       { intervals: [250] },

@@ -18,9 +18,12 @@ test('"Plik" -> "Generuj sql" shows the SQL of one table in a modal', async ({ p
   await page.getByText('Generuj sql', { exact: true }).click();
 
   const dialog = page.getByRole('dialog');
+
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('heading', { name: 'Kod sql' })).toBeVisible();
+
   const textarea = dialog.getByRole('textbox');
+
   await expect(textarea).toBeDisabled();
   expect(await textarea.inputValue()).toMatchSnapshot('one-table.sql');
 
@@ -30,6 +33,7 @@ test('"Plik" -> "Generuj sql" shows the SQL of one table in a modal', async ({ p
   const heading = (await dialog.getByRole('heading', { name: 'Kod sql' }).boundingBox())!;
   const close = (await dialog.getByRole('button', { name: 'Close' }).boundingBox())!;
   const area = (await textarea.boundingBox())!;
+
   expect(area.x).toBeGreaterThanOrEqual(heading.x - 1);
   expect(area.x + area.width).toBeLessThanOrEqual(close.x + close.width + 1);
 
@@ -47,7 +51,7 @@ test('two tables named "Entity" raise an alert and no modal opens', async ({
   errors,
 }) => {
   await addTable(page);
-  await moveTable(page, 'Entity', 450, 0);
+  await moveTable(page, 'Entity', { dx: 450, dy: 0 });
   await addTable(page);
   await expect(canvas(page).getByText('Entity', { exact: true })).toHaveCount(2);
 

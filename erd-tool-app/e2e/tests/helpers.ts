@@ -22,10 +22,10 @@ import { test as base, expect, Page } from '@playwright/test';
 /** Fixed clock: generated SQL contains Date.now() based constraint names. */
 export const FIXED_TIME = new Date('2024-01-01T12:00:00Z');
 
-type Fixtures = {
+interface Fixtures {
   dialogs: string[];
   errors: string[];
-};
+}
 
 export const test = base.extend<Fixtures>({
   // Every alert() is recorded and accepted. alert() blocks the click that raised it,
@@ -33,6 +33,7 @@ export const test = base.extend<Fixtures>({
   dialogs: [
     async ({ page }, use) => {
       const dialogs: string[] = [];
+
       page.on('dialog', async (dialog) => {
         dialogs.push(`${dialog.type()}: ${dialog.message()}`);
         await dialog.accept();
@@ -44,10 +45,16 @@ export const test = base.extend<Fixtures>({
   // Every test starts on a freshly loaded app with a fixed clock, and can read the
   // console errors and uncaught exceptions collected so far.
   errors: [
+    // Naming `dialogs` makes Playwright set it up first, so its alert handler is in place
+    // before the page loads. Its value is not needed here.
+    // eslint-disable-next-line unused-imports/no-unused-vars
     async ({ page, dialogs: _dialogs }, use) => {
       const errors: string[] = [];
+
       page.on('console', (msg) => {
-        if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
+        if (msg.type() === 'error') {
+          errors.push(`console.error: ${msg.text()}`);
+        }
       });
       page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
       await page.clock.setFixedTime(FIXED_TIME);
@@ -61,7 +68,10 @@ export const test = base.extend<Fixtures>({
 
 export { expect };
 
-type Point = { x: number; y: number };
+interface Point {
+  x: number;
+  y: number;
+}
 
 /** The mxgraph canvas. Table and column labels are looked up inside it only. */
 export const canvas = (page: Page) => page.getByTestId('canvas');
@@ -76,13 +86,19 @@ export const canvas = (page: Page) => page.getByTestId('canvas');
 export async function pointAt(page: Page, p: Point) {
   for (let attempt = 0; attempt < 5; attempt++) {
     await page.mouse.move(p.x, p.y, { steps: 3 });
+
     const clear = await page.evaluate(
       ({ x, y }) => !!document.elementFromPoint(x, y)?.closest('[data-testid="canvas"]'),
       p,
     );
-    if (clear) return;
+
+    if (clear) {
+      return;
+    }
+
     await page.mouse.move(1, 1, { steps: 2 });
   }
+
   throw new Error(`Something outside the canvas covers (${p.x}, ${p.y})`);
 }
 
@@ -95,21 +111,29 @@ export async function clickCanvasAt(page: Page, p: Point, options?: { button?: '
 /** Centre of a table's title text on the page. */
 export async function titleCentre(page: Page, tableName: string): Promise<Point> {
   const title = canvas(page).getByText(tableName, { exact: true });
+
   await expect(title).toHaveCount(1);
+
   const box = await title.boundingBox();
-  if (!box) throw new Error(`Table "${tableName}" is not visible`);
+
+  if (!box) {
+    throw new Error(`Table "${tableName}" is not visible`);
+  }
+
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
 /** Point on a table's title bar that grabs the table without starting a relation. */
 export async function grabPoint(page: Page, tableName: string): Promise<Point> {
   const c = await titleCentre(page, tableName);
+
   return { x: c.x + 70, y: c.y };
 }
 
 /** Point on a table's title bar inside the connection hotspot. */
 export async function connectPoint(page: Page, tableName: string): Promise<Point> {
   const c = await titleCentre(page, tableName);
+
   return { x: c.x - 10, y: c.y };
 }
 
@@ -132,6 +156,7 @@ async function drag(page: Page, from: Point, to: Point) {
 async function waitUntilStill(page: Page, testId: string) {
   const target = page.getByTestId(testId);
   let last = '';
+
   await expect
     .poll(
       async () => {
@@ -140,7 +165,9 @@ async function waitUntilStill(page: Page, testId: string) {
         );
         const box = JSON.stringify(await target.boundingBox());
         const still = running === 0 && box !== 'null' && box === last;
+
         last = box;
+
         return still;
       },
       { intervals: [100] },
@@ -150,32 +177,46 @@ async function waitUntilStill(page: Page, testId: string) {
 
 async function openAccordionGroup(
   page: Page,
-  heading: string,
-  contentTestId: string,
-  clickTestId: string,
+  {
+    heading,
+    contentTestId,
+    clickTestId,
+  }: { heading: string; contentTestId: string; clickTestId: string },
 ) {
   const content = page.getByTestId(contentTestId);
+
   if (!(await content.isVisible())) {
     await page.getByText(heading, { exact: true }).click();
   }
+
   await expect(content).toBeVisible();
   await waitUntilStill(page, clickTestId);
 }
 
 /** Adds a table "Entity" at the top-left corner of the canvas. */
 export async function addTable(page: Page) {
-  await openAccordionGroup(page, 'Encje', 'add-table', 'add-table');
+  await openAccordionGroup(page, {
+    heading: 'Encje',
+    contentTestId: 'add-table',
+    clickTestId: 'add-table',
+  });
   await page.getByTestId('add-table').click();
 }
 
 /** Moves a table by (dx, dy) by dragging its title bar. */
-export async function moveTable(page: Page, tableName: string, dx: number, dy: number) {
+export async function moveTable(
+  page: Page,
+  tableName: string,
+  { dx, dy }: { dx: number; dy: number },
+) {
   const before = await titleCentre(page, tableName);
   const from = await grabPoint(page, tableName);
+
   await drag(page, from, { x: from.x + dx, y: from.y + dy });
   await expect
     .poll(async () => {
       const after = await titleCentre(page, tableName);
+
       return Math.abs(after.x - before.x - dx) < 15 && Math.abs(after.y - before.y - dy) < 15;
     })
     .toBe(true);
@@ -184,18 +225,25 @@ export async function moveTable(page: Page, tableName: string, dx: number, dy: n
 /** A point on empty canvas, near the bottom-left corner. Tests keep tables away from it. */
 export async function emptyCanvasPoint(page: Page): Promise<Point> {
   const box = await canvas(page).boundingBox();
-  if (!box) throw new Error('Canvas is not visible');
+
+  if (!box) {
+    throw new Error('Canvas is not visible');
+  }
+
   return { x: box.x + 40, y: box.y + box.height - 40 };
 }
 
 /** Renames a table by editing its label in place on the canvas. */
 export async function renameTable(page: Page, oldName: string, newName: string) {
   const c = await titleCentre(page, oldName);
+
   await pointAt(page, { x: c.x + 40, y: c.y });
   await page.mouse.dblclick(c.x + 40, c.y);
   await page.keyboard.press('Control+A');
   await page.keyboard.type(newName);
+
   const empty = await emptyCanvasPoint(page);
+
   await clickCanvasAt(page, empty);
   await expect(canvas(page).getByText(newName, { exact: true })).toBeVisible();
 }
@@ -203,7 +251,11 @@ export async function renameTable(page: Page, oldName: string, newName: string) 
 export type RelationType = 'one-to-one' | 'one-to-many' | 'many-to-many' | 'inheritance';
 
 export async function chooseRelationType(page: Page, type: RelationType) {
-  await openAccordionGroup(page, 'Relacje', 'relation-one-to-one', `relation-${type}`);
+  await openAccordionGroup(page, {
+    heading: 'Relacje',
+    contentTestId: 'relation-one-to-one',
+    clickTestId: `relation-${type}`,
+  });
   await page.getByTestId(`relation-${type}`).click();
 }
 
@@ -213,7 +265,11 @@ export async function chooseRelationTypeWithKey(
   type: RelationType,
   key: 'Space' | 'Enter',
 ) {
-  await openAccordionGroup(page, 'Relacje', 'relation-one-to-one', `relation-${type}`);
+  await openAccordionGroup(page, {
+    heading: 'Relacje',
+    contentTestId: 'relation-one-to-one',
+    clickTestId: `relation-${type}`,
+  });
   await page.getByTestId(`relation-${type}`).focus();
   await page.keyboard.press(key);
 }
@@ -222,6 +278,7 @@ export async function chooseRelationTypeWithKey(
 export async function connectTables(page: Page, source: string, target: string) {
   const from = await connectPoint(page, source);
   const to = await titleCentre(page, target);
+
   await drag(page, from, to);
 }
 
@@ -232,7 +289,7 @@ export async function connectTables(page: Page, source: string, target: string) 
 export async function addTwoTables(page: Page, right: string, left: string) {
   await addTable(page);
   await renameTable(page, 'Entity', right);
-  await moveTable(page, right, 450, 0);
+  await moveTable(page, right, { dx: 450, dy: 0 });
   await addTable(page);
   await renameTable(page, 'Entity', left);
 }
@@ -245,16 +302,23 @@ export async function columnPoint(page: Page, tableName: string, label: string):
   const title = await titleCentre(page, tableName);
   const labels = canvas(page).getByText(label, { exact: true });
   const count = await labels.count();
+
   for (let i = 0; i < count; i++) {
     const box = await labels.nth(i).boundingBox();
-    if (!box) continue;
+
+    if (!box) {
+      continue;
+    }
+
     const x = box.x + box.width / 2;
     const y = box.y + box.height / 2;
+
     // Labels are left-aligned in a 200px wide table, so their centre is within 100px of the title centre.
     if (Math.abs(x - title.x) < 100 && y > title.y && y < title.y + 600) {
       return { x, y };
     }
   }
+
   throw new Error(`Column "${label}" not found in table "${tableName}"`);
 }
 
@@ -276,6 +340,7 @@ export async function clickMenuItem(page: Page, item: string) {
   // Menu items are table cells of the mxgraph popup, which keeps them apart from
   // form labels with the same text (for example "Unique").
   const cell = page.getByRole('cell', { name: item, exact: true });
+
   await cell.click();
   await expect(cell).toBeHidden();
 }
@@ -293,8 +358,11 @@ export async function closeMenu(page: Page, anyItem: string) {
 export async function menuItems(page: Page, first: string): Promise<string[]> {
   // Items are table rows of the popup; read the rows of the table that holds `first`.
   const cell = page.getByRole('cell', { name: first, exact: true });
+
   await expect(cell).toBeVisible();
+
   const rows = page.getByRole('table').filter({ has: cell }).getByRole('row');
+
   return (await rows.allInnerTexts()).map((t) => t.trim()).filter((t) => t.length > 0);
 }
 
@@ -302,11 +370,16 @@ export async function menuItems(page: Page, first: string): Promise<string[]> {
 export async function generateSql(page: Page): Promise<string> {
   await page.getByText('Plik', { exact: true }).click();
   await page.getByText('Generuj sql', { exact: true }).click();
+
   const dialog = page.getByRole('dialog');
+
   await expect(dialog.getByRole('heading', { name: 'Kod sql' })).toBeVisible();
+
   const sql = await dialog.getByRole('textbox').inputValue();
+
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
+
   return sql;
 }
 
@@ -316,6 +389,7 @@ export async function generateSql(page: Page): Promise<string> {
  */
 export async function canvasText(page: Page): Promise<string> {
   const text = await canvas(page).innerText();
+
   return text
     .split('\n')
     .map((line) => line.replace(/\s+/g, ' ').trim())
@@ -332,6 +406,7 @@ export async function canvasText(page: Page): Promise<string> {
  */
 export async function relationPoint(page: Page, leftTable: string, y: number): Promise<Point> {
   const title = await titleCentre(page, leftTable);
+
   return { x: title.x + 100 + 15, y };
 }
 
@@ -343,6 +418,7 @@ export async function tableCentreY(
 ): Promise<number> {
   const title = await titleCentre(page, tableName);
   const top = title.y - 15;
+
   return top + (30 + 30 * columns) / 2;
 }
 

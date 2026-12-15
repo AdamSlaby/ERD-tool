@@ -8,6 +8,7 @@ test('page loads with header, canvas and no errors', async ({ page, errors }) =>
   await expect(page.getByText('Relacje', { exact: true })).toBeVisible();
 
   const canvas = page.getByTestId('canvas');
+
   await expect(canvas).toBeVisible();
   await expect(canvas.locator('svg')).toHaveCount(1);
 

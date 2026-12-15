@@ -198,7 +198,9 @@ test('relations that need a primary key show an alert and are not created', asyn
 
 test('deleting a one-to-many relation removes the foreign key column', async ({ page, errors }) => {
   await bookToAuthor(page, 'one-to-many');
+
   const fk = await columnPoint(page, 'Book', 'ColumnId_FK: typ INT');
+
   await openRelationMenu(page, await relationPoint(page, 'Book', fk.y));
   await clickMenuItem(page, 'Usuń relację');
 
