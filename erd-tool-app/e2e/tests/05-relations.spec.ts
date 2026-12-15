@@ -7,6 +7,7 @@ import {
   addTwoTables,
   canvasText,
   chooseRelationType,
+  chooseRelationTypeWithKey,
   clickMenuItem,
   closeMenu,
   columnPoint,
@@ -60,6 +61,22 @@ for (const type of ['one-to-one', 'one-to-many'] as const) {
 
     expect(await generateSql(page)).toMatchSnapshot(`${type}.sql`);
     expect(dialogs).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+// The default relation type is one to one, so a key press that does nothing fails here.
+for (const [key, type] of [
+  ['Space', 'one-to-many'],
+  ['Enter', 'many-to-many'],
+] as const) {
+  test(`${key} on a relation button chooses ${type}`, async ({ page, errors }) => {
+    await addTwoTables(page, 'Author', 'Book');
+    await chooseRelationTypeWithKey(page, type, key);
+    await expect(page.getByTestId(`relation-${type}`)).toHaveAttribute('aria-checked', 'true');
+    await connectTables(page, 'Book', 'Author');
+
+    expect(await generateSql(page)).toMatchSnapshot(`${type}.sql`);
     expect(errors).toEqual([]);
   });
 }

@@ -207,6 +207,17 @@ export async function chooseRelationType(page: Page, type: RelationType) {
   await page.getByTestId(`relation-${type}`).click();
 }
 
+/** Chooses a relation type from the keyboard: focus its button, then press `key`. */
+export async function chooseRelationTypeWithKey(
+  page: Page,
+  type: RelationType,
+  key: 'Space' | 'Enter',
+) {
+  await openAccordionGroup(page, 'Relacje', 'relation-one-to-one', `relation-${type}`);
+  await page.getByTestId(`relation-${type}`).focus();
+  await page.keyboard.press(key);
+}
+
 /** Draws a relation by dragging from the source table's title to the target table's title. */
 export async function connectTables(page: Page, source: string, target: string) {
   const from = await connectPoint(page, source);

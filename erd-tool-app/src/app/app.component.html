@@ -47,56 +47,52 @@
           </accordion-group>
           <accordion-group heading="Relacje">
             <div class="btn-group">
-              <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/label-has-associated-control -- known issue: Space selects the button (btnRadio) without changing the relation type; see the Session 3 progress log -->
-              <label
+              <button
+                type="button"
                 class="btn btn-light me-2"
-                (click)="changeRelationType(relation.ONE_TO_ONE)"
                 data-testid="relation-one-to-one"
                 [(ngModel)]="radioModel"
+                (ngModelChange)="changeRelationType(relation.ONE_TO_ONE)"
                 btnRadio="OneToOne"
-                tabindex="0"
                 tooltip="Jeden do jeden"
               >
                 <img alt="one-to-one" src="assets/one-to-one.svg" width="50px" height="50px" />
-              </label>
-              <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/label-has-associated-control -- known issue: Space selects the button (btnRadio) without changing the relation type; see the Session 3 progress log -->
-              <label
-                (click)="changeRelationType(relation.ONE_TO_MANY)"
+              </button>
+              <button
+                type="button"
                 class="btn btn-light me-2"
                 btnRadio="OneToMany"
                 data-testid="relation-one-to-many"
-                tabindex="0"
                 [(ngModel)]="radioModel"
+                (ngModelChange)="changeRelationType(relation.ONE_TO_MANY)"
                 tooltip="Jeden do wielu"
               >
                 <img alt="one-to-many" src="assets/one-to-many.svg" width="50px" height="50px" />
-              </label>
-              <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/label-has-associated-control -- known issue: Space selects the button (btnRadio) without changing the relation type; see the Session 3 progress log -->
-              <label
+              </button>
+              <button
+                type="button"
                 class="btn btn-light"
                 [(ngModel)]="radioModel"
-                (click)="changeRelationType(relation.MANY_TO_MANY)"
+                (ngModelChange)="changeRelationType(relation.MANY_TO_MANY)"
                 data-testid="relation-many-to-many"
                 btnRadio="ManyToMany"
-                tabindex="0"
                 tooltip="Wiele do wielu"
               >
                 <img alt="many-to-many" src="assets/many-to-many.svg" width="50px" height="50px" />
-              </label>
+              </button>
             </div>
             <div class="btn-group">
-              <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/label-has-associated-control -- known issue: Space selects the button (btnRadio) without changing the relation type; see the Session 3 progress log -->
-              <label
+              <button
+                type="button"
                 class="btn btn-light"
                 [(ngModel)]="radioModel"
-                (click)="changeRelationType(relation.INHERITANCE)"
+                (ngModelChange)="changeRelationType(relation.INHERITANCE)"
                 data-testid="relation-inheritance"
                 btnRadio="Inheritance"
-                tabindex="0"
                 tooltip="Dziedziczenie"
               >
                 <img alt="inheritance" src="assets/inheritance.png" width="100px" height="40px" />
-              </label>
+              </button>
             </div>
           </accordion-group>
         </accordion>
