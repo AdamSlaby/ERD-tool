@@ -4,6 +4,7 @@ const { defineConfig } = require('eslint/config');
 const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 const stylistic = require('@stylistic/eslint-plugin');
+const unusedImports = require('eslint-plugin-unused-imports');
 
 module.exports = defineConfig([
   {
@@ -15,10 +16,15 @@ module.exports = defineConfig([
       angular.configs.tsRecommended,
     ],
     processor: angular.processInlineTemplates,
-    plugins: { '@stylistic': stylistic },
+    plugins: { '@stylistic': stylistic, 'unused-imports': unusedImports },
     rules: {
       // The project's own rules (chosen 2026-12-15, see MIGRATION_PLAN.md, Session 3).
       curly: ['error', 'all'],
+      // Unused imports are errors that eslint --fix removes; the plugin's no-unused-vars
+      // takes over the rest of @typescript-eslint/no-unused-vars, with the same defaults.
+      '@typescript-eslint/no-unused-vars': 'off',
+      'unused-imports/no-unused-imports': 'error',
+      'unused-imports/no-unused-vars': 'error',
       'max-depth': ['error', 3],
       'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }],
       '@typescript-eslint/max-params': ['error', { max: 3 }],
