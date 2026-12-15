@@ -180,7 +180,7 @@ export class Settings {
         }
 
         if (cell.value.foreignKey) {
-          label += '<img alt="primary key" src="assets/foreignKey.png" width="16" height="16" align="top">&nbsp;';
+          label += '<img alt="foreign key" src="assets/foreignKey.png" width="16" height="16" align="top">&nbsp;';
         }
 
         if (cell.value.unique) {

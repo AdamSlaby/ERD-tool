@@ -37,8 +37,10 @@ for (const type of ['one-to-one', 'one-to-many'] as const) {
     expect(await canvasText(page)).toBe(
       'Author\nColumnId: typ INT\nBook\nColumnId: typ INT\nColumnId_FK: typ INT',
     );
-    // The foreign key icon (its alt text in the app is "primary key" as well).
-    await expect(canvas(page).getByAltText('primary key')).toHaveCount(3);
+    // Two primary key icons and one foreign key icon. (Fixed in Session 1b: the foreign
+    // key icon's alt text was "primary key" as well.)
+    await expect(canvas(page).getByAltText('primary key')).toHaveCount(2);
+    await expect(canvas(page).getByAltText('foreign key')).toHaveCount(1);
     // A one-to-one foreign key is unique; that is what tells the two apart in the SQL.
     // (Added in Session 1b: before, both types produced identical SQL.)
     await expect(canvas(page).getByAltText('unique')).toHaveCount(type === 'one-to-one' ? 1 : 0);
