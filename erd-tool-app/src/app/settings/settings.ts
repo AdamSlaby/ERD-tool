@@ -7,10 +7,10 @@ import { Table } from '../model/table';
 import { NameValidator } from '../validator/name-validator';
 
 export class Settings {
-  private graph;
-  private editor;
+  private graph: mxGraph;
+  private editor: mxEditor;
 
-  public constructor(editor) {
+  public constructor(editor: mxEditor) {
     this.editor = editor;
     this.graph = editor.graph;
   }
@@ -85,8 +85,17 @@ export class Settings {
   public setBehaviourOfRelationCreated() {
     const style = this.graph.stylesheet.getDefaultEdgeStyle();
 
-    // eslint-disable-next-line @typescript-eslint/max-params -- overrides mxGraph.addEdge(edge, parent, source, target, index), whose signature mxgraph defines
-    this.graph.addEdge = (edge, parent, source, target, index) => {
+    // Overrides mxGraph.addEdge(edge, parent, source, target, index), whose signature mxgraph
+    // defines. mxConnectionHandler always passes a source and a target, which the typings
+    // mark optional.
+    /* eslint-disable @typescript-eslint/max-params */
+    this.graph.addEdge = (
+      edge: mxCell,
+      parent: mxCell,
+      source: mxCell,
+      target: mxCell,
+      index: number,
+    ) => {
       if (Utility.isManyToManyRelation(this.graph.stylesheet.getDefaultEdgeStyle())) {
         if (Utility.tableOf(source).isAbstract || Utility.tableOf(target).isAbstract) {
           mxUtils.alert('Żadna z tabel nie może być abstrakcyjna');
@@ -177,6 +186,7 @@ export class Settings {
 
       return null;
     };
+    /* eslint-enable @typescript-eslint/max-params */
   }
 
   public setDeletedEdgeListener() {

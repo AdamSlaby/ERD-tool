@@ -42,7 +42,7 @@ export abstract class Utility {
     return foreignKey;
   }
 
-  public static getTableCell(graph, cell) {
+  public static getTableCell(graph: mxGraph, cell: mxCell): mxCell {
     if (graph.isSwimlane(cell)) {
       return cell;
     } else {
@@ -50,27 +50,33 @@ export abstract class Utility {
     }
   }
 
-  public static isManyToManyRelation(style): boolean {
-    if (style.startArrow.includes('oneToMany') && style.endArrow.includes('oneToMany')) {
+  public static isManyToManyRelation(style: mxStyleMap): boolean {
+    const { startArrow, endArrow } = Utility.arrowsOf(style);
+
+    if (startArrow.includes('oneToMany') && endArrow.includes('oneToMany')) {
       return true;
     }
 
     return false;
   }
 
-  public static isOneToOneRelation(style): boolean {
-    return style.startArrow.includes('none') && style.endArrow.includes('none');
+  public static isOneToOneRelation(style: mxStyleMap): boolean {
+    const { startArrow, endArrow } = Utility.arrowsOf(style);
+
+    return startArrow.includes('none') && endArrow.includes('none');
   }
 
-  public static isInheritanceRelation(style): boolean {
-    if (style.startArrow.includes('none') && style.endArrow.includes('block')) {
+  public static isInheritanceRelation(style: mxStyleMap): boolean {
+    const { startArrow, endArrow } = Utility.arrowsOf(style);
+
+    if (startArrow.includes('none') && endArrow.includes('block')) {
       return true;
     }
 
     return false;
   }
 
-  public static isColumnClicked(cell, graph, event): boolean {
+  public static isColumnClicked(cell: mxCell | null, graph: mxGraph, event: MouseEvent): boolean {
     if (
       cell != null &&
       !graph.getModel().isEdge(cell) &&
@@ -84,7 +90,7 @@ export abstract class Utility {
     return false;
   }
 
-  public static getReferenceKeys(cell, graph) {
+  public static getReferenceKeys(cell: mxCell, graph: mxGraph): mxCell[] {
     const referenceColumns: mxCell[] = [];
     const table = Utility.foreignKeyOf(cell).referenceTable;
     const childCount = graph.getModel().getChildCount(table);
@@ -100,7 +106,7 @@ export abstract class Utility {
     return referenceColumns;
   }
 
-  public static getTablePrimaryKey(graph, table) {
+  public static getTablePrimaryKey(graph: mxGraph, table: mxCell): mxCell | null {
     const childCount = graph.getModel().getChildCount(table);
 
     for (let i = 0; i < childCount; i++) {
@@ -131,5 +137,11 @@ export abstract class Utility {
       relation.referencedColumn +
       ');\n\n'
     );
+  }
+
+  // The edge styles set by Styles always name both arrows (mxConstants.STYLE_STARTARROW
+  // and STYLE_ENDARROW), as strings.
+  private static arrowsOf(style: mxStyleMap): { startArrow: string; endArrow: string } {
+    return { startArrow: style['startArrow'] as string, endArrow: style['endArrow'] as string };
   }
 }

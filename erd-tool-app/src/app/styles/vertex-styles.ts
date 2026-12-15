@@ -1,6 +1,6 @@
 export abstract class Styles {
-  public static getColumnStyle() {
-    const style = new Object();
+  public static getColumnStyle(): mxStyleMap {
+    const style: mxStyleMap = {};
 
     style[mxConstants.STYLE_SHAPE] = mxConstants.SHAPE_RECTANGLE;
     style[mxConstants.STYLE_PERIMETER] = mxPerimeter.RectanglePerimeter;
@@ -14,8 +14,8 @@ export abstract class Styles {
     return style;
   }
 
-  public static getTableStyle() {
-    const table = new Object();
+  public static getTableStyle(): mxStyleMap {
+    const table: mxStyleMap = {};
 
     table[mxConstants.STYLE_SHAPE] = mxConstants.SHAPE_SWIMLANE;
     table[mxConstants.STYLE_PERIMETER] = mxPerimeter.RectanglePerimeter;
@@ -37,7 +37,7 @@ export abstract class Styles {
     return table;
   }
 
-  public static setOneToOneEdgeStyle(graph) {
+  public static setOneToOneEdgeStyle(graph: mxGraph): void {
     const edge = graph.stylesheet.getDefaultEdgeStyle();
 
     this.setTypicalEdgeStyle(edge);
@@ -47,7 +47,7 @@ export abstract class Styles {
     edge[mxConstants.STYLE_ENDSIZE] = 'endSize';
   }
 
-  public static setOneToManyEdgeStyle(graph) {
+  public static setOneToManyEdgeStyle(graph: mxGraph): void {
     const edge = graph.stylesheet.getDefaultEdgeStyle();
 
     this.setTypicalEdgeStyle(edge);
@@ -57,7 +57,7 @@ export abstract class Styles {
     edge[mxConstants.STYLE_ENDSIZE] = 'endSize';
   }
 
-  public static setManyToManyEdgeStyle(graph) {
+  public static setManyToManyEdgeStyle(graph: mxGraph): void {
     const edge = graph.stylesheet.getDefaultEdgeStyle();
 
     this.setTypicalEdgeStyle(edge);
@@ -67,7 +67,7 @@ export abstract class Styles {
     edge[mxConstants.STYLE_ENDSIZE] = '5';
   }
 
-  public static setInheritanceEdgeStyle(graph) {
+  public static setInheritanceEdgeStyle(graph: mxGraph): void {
     const edge = graph.stylesheet.getDefaultEdgeStyle();
 
     this.setTypicalEdgeStyle(edge);
@@ -77,7 +77,7 @@ export abstract class Styles {
     edge[mxConstants.STYLE_STARTARROW] = 'none';
   }
 
-  private static setTypicalEdgeStyle(edge) {
+  private static setTypicalEdgeStyle(edge: mxStyleMap): void {
     edge[mxConstants.STYLE_LABEL_BACKGROUNDCOLOR] = '#FFFFFF';
     edge[mxConstants.STYLE_STROKECOLOR] = '#000000';
     edge[mxConstants.STYLE_STROKEWIDTH] = '2';

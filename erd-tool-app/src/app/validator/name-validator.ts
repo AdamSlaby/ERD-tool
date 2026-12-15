@@ -204,7 +204,7 @@ export abstract class NameValidator {
     return !this.isNameReserved(name);
   }
 
-  public static isNameReserved(name): boolean {
+  public static isNameReserved(name: string): boolean {
     let isReserved = false;
 
     this.reservedWords.forEach((word) => {
@@ -218,7 +218,7 @@ export abstract class NameValidator {
     return isReserved;
   }
 
-  private static validateLength(name): boolean {
+  private static validateLength(name: string): boolean {
     if (name.length > 63) {
       return false;
     }

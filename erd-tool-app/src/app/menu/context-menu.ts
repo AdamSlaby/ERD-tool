@@ -5,9 +5,9 @@ import { INHERITANCE } from '../model/cell-value';
 import { Column } from '../model/column';
 
 export class ContextMenu {
-  private graph;
+  private graph: mxGraph;
 
-  public constructor(graph) {
+  public constructor(graph: mxGraph) {
     this.graph = graph;
   }
 
@@ -35,7 +35,7 @@ export class ContextMenu {
     };
   }
 
-  private defineTableMenu(menu, cell) {
+  private defineTableMenu(menu: mxPopupMenu, cell: mxCell): void {
     menu.addItem('Usuń tabelę', 'assets/delete.png', () => this.deleteCell(cell));
     menu.addItem('Dodaj kolumnę', 'assets/add.png', () => this.addNewColumn(cell));
 
@@ -46,7 +46,7 @@ export class ContextMenu {
     }
   }
 
-  private defineColumnMenu(menu, cell) {
+  private defineColumnMenu(menu: mxPopupMenu, cell: mxCell): void {
     const column = Utility.columnOf(cell);
 
     menu.addItem('Dodaj kolumnę', 'assets/add.png', () => this.addNewColumn(cell));
@@ -65,7 +65,7 @@ export class ContextMenu {
     }
   }
 
-  private defineForeignKeyMenu(menu, cell) {
+  private defineForeignKeyMenu(menu: mxPopupMenu, cell: mxCell): void {
     menu.addItem('Dodaj kolumnę', 'assets/add.png', () => this.addNewColumn(cell));
     menu.addItem('Usuń kolumnę', 'assets/delete.png', () => this.deleteCell(cell));
 
@@ -74,7 +74,7 @@ export class ContextMenu {
     if (referenceColumns.length > 1) {
       menu.addSeparator();
 
-      const referenceColumnSubmenu = menu.addItem('Kolumna odniesienia', null, null);
+      const referenceColumnSubmenu = menu.addItem('Kolumna odniesienia');
 
       for (const column of referenceColumns) {
         menu.addItem(
@@ -87,11 +87,11 @@ export class ContextMenu {
     }
   }
 
-  private defineRelationMenu(menu, cell) {
+  private defineRelationMenu(menu: mxPopupMenu, cell: mxCell): void {
     menu.addItem('Usuń relację', 'assets/delete.png', () => this.deleteCell(cell));
   }
 
-  private deleteCell(cell) {
+  private deleteCell(cell: mxCell): void {
     const array = [cell];
     const cellType = this.getCellType(cell);
 
@@ -104,7 +104,7 @@ export class ContextMenu {
     this.graph.removeCells(array);
   }
 
-  private changeColumnType(cell, type: Type) {
+  private changeColumnType(cell: mxCell, type: Type): void {
     const value = Utility.columnOf(cell);
 
     switch (type) {
@@ -123,7 +123,7 @@ export class ContextMenu {
     this.graph.getModel().setValue(cell, value);
   }
 
-  private addNewColumn(cell) {
+  private addNewColumn(cell: mxCell): void {
     const parent = Utility.getTableCell(this.graph, cell);
     const columnObject = new Column('ColumnName');
 
@@ -140,7 +140,7 @@ export class ContextMenu {
     }
   }
 
-  private changeReferenceColumn(cell, referenceColumn) {
+  private changeReferenceColumn(cell: mxCell, referenceColumn: mxCell): void {
     this.graph.getModel().beginUpdate();
     try {
       const column = Utility.columnOf(cell);
@@ -158,7 +158,7 @@ export class ContextMenu {
     }
   }
 
-  private setPropertyIcon(property) {
+  private setPropertyIcon(property: boolean): string {
     if (property) {
       return 'assets/correct.png';
     } else {
@@ -166,7 +166,7 @@ export class ContextMenu {
     }
   }
 
-  private setReferenceColumnIcon(cell, column) {
+  private setReferenceColumnIcon(cell: mxCell, column: mxCell): string {
     if (Utility.foreignKeyOf(cell).referenceColumn === column) {
       return 'assets/correct.png';
     } else {
@@ -174,7 +174,7 @@ export class ContextMenu {
     }
   }
 
-  private getCellType(cell) {
+  private getCellType(cell: mxCell): CellType {
     if (
       !this.graph.isSwimlane(cell) &&
       !this.graph.getModel().isEdge(cell) &&
@@ -198,15 +198,18 @@ export class ContextMenu {
     return CellType.TABLE;
   }
 
-  private setAbstract(cell) {
+  private setAbstract(cell: mxCell): void {
     Utility.tableOf(cell).setAbstract();
 
     const primaryKey = Utility.getTablePrimaryKey(this.graph, cell);
 
-    this.graph.removeCells([primaryKey]);
+    // A table made concrete again has no primary key left; removeCells([null]) did nothing.
+    if (primaryKey !== null) {
+      this.graph.removeCells([primaryKey]);
+    }
   }
 
-  private checkInheritanceRelation(cell): boolean {
+  private checkInheritanceRelation(cell: mxCell): boolean {
     const connections = this.graph.getModel().getConnections(cell);
     let hasInheritance = false;
 

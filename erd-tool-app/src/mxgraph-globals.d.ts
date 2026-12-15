@@ -36,14 +36,7 @@ declare global {
 
   type mxStackLayout = mxgraph.mxStackLayout;
   type mxStylesheet = mxgraph.mxStylesheet;
+  type mxStyleMap = mxgraph.StyleMap;
 
   const mxUtils: typeof mxgraph.mxUtils;
-}
-
-declare module 'mxgraph' {
-  interface mxCell {
-    // mxCell.insert's index is optional in mxgraph (it defaults to the end); the typings
-    // only declare the two-argument form.
-    insert(child: mxCell): mxCell;
-  }
 }

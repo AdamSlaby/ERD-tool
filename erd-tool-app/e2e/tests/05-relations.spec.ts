@@ -172,6 +172,22 @@ test('table menu: "Ustaw abstrakcję" makes the parent abstract', async ({
   expect(errors).toEqual([]);
 });
 
+test('"Ustaw abstrakcję" twice makes the table concrete again, without its primary key', async ({
+  page,
+  errors,
+}) => {
+  await addTwoTables(page, 'Person', 'Employee');
+  await chooseRelationType(page, 'inheritance');
+  await connectTables(page, 'Employee', 'Person');
+  await openTableMenu(page, 'Person');
+  await clickMenuItem(page, 'Ustaw abstrakcję');
+  await openTableMenu(page, 'Person');
+  await clickMenuItem(page, 'Ustaw abstrakcję');
+
+  expect(await canvasText(page)).toBe('Person\nEmployee\nColumnId: typ INT');
+  expect(errors).toEqual([]);
+});
+
 test('relations that need a primary key show an alert and are not created', async ({
   page,
   dialogs,

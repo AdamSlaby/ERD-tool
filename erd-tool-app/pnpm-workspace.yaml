@@ -42,3 +42,9 @@ allowBuilds:
 
 # pnpm add writes exact versions, as every dependency in package.json is.
 savePrefix: ''
+
+# Corrections to the mxgraph typings where mxgraph accepts more than they declare:
+# addEdge and convertValueToString may return null, mxCell.insert's index is optional,
+# and mxEditor.createSwimlaneLayout may return any layout.
+patchedDependencies:
+  '@typed-mxgraph/typed-mxgraph@1.0.8': patches/@typed-mxgraph__typed-mxgraph@1.0.8.patch

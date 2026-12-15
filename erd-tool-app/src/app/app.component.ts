@@ -55,12 +55,13 @@ export class AppComponent implements AfterViewInit {
   protected columnTypes = ColumnType.getAllColumnTypes().sort();
   // Set by the column click listener before isColumnClicked shows the side form.
   protected column!: Column;
-  private chosenCell;
+  // Set together with column by the column click listener.
+  private chosenCell!: mxCell;
   // Set by openModal before the modal template that uses it is shown.
   protected modalRef!: BsModalRef;
   protected chosenTableName = '';
-  private graph;
-  private model;
+  private readonly graph = this.editor.graph;
+  private readonly model = this.graph.getModel();
   protected sqlCode = '';
   protected relation = Relations;
   protected radioModel = 'OneToOne';
@@ -75,8 +76,6 @@ export class AppComponent implements AfterViewInit {
 
   public ngAfterViewInit() {
     this.editor.setGraphContainer(this.graphContainer.nativeElement);
-    this.graph = this.editor.graph;
-    this.model = this.graph.getModel();
 
     const settings = new Settings(this.editor);
 
@@ -247,7 +246,7 @@ export class AppComponent implements AfterViewInit {
     return true;
   }
 
-  private hasUniqueColumnNames(table): boolean {
+  private hasUniqueColumnNames(table: mxCell): boolean {
     const columnNames = new Set<string>();
     const columnCount = this.model.getChildCount(table);
 
