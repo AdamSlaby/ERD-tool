@@ -412,10 +412,15 @@ Each session adds its entry here: what was finished, what was left, any test mar
   9. **The `max-params` refactor** (`SqlRelation`, `ForeignKeyCells`, `RelationCells` parameter objects) came after the unit tests, as planned. The specs changed only where they construct the objects.
   10. **Visibility** was chosen by use: `public` where another file uses the member, `protected` for what `AppComponent`'s template binds, `private` otherwise. Interface implementations are `public`.
 
-  **Found while linting, left as it is (please decide):**
-  - **The relation-type buttons ignore the keyboard.** ngx-bootstrap's `btnRadio` selects a button on Space, but the app changes the relation type only on `(click)`. A keyboard user sees the button selected while the relation type stays the same. The two accessibility rules are switched off on those four buttons with a comment that points here.
-  - **Relation lines never show a label.** The fallback in `Settings.setVisibleLabels` was `mxGraph.prototype.getLabel.apply(this, arguments)` inside an arrow function, so it ran with `this` = `Settings` and no arguments, and always returned `''`. It now says `return ''` with a comment: the same behaviour, made visible. If edges should show labels, that is a change of behaviour.
-  - **Dead code, now `private`:** `Column.isForeignKey()` (it returns the opposite of its name), `Column.isPrimaryKey()`, `Table.deleteAllColumns()` (unused since Session 1b) and `AppComponent.isForeignKeyClicked`. Nothing calls them.
+  **Found while linting, decided by the user on 2026-12-15:**
+  - **The relation-type buttons ignored the keyboard: fixed.** ngx-bootstrap's `btnRadio` selects on Space, but the app changed the relation type only on `(click)`, so Space marked a button without changing the type, and Enter did nothing. The four buttons are now `<button type="button">` elements that change the type on `(ngModelChange)`, so a click, Space and Enter all take the same path. Two new Playwright tests (Space chooses one-to-many, Enter chooses many-to-many, checked through the SQL) failed before the fix and pass after it. The two accessibility lint exceptions are gone. The buttons look the same.
+  - **Relation lines never show a label: kept as it is.** The fallback in `Settings.setVisibleLabels` always returned `''`. It now says `return ''`, with a comment.
+  - **Dead code: removed.** `Column.isPrimaryKey()`, `Column.isForeignKey()`, `Table.deleteAllColumns()` and `AppComponent.isForeignKeyClicked`.
+
+  **Added after the session, at the user's request:**
+  - **Unused imports** are a lint error that `eslint --fix` removes (`eslint-plugin-unused-imports` 4.4.1). Its `no-unused-vars` replaces `@typescript-eslint/no-unused-vars` with the same defaults.
+  - **`noUnusedLocals`** is on in `tsconfig.json`, so the build fails on unused private members, locals and imports. It found exactly the four dead members above.
+  - The suite now has 25 Playwright tests (23 passed, plus the 2 keyboard tests). After these changes: lint, format check, 46 unit tests, build and all 25 Playwright tests pass.
 
   **For Session 4:** `no-explicit-any` is off with a comment in `eslint.config.js`; turn it on together with `explicit-function-return-type`. The ambient declarations are now `declare const mx…: any` (not `declare var`), and `mxGraph` is no longer declared in `settings.ts`.
   **For Session 5:** the `prefer-on-push-component-change-detection` exception is an inline comment above `changeDetection` in `app.component.ts`.
