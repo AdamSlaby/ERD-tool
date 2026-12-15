@@ -39,6 +39,9 @@ for (const type of ['one-to-one', 'one-to-many'] as const) {
     );
     // The foreign key icon (its alt text in the app is "primary key" as well).
     await expect(canvas(page).getByAltText('primary key')).toHaveCount(3);
+    // A one-to-one foreign key is unique; that is what tells the two apart in the SQL.
+    // (Added in Session 1b: before, both types produced identical SQL.)
+    await expect(canvas(page).getByAltText('unique')).toHaveCount(type === 'one-to-one' ? 1 : 0);
     // The foreign key belongs to Book.
     await columnPoint(page, 'Book', 'ColumnId_FK: typ INT');
     // A relation menu exists at the edge.

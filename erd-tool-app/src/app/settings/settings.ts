@@ -116,6 +116,8 @@ export class Settings {
           const column1 = this.graph.getModel().cloneCell(new Column('').getDefaultColumnCell());
           column1.value.name = primaryKey.value.name + '_FK';
           column1.value.type = primaryKey.value.type;
+          // One to one: each row of the target may be referenced by at most one row.
+          column1.value.unique = Utility.isOneToOneRelation(style);
           column1.value.foreignKey = new ForeignKey(target, primaryKey, source, column1);
 
           edge.setStyle(style.toString());

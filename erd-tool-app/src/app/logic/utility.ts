@@ -17,6 +17,10 @@ export abstract class Utility {
     return false;
   }
 
+  static isOneToOneRelation(style): boolean {
+    return style.startArrow.includes('none') && style.endArrow.includes('none');
+  }
+
   static isInheritanceRelation(style): boolean {
     if (style.startArrow.includes('none') && style.endArrow.includes('block')) {
       return true;
