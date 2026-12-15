@@ -39,7 +39,7 @@ Move the app from Angular 11 to Angular 22 with no change in behaviour, protecte
 - Work on the branch `angular-22`. Session 1 creates it from `master`. Never commit to `master`.
 - Commit on the branch at the end of each numbered step. Do not push, merge or open a pull request unless the user asks.
 - Another frontend project is being worked on in parallel on this machine. Switch Node only with `nvm use` inside your own shell; never run `nvm alias default` or install global npm packages. Do not use port 4200 for any server (use 4300), and stop only the processes you started.
-- Do not change behaviour. Files under `src/app/model`, `src/app/logic`, `src/app/settings`, `src/app/menu`, `src/app/styles` and `src/app/validator/name-validator.ts` are ported as they are, apart from edits needed to compile. Session 4 changes their types, but never their logic.
+- Do not change behaviour. Files under `src/app/model`, `src/app/logic`, `src/app/settings`, `src/app/menu`, `src/app/styles` and `src/app/validator/name-validator.ts` are ported as they are, apart from edits needed to compile. Session 3 may refactor them to satisfy its lint rules (parameter objects, an extracted method) and Session 4 changes their types; neither changes their logic.
 - Do not edit a Playwright assertion to make a failing test pass. If a test has to change, write the reason in the progress log.
 - Out of scope for all sessions: replacing `mxgraph` with `@maxgraph/core`, going zoneless or converting to signals, new features, translating the UI.
 
@@ -145,19 +145,57 @@ Do not step `ng update` through eleven major versions. Generate a fresh Angular 
 
 1. Fold the Playwright project into the main `package.json` so there is a single install. Keep the tests in `e2e/`. Add an `e2e` script that builds and runs the suite.
 2. Add ESLint with `ng add angular-eslint` (flat config). Fix or explicitly disable what it reports. Do not change behaviour to satisfy a rule. Do not add types to satisfy `@typescript-eslint/no-explicit-any` or the `no-unsafe-*` rules; turn those off in the config with a comment that Session 4 turns them back on.
-3. Add `oxfmt` as the formatter, not Prettier, with `format` (`oxfmt`) and `format:check` (`oxfmt --check`) scripts.
+   - Turn off `@angular-eslint/prefer-on-push-component-change-detection` for `AppComponent` with a comment: its `Eager` change detection is required until its state moves to signals (see Session 2, finding 1).
+3. Add the project's own rules, chosen by the user on 2026-12-15. Add `@stylistic/eslint-plugin` for the blank-line rule, because ESLint's own `padding-line-between-statements` is deprecated. The rule names and options below were tried on 2026-12-15 against a copy of the code (ESLint 10.17.0, typescript-eslint 8.76.0, angular-eslint 22.8.0, @stylistic/eslint-plugin 6.1.0). Counts are what each rule reported then.
+
+   ```js
+   // in the *.ts block
+   curly: ['error', 'all'],
+   'max-depth': ['error', 3],
+   'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }],
+   '@typescript-eslint/max-params': ['error', { max: 3 }],
+   '@typescript-eslint/explicit-member-accessibility': ['error', { accessibility: 'explicit' }],
+   '@typescript-eslint/member-ordering': ['error', { default: [
+     'static-field', 'instance-field', 'constructor', 'public-method', 'protected-method', 'private-method',
+   ] }],
+   '@angular-eslint/prefer-inject': 'error',
+   '@stylistic/padding-line-between-statements': ['error',
+     { blankLine: 'always', prev: '*', next: ['if', 'for', 'return', 'const', 'let', 'var'] },
+     { blankLine: 'always', prev: ['if', 'for', 'const', 'let', 'var'], next: '*' },
+     { blankLine: 'any', prev: ['const', 'let', 'var'], next: ['const', 'let', 'var'] },
+   ],
+   // in the *.html block
+   '@angular-eslint/template/prefer-self-closing-tags': 'error',
+   ```
+
+   | Rule | Reported | How to fix |
+   |---|---|---|
+   | `curly` | 0 | — |
+   | `max-lines` (500, without blank lines and comments) | 0 | — |
+   | `padding-line-between-statements` | 98 | `eslint --fix`. Then check that `oxfmt --check` still passes: the formatter keeps single blank lines, so the two should agree. |
+   | `prefer-self-closing-tags` | 2 | `eslint --fix` |
+   | `explicit-member-accessibility` | 101 | Add `public`, `protected` or `private` by hand (no autofix). Choose the narrowest visibility that compiles: template-bound members of `AppComponent` must be at least `protected`. |
+   | `member-ordering` | 4 | Move members: `graphContainer` above the constructor in `AppComponent`; `getCellType` above the private methods in `ContextMenu`; `validate` and `isNameReserved` above the private method in `NameValidator`. |
+   | `prefer-inject` | 1 | `AppComponent`: `private readonly modalService = inject(BsModalService)` instead of constructor injection. |
+   | `max-depth` (3) | 1 | `AppComponent.isErdValid` nests four levels: move the per-table column check into a private method. |
+   | `max-params` (3) | 5 | `Utility.getSqlRelation` (5 parameters) and the `ForeignKey` and `Relation` constructors (4 each) take one parameter object instead. Two signatures are dictated by mxgraph and cannot change: the `graph.addEdge` override in `settings.ts` (5) and the marker callback in `arrow-style.ts` (10). Disable the rule on those two lines with a comment naming the mxgraph API. |
+   | `explicit-function-return-type` | 60 | Not in this session: most of the missing return types are mxgraph objects, which only get types in Session 4. Session 4 turns it on. |
+
+   These rules change no behaviour; the parameter objects and the extracted method are refactors only. Do the `max-params` refactor after step 6, so the unit tests of `getSqlRelation`, `ForeignKey` and `Relation` exist before their signatures change. The Playwright SQL snapshots cover them too.
+
+4. Add `oxfmt` as the formatter, not Prettier, with `format` (`oxfmt`) and `format:check` (`oxfmt --check`) scripts.
    - Tried on 2026-12-15 with version 0.83.0: it formats this project's TypeScript, CSS and Angular templates, including `@if` and `@for` blocks.
    - It is still a 0.x release, so pin the exact version in `package.json`. A version bump may reformat files.
    - Create the config with `oxfmt --init` and make it agree with `.editorconfig` (2 spaces, single quotes in TypeScript).
    - Make sure no enabled ESLint rule fights the formatter. Turn off any stylistic rule that does.
    - Recommend the Oxc editor extension in `.vscode/extensions.json` so format-on-save uses the same tool.
-4. Run the formatter over the whole project as one commit that contains nothing else, and add that commit's hash to a `.git-blame-ignore-revs` file.
-5. Add Vitest unit tests for the code that does not need a canvas:
+5. Run the formatter over the whole project as one commit that contains nothing else, and add that commit's hash to a `.git-blame-ignore-revs` file.
+6. Add Vitest unit tests for the code that does not need a canvas:
    - `NameValidator`: length limit of 63, allowed characters, reserved words in any letter case.
    - `Utility.getSqlRelation`, `isManyToManyRelation`, `isOneToOneRelation`, `isInheritanceRelation`.
    - `generateSql` on `Column`, `Table`, `ForeignKey` and `Relation`, including an inherited table and an abstract table.
    - Do not unit test `AppComponent`, `Settings` or `ContextMenu`. They drive `mxgraph`, which needs a real browser, and the Playwright suite already covers them.
-6. Scripts in `package.json` at the end: `start`, `build`, `test`, `lint`, `format`, `format:check`, `e2e`. Remove the stale entries from the root `.gitignore`.
+7. Scripts in `package.json` at the end: `start`, `build`, `test`, `lint`, `format`, `format:check`, `e2e`. Remove the stale entries from the root `.gitignore`.
 
 **Done when:** `npm run lint`, `npm run format:check`, `npm test`, `npm run build` and `npm run e2e` all pass on a clean checkout under Node 22.
 
@@ -194,7 +232,7 @@ The error count understates the work. The code reaches mxgraph through 19 `decla
 4. Turn on `noImplicitAny` and type every parameter. mxgraph callbacks (`popupMenuHandler.factoryMethod`, `addListener`, `convertValueToString`, `getLabel`, the marker function in `arrow-style.ts`) take their types from the typings. Give style objects in `vertex-styles.ts` an explicit type (`{ [key: string]: string | number }`) rather than `Object`.
 5. Turn on `strictTemplates` in `angularCompilerOptions`. The side form reads `column` while it may be unset: guard it in the template or initialise it, without changing what is shown.
 6. `tsconfig.json` ends with no strict flag turned off. `noPropertyAccessFromIndexSignature` stays on. Stricter options outside `strict` (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`) are not part of this session; list in the progress log what they would report, for the user to decide.
-7. Turn the ESLint rules that Session 3 switched off (`no-explicit-any`, `no-unsafe-*`) back on. Every `any` left must carry its explanatory comment.
+7. Turn the ESLint rules that Session 3 switched off (`no-explicit-any`, `no-unsafe-*`) back on. Every `any` left must carry its explanatory comment. Turn on `@typescript-eslint/explicit-function-return-type` (the user's rule: every function and method declares its return type). With mxgraph typed, keep the default `allowTypedFunctionExpressions`, so callbacks whose type comes from mxgraph's typings do not need to repeat it.
 8. Run `npm run lint`, `npm test`, `npm run build`, and the Playwright suite three times in a row.
 
 **Done when:** `tsconfig.json` sets no strict flag to `false`, `strictTemplates` is on, `grep -rnE "declare var|: any\b|as any|@ts-ignore" src/app` finds nothing without an explanatory comment, the ESLint `any` rules are on and pass, `npm test` and `npm run build` pass, and the Playwright suite passes three times in a row with no edited assertions.
