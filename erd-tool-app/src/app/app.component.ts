@@ -1,5 +1,5 @@
 import {AfterViewInit, Component, ElementRef, TemplateRef, ViewChild} from '@angular/core';
-import {NgClass, NgForOf, NgIf} from '@angular/common';
+import {NgClass} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
 import {AccordionModule} from 'ngx-bootstrap/accordion';
@@ -28,8 +28,6 @@ declare var mxRectangle: any;
   selector: 'app-root',
   imports: [
     NgClass,
-    NgForOf,
-    NgIf,
     FormsModule,
     FontAwesomeModule,
     AccordionModule,

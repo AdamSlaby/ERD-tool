@@ -40,26 +40,26 @@
           <accordion-group heading="Relacje">
             <div class="btn-group">
               <label class="btn btn-light mr-2" (click)="changeRelationType(relation.ONE_TO_ONE)" data-testid="relation-one-to-one"
-                     [(ngModel)]="radioModel" btnRadio="OneToOne" tabindex="0"
-                     tooltip="Jeden do jeden">
+                [(ngModel)]="radioModel" btnRadio="OneToOne" tabindex="0"
+                tooltip="Jeden do jeden">
                 <img alt="one-to-one" src="assets/one-to-one.svg" width="50px" height="50px"/>
               </label>
               <label (click)="changeRelationType(relation.ONE_TO_MANY)" class="btn btn-light mr-2" btnRadio="OneToMany" data-testid="relation-one-to-many"
-                     tabindex="0"
-                     [(ngModel)]="radioModel"
-                     tooltip="Jeden do wielu">
+                tabindex="0"
+                [(ngModel)]="radioModel"
+                tooltip="Jeden do wielu">
                 <img alt="one-to-many" src="assets/one-to-many.svg" width="50px" height="50px"/>
               </label>
               <label class="btn btn-light" [(ngModel)]="radioModel" (click)="changeRelationType(relation.MANY_TO_MANY)" data-testid="relation-many-to-many"
-                     btnRadio="ManyToMany" tabindex="0"
-                     tooltip="Wiele do wielu">
+                btnRadio="ManyToMany" tabindex="0"
+                tooltip="Wiele do wielu">
                 <img alt="many-to-many" src="assets/many-to-many.svg" width="50px" height="50px"/>
               </label>
             </div>
             <div class="btn-group">
               <label class="btn btn-light" [(ngModel)]="radioModel" (click)="changeRelationType(relation.INHERITANCE)" data-testid="relation-inheritance"
-                     btnRadio="Inheritance" tabindex="0"
-                     tooltip="Dziedziczenie">
+                btnRadio="Inheritance" tabindex="0"
+                tooltip="Dziedziczenie">
                 <img alt="inheritance" src="assets/inheritance.png" width="100px" height="40px"/>
               </label>
             </div>
@@ -70,72 +70,85 @@
       <div #graphContainer data-testid="canvas" [ngClass]="isColumnClicked ? 'col-7' : 'col-10'" style="min-height: 55rem" class="grid">
       </div>
 
-      <div *ngIf="isColumnClicked" style="min-height: 55rem" class="col-3">
-        <h3 class="text-center mt-2">Tabela {{chosenTableName}}</h3>
-        <form (ngSubmit)="f.form.valid && saveColumn()" #f="ngForm">
-          <label class="col-form-label"
-                 for="nameInput">Nazwa kolumny</label>
-          <input class="form-control"
-                 id="nameInput"
-                 [(ngModel)]="column.name"
-                 name="columnName"
-                 [ngClass]="{'is-invalid': f.submitted && columnName.invalid}"
-                 #columnName="ngModel"
-                 type="text" [value]="column.name"
-                 required appForbiddenName maxlength="63" pattern="^[0-9a-zA-Z$_]+$"/>
-          <div *ngIf="f.submitted && columnName.invalid" class="invalid-feedback">
-            <div *ngIf="columnName.errors?.required">
-              Musisz podać nazwę kolumny
+      @if (isColumnClicked) {
+        <div style="min-height: 55rem" class="col-3">
+          <h3 class="text-center mt-2">Tabela {{chosenTableName}}</h3>
+          <form (ngSubmit)="f.form.valid && saveColumn()" #f="ngForm">
+            <label class="col-form-label"
+            for="nameInput">Nazwa kolumny</label>
+            <input class="form-control"
+              id="nameInput"
+              [(ngModel)]="column.name"
+              name="columnName"
+              [ngClass]="{'is-invalid': f.submitted && columnName.invalid}"
+              #columnName="ngModel"
+              type="text" [value]="column.name"
+              required appForbiddenName maxlength="63" pattern="^[0-9a-zA-Z$_]+$"/>
+            @if (f.submitted && columnName.invalid) {
+              <div class="invalid-feedback">
+                @if (columnName.errors?.required) {
+                  <div>
+                    Musisz podać nazwę kolumny
+                  </div>
+                }
+                @if (columnName.errors?.reservedWord) {
+                  <div>
+                    Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę
+                  </div>
+                }
+                @if (columnName.errors?.maxlength) {
+                  <div>
+                    Podana nazwa jest zbyt długa. Maksymalnie może mieć 63 znaki
+                  </div>
+                }
+                @if (columnName.errors?.pattern) {
+                  <div>
+                    Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i podkreślenie.
+                  </div>
+                }
+              </div>
+            }
+            <label class="col-form-label"
+            for="typeSelect">Typ kolumny</label>
+            <select id="typeSelect" class="custom-select" [(ngModel)]="column.type" name="columnType">
+              @for (type of columnTypes; track type) {
+                <option [selected]="type == column.type"
+                >{{type}}</option>
+              }
+            </select>
+            <div class="form-check mt-2">
+              <input type="checkbox"
+                class="form-check-input"
+                [(ngModel)]="column.primaryKey"
+                name="primaryKey"
+                id="primaryKeyCheckbox"
+                [checked]="column.primaryKey"/>
+              <label class="form-check-label" for="primaryKeyCheckbox">Klucz główny</label>
             </div>
-            <div *ngIf="columnName.errors?.reservedWord">
-              Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę
+            <div class="form-check mt-2">
+              <input type="checkbox"
+                class="form-check-input"
+                [(ngModel)]="column.unique"
+                name="unique"
+                id="uniqueCheckbox"
+                [disabled]="column.primaryKey"
+                [checked]="column.unique"/>
+              <label class="form-check-label" for="uniqueCheckbox">Unique</label>
             </div>
-            <div *ngIf="columnName.errors?.maxlength">
-              Podana nazwa jest zbyt długa. Maksymalnie może mieć 63 znaki
+            <div class="form-check mt-2">
+              <input type="checkbox"
+                class="form-check-input"
+                [(ngModel)]="column.notNull"
+                name="notNull"
+                id="notNullCheckbox"
+                [disabled]="column.primaryKey"
+                [checked]="column.notNull"/>
+              <label class="form-check-label" for="notNullCheckbox">Not Null</label>
             </div>
-            <div *ngIf="columnName.errors?.pattern">
-              Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i podkreślenie.
-            </div>
-          </div>
-
-          <label class="col-form-label"
-                 for="typeSelect">Typ kolumny</label>
-          <select id="typeSelect" class="custom-select" [(ngModel)]="column.type" name="columnType">
-            <option [selected]="type == column.type"
-                    *ngFor="let type of columnTypes">{{type}}</option>
-          </select>
-          <div class="form-check mt-2">
-            <input type="checkbox"
-                   class="form-check-input"
-                   [(ngModel)]="column.primaryKey"
-                   name="primaryKey"
-                   id="primaryKeyCheckbox"
-                   [checked]="column.primaryKey"/>
-            <label class="form-check-label" for="primaryKeyCheckbox">Klucz główny</label>
-          </div>
-          <div class="form-check mt-2">
-            <input type="checkbox"
-                   class="form-check-input"
-                   [(ngModel)]="column.unique"
-                   name="unique"
-                   id="uniqueCheckbox"
-                   [disabled]="column.primaryKey"
-                   [checked]="column.unique"/>
-            <label class="form-check-label" for="uniqueCheckbox">Unique</label>
-          </div>
-          <div class="form-check mt-2">
-            <input type="checkbox"
-                   class="form-check-input"
-                   [(ngModel)]="column.notNull"
-                   name="notNull"
-                   id="notNullCheckbox"
-                   [disabled]="column.primaryKey"
-                   [checked]="column.notNull"/>
-            <label class="form-check-label" for="notNullCheckbox">Not Null</label>
-          </div>
-          <input type="submit" class="btn btn-primary btn-block mt-2" value="Zapisz">
-        </form>
-      </div>
+            <input type="submit" class="btn btn-primary btn-block mt-2" value="Zapisz">
+          </form>
+        </div>
+      }
     </div>
   </section>
 </div>
