@@ -1,10 +1,10 @@
 # Angular 11 → 22 migration plan
 
-This plan is carried out over five separate implementer sessions (plus Session 1b, which was added later). Each session starts with no memory of the others, so everything a session needs is in this file. Read the whole file before starting, do only your session, and update the progress log at the bottom before you finish.
+This plan is carried out over six separate implementer sessions (plus Session 1b, which was added later). Each session starts with no memory of the others, so everything a session needs is in this file. Read the whole file before starting, do only your session, and update the progress log at the bottom before you finish.
 
 ## Goal
 
-Move the app from Angular 11 to Angular 22 with no change in behaviour, protected by Playwright tests that are written against the old app first. Then replace the dead tooling (TSLint, Karma, Protractor) with ESLint, oxfmt and Vitest, make the code pass full TypeScript strict mode with real types, and finally move the component state to signals and drop zone.js.
+Move the app from Angular 11 to Angular 22 with no change in behaviour, protected by Playwright tests that are written against the old app first. Then replace the dead tooling (TSLint, Karma, Protractor) with ESLint, oxfmt and Vitest, make the code pass full TypeScript strict mode with real types, move the component state to signals and drop zone.js, and finally check every change in continuous integration.
 
 ## The app in brief
 
@@ -294,9 +294,48 @@ Added on 2026-12-15 at the user's request. Move the component's state to signals
 
 **Done when:** zone.js is gone from `package.json`, `angular.json` and the bundle, `AppComponent` uses the default `OnPush`, the side form uses Signal Forms (no `ngForm` or `ngModel` left in it, and the `appForbiddenName` directive deleted), a development build with the exhaustive no-changes check passes the whole suite with no console errors, and lint, unit tests, the production build and three Playwright runs in a row all pass with no edited assertions.
 
+## Session 6: continuous integration
+
+Added on 2026-12-15 at the user's request. Run the project's checks on GitHub for every pull request and every push to `master`: lint, format check, unit tests, build and the Playwright suite. The session only writes the workflow. Sessions do not push, so the first real run happens when the user pushes. This session does not depend on Session 5 and can run before it.
+
+**Facts checked on 2026-12-15**
+
+- The repository is on GitHub (`git@github.com:AdamSlaby/ERD-tool.git`) and has no `.github/` folder yet. The app lives in `erd-tool-app/`, one level below the repository root, so the workflow goes in the root's `.github/workflows/` and runs its steps in `erd-tool-app/`.
+- Latest releases, with the commit each tag points to (resolved with `git ls-remote`; they are lightweight tags):
+
+| Action                    | Release | Commit                                     |
+| ------------------------- | ------- | ------------------------------------------ |
+| `actions/checkout`        | v7.0.1  | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| `actions/setup-node`      | v7.2.0  | `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` |
+| `actions/upload-artifact` | v7.0.2  | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
+
+- `gh` is not installed on this machine; `git ls-remote` works without it.
+
+**Rules for this session**
+
+- Use the package scripts (`pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build`, `pnpm e2e`), so CI runs exactly what a developer runs. Do not repeat their commands in the workflow.
+- Pin every action to a full commit SHA, with the release in a comment (`uses: actions/checkout@3d3c42e… # v7.0.1`), as every dependency is pinned. Re-resolve the SHAs when the session starts, and apply the same 7-day release age as for npm packages: use the newest release older than 7 days.
+- Least privilege: `permissions: contents: read` at the top of the workflow, and `persist-credentials: false` on checkout. The workflow needs no secrets.
+- `corepack enable` is fine on a CI runner: the runner is thrown away after each job, unlike this machine (see the rules for every session).
+
+**Steps**
+
+1. Add `.github/workflows/ci.yml` in the repository root.
+   - Triggers: `pull_request`, `push` to `master`, and `workflow_dispatch` for manual runs.
+   - `concurrency` per workflow and ref, cancelling a run that a newer push replaces.
+   - `defaults.run.working-directory: erd-tool-app`.
+   - Node from `erd-tool-app/.nvmrc` (`actions/setup-node` with `node-version-file`), then `corepack enable`, then `pnpm install --frozen-lockfile`. Cache the pnpm store. Check whether `setup-node`'s `cache: pnpm` works when pnpm only appears after `corepack enable`; if not, cache the folder `pnpm store path` prints, keyed by `pnpm-lock.yaml`.
+2. Job `checks`: `pnpm lint`, `pnpm format:check`, `pnpm test`, `pnpm build`.
+3. Job `e2e`, in parallel with `checks`: install Chromium with its system libraries (`pnpm exec playwright install --with-deps chromium`; GitHub's runners allow the `sudo` this needs), then `pnpm e2e`. On failure, upload `e2e/test-results/` (traces) as an artifact kept for 7 days. Cache the Playwright browsers (`~/.cache/ms-playwright`), keyed by the installed Playwright version.
+4. In `e2e/playwright.config.ts`, set `forbidOnly: !!process.env['CI']`, so a stray `test.only` fails CI instead of skipping the rest of the suite. Keep `retries: 0`: a test that only passes on a retry is flaky, which is a bug to find, as in Session 1. Leave `workers` at Playwright's default. The helpers were stress-tested at 20 workers, so a 2-core runner is not a concern.
+5. Check the workflow without pushing. Run `actionlint` if it can be fetched into the scratchpad without a global install (a release binary). Otherwise review the file by hand against the GitHub Actions documentation. Then run every command of the workflow locally, in a fresh clone, in the order the workflow runs them.
+6. In the progress log, list what the user does on GitHub, because a session cannot: push the branch, open a pull request to see the first run, and, if wanted, require the `checks` and `e2e` jobs in the branch protection for `master`.
+
+**Done when:** `.github/workflows/ci.yml` exists with SHA-pinned actions and read-only permissions, it runs the five package scripts in two jobs, it passes `actionlint` (or a recorded review by hand), every command in it passes in a fresh local clone, and the progress log lists the steps left to the user on GitHub.
+
 ## After the sessions
 
-The user reviews the branch, clicks through the app once, and decides when to merge. Possible later work, each its own project: a dependency update routine (Renovate or Dependabot, because exact versions no longer update themselves, security fixes included), moving from `mxgraph` to `@maxgraph/core`, continuous integration.
+The user reviews the branch, clicks through the app once, and decides when to merge. Possible later work, each its own project: a dependency update routine (Renovate or Dependabot, because exact versions no longer update themselves, security fixes included), and moving from `mxgraph` to `@maxgraph/core`. With CI in place (Session 6), Dependabot can open its update pull requests against it.
 
 ## Progress log
 
@@ -465,3 +504,4 @@ Each session adds its entry here: what was finished, what was left, any test mar
   **Also:** two untracked files appeared in `erd-tool-app/` during this session (`300MB---` and `50M---`, 13–14 bytes each, `---RECENT 3d`). They were not created by the session and were left alone and out of every commit.
 
 - Session 5: not started (now also includes Signal Forms)
+- Session 6: not started
