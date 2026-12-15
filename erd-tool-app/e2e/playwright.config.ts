@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 import * as path from 'path';
 
-// Folder with the built app. Angular 11 writes to dist/erd-tool-app;
-// Angular 22 writes to dist/erd-tool-app/browser. Override with E2E_APP_DIR.
-const appDir = path.resolve(__dirname, process.env.E2E_APP_DIR ?? '../dist/erd-tool-app');
+// Folder with the built app (Angular 22 writes to dist/erd-tool-app/browser).
+// Override with E2E_APP_DIR.
+const appDir = path.resolve(__dirname, process.env.E2E_APP_DIR ?? '../dist/erd-tool-app/browser');
 
 // Port 4200 is reserved for another project on this machine. Never reuse a server
 // already listening on the port: it might not be ours.
