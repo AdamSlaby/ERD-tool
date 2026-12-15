@@ -4,7 +4,8 @@
   "description": "Playwright end-to-end tests for the ERD designer. Installed and run under Node 22 (nvm use 22).",
   "scripts": {
     "test": "playwright test",
-    "test:update-snapshots": "playwright test --update-snapshots"
+    "test:update-snapshots": "playwright test --update-snapshots",
+    "screenshots": "E2E_SCREENSHOT_DIR=reference-screenshots playwright test screenshots"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
