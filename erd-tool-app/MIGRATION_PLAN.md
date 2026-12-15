@@ -390,6 +390,35 @@ Each session adds its entry here: what was finished, what was left, any test mar
   - Decide whether the underlined links should be restyled to look as they did. That would be a CSS change on top of the port.
   - `npm start` (`ng serve`) uses Angular's default port 4200, which the other project on this machine also uses.
 
-- Session 3: not started
+- Session 3: **done** (2026-12-15). Steps 1–9 finished, nothing left over. No Playwright test or assertion was changed.
+
+  **Result.** On a fresh clone of `angular-22` under Node 24.24.0: `corepack pnpm@12.29.0 install --frozen-lockfile` succeeds, and `pnpm lint`, `pnpm format:check`, `pnpm test` (46 unit tests), `pnpm build` and `pnpm e2e` (23 passed, 5 skipped) all pass. No `package-lock.json` is left, and every dependency in `package.json` is exact. The Playwright suite also passed three runs in a row.
+
+  **How to run now**
+  - `nvm use` (reads `.nvmrc`: 24.24.0). If it is missing: `nvm install 24.24.0`.
+  - pnpm is not on the PATH, because `corepack enable` is not run (see the rules). Use `corepack pnpm …`. `ng add` and `ng update` call `pnpm` themselves; for those, put a wrapper first on the PATH in your own shell only: a script named `pnpm` containing `exec corepack pnpm "$@"`. Whether to run `corepack enable` on this machine is the user's decision.
+  - `corepack pnpm install --frozen-lockfile`, then `corepack pnpm lint | format:check | test | build | e2e`. `e2e` builds first. `e2e:screenshots` **overwrites** the reference screenshots.
+  - Playwright browsers: `corepack pnpm exec playwright install chromium`.
+
+  **Where the plan and the code differ, or the plan left something out**
+  1. **The 7-day release age caught the project's own versions.** Session 2 resolved its dependencies on 2026-12-15, so 11 direct and about 30 transitive versions were younger than 7 days, and strict mode refused them. The direct dependencies keep the exact versions Sessions 1 and 2 built and tested on, through `minimumReleaseAgeExclude` entries by exact version, plus the exact versions those require (`@angular-devkit/*`, `playwright-core` and others). All of them pass 7 days by 2026-12-17; the entries can then be deleted. The lockfile was resolved again under the policy, so 37 transitive packages moved back to their newest release older than 7 days. The exception is `jsdom` (31.3.0 → 31.0.1): its newest version pulls in three more new packages, and nothing had used it yet.
+  2. **New tools follow the policy too, so they are not the versions the plan names:** oxfmt **0.82.0** (0.83.0 was one day old; 0.82.0 has `sortImports` and formats the templates the same way), ESLint 10.16.0 (not 10.17.0), and typescript-eslint 8.72.2 (pinned by angular-eslint 22.8.0). `@stylistic/eslint-plugin` is 6.1.0, as planned.
+  3. **Install scripts:** all four denied in `allowBuilds` (`esbuild`, `lmdb`, `msgpackr-extract`, `@parcel/watcher`). The build, unit tests and e2e work without any of them. `fsevents` is macOS-only and never installed here. npm 11 (with Node 24) also reported these four as not approved.
+  4. **pnpm 12 setting names**, checked in its changelog: `allowBuilds` (replaces `onlyBuiltDependencies`), `minimumReleaseAge` in minutes (10080 = 7 days; setting it explicitly makes it strict), `engineStrict` and `savePrefix`, all in `pnpm-workspace.yaml`. Installing under Node 22 fails with `ERR_PNPM_UNSUPPORTED_ENGINE`.
+  5. `pnpm` reports two unmet peers (`@emnapi/core`, `@emnapi/runtime` 2.0.0-alpha.6, wanted by `@napi-rs/wasm-runtime`). That is a WebAssembly fallback for platforms without native binaries, not used on Linux x64. It also reports deprecated packages: `mxgraph`, `dts-resolver` and `whatwg-encoding` (the last two come with the toolchain). `pnpm audit`: only the known mxgraph advisory.
+  6. **Playwright** now starts `http-server` from `node_modules/.bin` (not `npx`), and writes results to `e2e/test-results` even when started from the project root. `e2e/package.json` and its lockfile are gone, and the e2e TypeScript check uses the project's TypeScript.
+  7. **`ng add angular-eslint` also turns on the template accessibility rules.** They found the issue described below.
+  8. **`.git-blame-ignore-revs`** is in the repository root (`/home/adam/ERD-tool`), because GitHub reads it only from there. It lists the formatting commit.
+  9. **The `max-params` refactor** (`SqlRelation`, `ForeignKeyCells`, `RelationCells` parameter objects) came after the unit tests, as planned. The specs changed only where they construct the objects.
+  10. **Visibility** was chosen by use: `public` where another file uses the member, `protected` for what `AppComponent`'s template binds, `private` otherwise. Interface implementations are `public`.
+
+  **Found while linting, left as it is (please decide):**
+  - **The relation-type buttons ignore the keyboard.** ngx-bootstrap's `btnRadio` selects a button on Space, but the app changes the relation type only on `(click)`. A keyboard user sees the button selected while the relation type stays the same. The two accessibility rules are switched off on those four buttons with a comment that points here.
+  - **Relation lines never show a label.** The fallback in `Settings.setVisibleLabels` was `mxGraph.prototype.getLabel.apply(this, arguments)` inside an arrow function, so it ran with `this` = `Settings` and no arguments, and always returned `''`. It now says `return ''` with a comment: the same behaviour, made visible. If edges should show labels, that is a change of behaviour.
+  - **Dead code, now `private`:** `Column.isForeignKey()` (it returns the opposite of its name), `Column.isPrimaryKey()`, `Table.deleteAllColumns()` (unused since Session 1b) and `AppComponent.isForeignKeyClicked`. Nothing calls them.
+
+  **For Session 4:** `no-explicit-any` is off with a comment in `eslint.config.js`; turn it on together with `explicit-function-return-type`. The ambient declarations are now `declare const mx…: any` (not `declare var`), and `mxGraph` is no longer declared in `settings.ts`.
+  **For Session 5:** the `prefer-on-push-component-change-detection` exception is an inline comment above `changeDetection` in `app.component.ts`.
+
 - Session 4: not started
 - Session 5: not started
