@@ -147,6 +147,13 @@ export class Settings {
           }
           Utility.getTableCell(this.graph, terminal).value.deleteColumn(terminal.value);
           this.graph.getModel().remove(terminal);
+        } else if (this.graph.getModel().isEdge(cell) && cell.value === 'Inheritance') {
+          // The child stops inheriting, whether the relation or either table was removed.
+          const child = this.graph.getModel().getTerminal(cell, true);
+          const parent = this.graph.getModel().getTerminal(cell, false);
+          if (child.value.parent === parent.value) {
+            child.value.parent = null;
+          }
         }
       }
     });

@@ -225,9 +225,8 @@ test('deleting an inheritance relation', async ({ page, errors }) => {
   await openRelationMenu(page, await relationPoint(page, 'Employee', await tableCentreY(page, 'Employee', 1)));
   await clickMenuItem(page, 'Usuń relację');
 
-  // Baseline behaviour of the Angular 11 app (existing bug, kept by the migration):
-  // the relation is gone, but Employee still inherits Person's columns in the SQL,
-  // because nothing clears Table.parent when an inheritance edge is removed.
+  // The relation is gone, and Employee no longer inherits Person's columns in the SQL.
+  // (Fixed in Session 1b: before, nothing cleared Table.parent, so they stayed.)
   await openTableMenu(page, 'Employee');
   expect(await menuItems(page, 'Usuń tabelę')).toEqual(['Usuń tabelę', 'Dodaj kolumnę']);
   await closeMenu(page, 'Usuń tabelę');
