@@ -15,8 +15,6 @@ import {
   openTableMenu,
 } from './helpers';
 
-// Scenario 8: context menus. Expected items and actions come from src/app/menu/context-menu.ts.
-
 test('table menu: "Dodaj kolumnę" adds a column, "Usuń tabelę" deletes the table', async ({
   page,
   errors,
@@ -135,9 +133,6 @@ test('foreign key menu: add, delete, and choose the reference column', async ({ 
   await clickMenuItem(page, 'Dodaj kolumnę');
   await expect(canvas(page).getByText('ColumnName: typ VARCHAR(255)', { exact: true })).toHaveCount(2);
 
-  // "Usuń kolumnę" on a foreign key removes it and its relation from the canvas, and
-  // from the SQL: no foreign key column, no ALTER TABLE. (Fixed in Session 1b: before,
-  // both stayed in the SQL and the REMOVE_CELLS listener threw a TypeError.)
   await openColumnMenu(page, 'Book', 'ColumnName_FK: typ VARCHAR(255)');
   await clickMenuItem(page, 'Usuń kolumnę');
   await expect(canvas(page).getByText('ColumnName_FK: typ VARCHAR(255)', { exact: true })).toHaveCount(0);

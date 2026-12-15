@@ -15,7 +15,6 @@ import {
 const sideFormHeading = (page: import('@playwright/test').Page, table: string) =>
   page.getByRole('heading', { name: `Tabela ${table}` });
 
-// Scenario 5: edit a column.
 test('clicking a column opens the side form; "Zapisz" updates the canvas and the SQL', async ({
   page,
   errors,
@@ -64,7 +63,6 @@ test('clicking a column opens the side form; "Zapisz" updates the canvas and the
   expect(errors).toEqual([]);
 });
 
-// Scenario 6: column name validation.
 test('invalid column names show their own error and do not change the column', async ({ page }) => {
   await addTable(page);
   await clickColumn(page, 'Entity', 'ColumnId: typ INT');
@@ -127,7 +125,6 @@ test('invalid column names show their own error and do not change the column', a
   await expect(canvas(page).getByText('Valid_name$1: typ INT', { exact: true })).toBeVisible();
 });
 
-// Scenario 7: primary key checkbox.
 test('ticking "Klucz główny" disables "Unique" and "Not Null"', async ({ page, errors }) => {
   await addTable(page);
   // The default column is a primary key; add a plain one through the table menu.

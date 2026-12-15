@@ -20,8 +20,8 @@ import {
   RelationType,
 } from './helpers';
 
-// Scenario 9: relations. "Book" is on the left, "Author" on the right; every relation is
-// drawn from Book (source) to Author (target).
+// "Book" is on the left, "Author" on the right; every relation is drawn from Book
+// (source) to Author (target).
 
 async function bookToAuthor(page: Page, type: RelationType) {
   await addTwoTables(page, 'Author', 'Book');
@@ -37,12 +37,8 @@ for (const type of ['one-to-one', 'one-to-many'] as const) {
     expect(await canvasText(page)).toBe(
       'Author\nColumnId: typ INT\nBook\nColumnId: typ INT\nColumnId_FK: typ INT',
     );
-    // Two primary key icons and one foreign key icon. (Fixed in Session 1b: the foreign
-    // key icon's alt text was "primary key" as well.)
     await expect(canvas(page).getByAltText('primary key')).toHaveCount(2);
     await expect(canvas(page).getByAltText('foreign key')).toHaveCount(1);
-    // A one-to-one foreign key is unique; that is what tells the two apart in the SQL.
-    // (Added in Session 1b: before, both types produced identical SQL.)
     await expect(canvas(page).getByAltText('unique')).toHaveCount(type === 'one-to-one' ? 1 : 0);
     // The foreign key belongs to Book.
     await columnPoint(page, 'Book', 'ColumnId_FK: typ INT');
@@ -103,7 +99,6 @@ test('inheritance: the child table gets the parent columns except its primary ke
   expect(errors).toEqual([]);
 });
 
-// Scenario 8, continued: "Ustaw abstrakcję" needs an inheritance relation.
 test('table menu: "Ustaw abstrakcję" makes the parent abstract', async ({ page, errors, dialogs }) => {
   await addTwoTables(page, 'Person', 'Employee');
   await openTableMenu(page, 'Person');
@@ -156,8 +151,6 @@ test('relations that need a primary key show an alert and are not created', asyn
   expect(errors).toEqual([]);
 });
 
-// Scenario 10: deleting a relation, or a table at one end of it.
-
 test('deleting a one-to-many relation removes the foreign key column', async ({ page, errors }) => {
   await bookToAuthor(page, 'one-to-many');
   const fk = await columnPoint(page, 'Book', 'ColumnId_FK: typ INT');
@@ -199,8 +192,6 @@ async function personAndEmployee(page: Page) {
   await connectTables(page, 'Employee', 'Person');
 }
 
-// Added in Session 1b: before, the reverse relation was created, and generating the SQL
-// recursed forever (Table.generateSql follows Table.parent).
 test('an inheritance relation that would make a cycle shows an alert and is not created', async ({
   page,
   errors,
@@ -248,8 +239,6 @@ test('deleting an inheritance relation', async ({ page, errors }) => {
   await openRelationMenu(page, await relationPoint(page, 'Employee', await tableCentreY(page, 'Employee', 1)));
   await clickMenuItem(page, 'Usuń relację');
 
-  // The relation is gone, and Employee no longer inherits Person's columns in the SQL.
-  // (Fixed in Session 1b: before, nothing cleared Table.parent, so they stayed.)
   await openTableMenu(page, 'Employee');
   expect(await menuItems(page, 'Usuń tabelę')).toEqual(['Usuń tabelę', 'Dodaj kolumnę']);
   await closeMenu(page, 'Usuń tabelę');

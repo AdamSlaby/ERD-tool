@@ -1,6 +1,5 @@
 import { test, expect, canvas, addTable, generateSql, moveTable, canvasText } from './helpers';
 
-// Scenario 2: add a table.
 test('adding a table shows "Entity" with a primary key column "ColumnId"', async ({ page, errors }) => {
   await addTable(page);
   await expect(canvas(page).getByText('Entity', { exact: true })).toBeVisible();
@@ -10,7 +9,6 @@ test('adding a table shows "Entity" with a primary key column "ColumnId"', async
   expect(errors).toEqual([]);
 });
 
-// Scenario 3: generate SQL for one table.
 test('"Plik" -> "Generuj sql" shows the SQL of one table in a modal', async ({ page, errors }) => {
   await addTable(page);
   await page.getByText('Plik', { exact: true }).click();
@@ -26,7 +24,6 @@ test('"Plik" -> "Generuj sql" shows the SQL of one table in a modal', async ({ p
   // The text area fits inside the modal: it starts no further left than the heading and
   // ends no further right than the Close button (both inside the modal's padding). The
   // dialog element itself covers the whole page, so it cannot be measured.
-  // (Added in Session 1b: the text area used to overflow the modal on the right.)
   const heading = (await dialog.getByRole('heading', { name: 'Kod sql' }).boundingBox())!;
   const close = (await dialog.getByRole('button', { name: 'Close' }).boundingBox())!;
   const area = (await textarea.boundingBox())!;
@@ -41,7 +38,6 @@ test('"Plik" -> "Generuj sql" shows the SQL of one table in a modal', async ({ p
   expect(errors).toEqual([]);
 });
 
-// Scenario 4: duplicate table names.
 test('two tables named "Entity" raise an alert and no modal opens', async ({ page, dialogs, errors }) => {
   await addTable(page);
   await moveTable(page, 'Entity', 450, 0);

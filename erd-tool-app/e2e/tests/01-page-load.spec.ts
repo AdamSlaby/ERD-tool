@@ -1,6 +1,5 @@
 import { test, expect } from './helpers';
 
-// Scenario 1: page loads.
 test('page loads with header, canvas and no errors', async ({ page, errors }) => {
   await expect(page).toHaveTitle('Erd designer');
   await expect(page.getByRole('heading', { name: 'ERD designer' })).toBeVisible();
