@@ -153,6 +153,51 @@ The user reviews the branch, clicks through the app once, and decides when to me
 
 Each session adds its entry here: what was finished, what was left, any test marked `fixme`, any assertion that had to change and why, and anything the user needs to check by hand.
 
-- Session 1: not started
+- Session 1: **done** (2026-12-15). Steps 1–6 finished, nothing left over. No test is `fixme`. No assertion was changed to make a test pass.
+
+  **Result.** 22 Playwright tests in `e2e/tests/` (plus 5 opt-in screenshot captures, skipped by default). Against the Angular 11 build they passed in three runs in a row with the default command after a clean `npm ci` (22 passed, 5 skipped, about 15 s each). Stress runs after the stability fixes below: 3 × 110 runs and 1 × 220 runs at 20 workers, and 100 runs of the test that had failed before, all passing.
+
+  **How to run**
+  - Build the app: `nvm use 16 && npm ci && npx ng build` (writes `dist/erd-tool-app`).
+  - Run the tests: `cd e2e && nvm use 22 && npm ci && npx playwright install chromium && npx playwright test`. No system libraries were missing on this machine.
+  - The `webServer` option serves the build with `http-server` on 127.0.0.1:4300, with `reuseExistingServer: false` so the tests never attach to a server they did not start. Playwright stops the server afterwards.
+  - **Session 2:** point at the new build with `E2E_APP_DIR=../dist/erd-tool-app/browser npx playwright test`. The path is relative to `e2e/`.
+  - Screenshots: `npm run screenshots` in `e2e/` **overwrites** `e2e/reference-screenshots/`. Do not run that in Session 2. To capture the new app for comparison, use `E2E_SCREENSHOT_DIR=new-screenshots npx playwright test screenshots` (and do not commit that folder).
+
+  **Coverage** (spec file → scenario)
+  | # | Covered by | Status |
+  |---|---|---|
+  | 1 | `01-page-load` | covered |
+  | 2, 3, 4 | `02-tables-and-sql` | covered |
+  | 5, 6, 7 | `03-side-form` | covered (6 also checks mixed-case `SeLeCt`) |
+  | 8 | `04-context-menu` (table, column and foreign-key menus, reference-column submenu); `05-relations` ("Ustaw abstrakcję") | covered |
+  | 9 | `05-relations`: one to one, one to many, many to many, inheritance, plus the "needs a primary key" and "abstract table" alerts | covered, SQL snapshots for each type |
+  | 10 | `05-relations`: delete a 1:N relation, the referenced table of a 1:N, an M:N relation, the parent or child table of an inheritance pair, an inheritance relation | covered |
+
+  SQL snapshots are in `e2e/tests/__snapshots__/<spec>/*.sql`. They were recorded from the Angular 11 app and checked by hand against the model code.
+
+  **Changes to application source:** only `data-testid` attributes in `app.component.html`: `add-table`, `relation-one-to-one`, `relation-one-to-many`, `relation-many-to-many`, `relation-inheritance`, and `canvas` on the graph container. The plan did not mention `canvas`; the tests need it to click empty canvas, which finishes an in-place rename and closes context menus. **Session 2 must carry all six over to the new template.**
+
+  **Where the plan and the code differ, or the plan left something out**
+  - Generated SQL contains constraint names built from `Date.now()` (`ForeignKey`, `Relation`), so the snapshots could never match. Every test freezes the clock with `page.clock.setFixedTime(2024-01-01T12:00:00Z)`, so constraint names are `1704110400000_ID`.
+  - `MIGRATION_PLAN.md` was untracked on `master`; it was committed on `angular-22`.
+  - Nothing ignored `dist/`, so `erd-tool-app/dist` was added to the root `.gitignore`. The `erd-tool-app/e2e` line was removed, as the plan says.
+  - Bootstrap 4 CSS still comes from the CDN, so the suite needs network access until Session 2 bundles Bootstrap.
+  - `e2e/tsconfig.json` uses `module`/`moduleResolution: nodenext`, because TypeScript 6 rejects `node` (node10). The e2e code type-checks clean with `npx -p typescript@6.0.3 tsc --noEmit -p e2e`.
+
+  **Existing bugs in the Angular 11 app, recorded by the tests as they are** (the migration must keep them; fix them later, separately):
+  1. "Usuń kolumnę" on a **foreign key** column removes it from the canvas, but its column and `ALTER TABLE` stay in the generated SQL (`ContextMenu.deleteCell` only updates the table model for plain columns). The REMOVE_CELLS listener in `Settings.setDeletedEdgeListener` then throws `TypeError: Cannot read properties of null (reading 'value')`, which Angular logs. The test asserts exactly this one error (`04-context-menu`, "foreign key menu").
+  2. Deleting an **inheritance relation** leaves the child still inheriting the parent's columns in the SQL (`Table.parent` is never cleared).
+  3. One-to-one and one-to-many produce **identical SQL**; only the arrow on the canvas differs. The tests cannot tell them apart.
+  4. The foreign-key icon's alt text is "primary key".
+  5. The SQL text area (`cols="65"`) is wider than the modal and overflows it (see `reference-screenshots/03-sql-modal.png`).
+
+  **Things in the tests Session 2 should know**
+  - The SQL snapshots include the text area's leading and trailing whitespace from the template (`{{ sqlCode }}` inside `<textarea>`). If only the first or last line of a snapshot differs after the port, that is template whitespace changing: fix the template, do not update the snapshot.
+  - Canvas mechanics are documented at the top of `e2e/tests/helpers.ts`. mxgraph's event coordinates ignore the container's padding, and the relation hotspot is the middle of a table's title bar. The helpers work for any column padding from 0 to 40px, so the Bootstrap 5 gutter (12px) is fine.
+  - Things the helpers wait for, found by stress runs: mxgraph's hover tooltip (a `div` in `<body>`, so canvas lookups are scoped to `data-testid="canvas"`), the accordion animation (`document.getAnimations()` plus a stable position before clicking a sidebar button), and mxgraph context menus, which Escape does not close (a click on empty canvas does).
+  - Locators the tests depend on, besides the test ids: the ids `#nameInput`, `#typeSelect`, `#primaryKeyCheckbox`; the form labels "Nazwa kolumny", "Klucz główny", "Unique", "Not Null"; the texts "Plik", "Generuj sql", "Encje", "Relacje" and "Zapisz"; `role=dialog` with heading "Kod sql", a textbox and a button named "Close" (`aria-label`).
+
+  **Please check by hand:** the arrow shapes of the four relation types (bug 3 above: the tests only compare SQL; screenshots `04` and `05` show 1:N and inheritance), and whether bugs 1 and 2 are known to you.
 - Session 2: not started
 - Session 3: not started
