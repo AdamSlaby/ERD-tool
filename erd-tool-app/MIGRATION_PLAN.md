@@ -89,6 +89,22 @@ Notes:
 
 **Done when:** the suite passes three times in a row against the Angular 11 build, and the progress log lists every scenario as covered or `fixme`.
 
+## Session 1b: fix the bugs found in Session 1
+
+Added on 2026-12-15 at the user's request, after Session 1 recorded five existing bugs as baseline behaviour. The fixes go into the Angular 11 app before the port, so Session 2 ports the corrected behaviour and the "do not change behaviour" rule applies from Session 2 on. The fixes were agreed with the user one by one.
+
+Each fix is one numbered step and one commit, containing the source change and the test changes that describe the corrected behaviour. Write or change the test first and watch it fail against the old build, so it is known to catch the bug. Every changed snapshot is read and checked by hand against the code, not only regenerated. Record every changed assertion and its reason in the progress log.
+
+1. Deleting a foreign-key column ("Usuń kolumnę") removes it from the table model too, so it leaves the SQL, and the `REMOVE_CELLS` listener skips a foreign-key column that is no longer in the diagram, so no `TypeError` is thrown.
+2. Removing an inheritance relation (directly, or by deleting either table) clears the child's `parent`. The workaround in `ContextMenu.deleteCell` for tables with an inheritance relation is then no longer needed.
+3. A one-to-one relation makes its foreign-key column `UNIQUE`, so its SQL differs from one-to-many.
+4. The foreign-key icon's alt text is "foreign key".
+5. The SQL modal opens large (`modal-lg`) and the text area fills its width, so it no longer overflows. Retake reference screenshot `03`.
+6. An inheritance relation that would make a cycle (including a longer chain) is refused with an alert, the way the other invalid relations are.
+7. Run the suite three times in a row against the rebuilt Angular 11 app.
+
+**Done when:** each bug has a test that failed before its fix and passes after it, the suite passes three times in a row, and the progress log is updated.
+
 ## Session 2: port to Angular 22
 
 Do not step `ng update` through eleven major versions. Generate a fresh Angular 22 project and move the source into it.
