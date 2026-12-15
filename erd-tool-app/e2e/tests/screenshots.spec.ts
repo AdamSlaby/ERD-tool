@@ -2,6 +2,7 @@ import * as path from 'path';
 import {
   test,
   expect,
+  canvas,
   addTable,
   addTwoTables,
   chooseRelationType,
@@ -62,7 +63,7 @@ test('relations with accordion open', async ({ page }) => {
   await addTwoTables(page, 'Author', 'Book');
   await chooseRelationType(page, 'one-to-many');
   await connectTables(page, 'Book', 'Author');
-  await expect(page.getByText('ColumnId_FK: typ INT', { exact: true })).toBeVisible();
+  await expect(canvas(page).getByText('ColumnId_FK: typ INT', { exact: true })).toBeVisible();
   await page.mouse.move(0, 0);
   await page.screenshot(shot('04-one-to-many-relation'));
 });

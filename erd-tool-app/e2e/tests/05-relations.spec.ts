@@ -2,10 +2,12 @@ import { Page } from '@playwright/test';
 import {
   test,
   expect,
+  canvas,
   addTwoTables,
   canvasText,
   chooseRelationType,
   clickMenuItem,
+  closeMenu,
   columnPoint,
   connectTables,
   generateSql,
@@ -31,12 +33,12 @@ for (const type of ['one-to-one', 'one-to-many'] as const) {
   test(`${type}: adds a foreign key column to the source table`, async ({ page, errors, dialogs }) => {
     await bookToAuthor(page, type);
 
-    await expect(page.getByText('ColumnId_FK: typ INT', { exact: true })).toBeVisible();
+    await expect(canvas(page).getByText('ColumnId_FK: typ INT', { exact: true })).toBeVisible();
     expect(await canvasText(page)).toBe(
       'Author\nColumnId: typ INT\nBook\nColumnId: typ INT\nColumnId_FK: typ INT',
     );
     // The foreign key icon (its alt text in the app is "primary key" as well).
-    await expect(page.getByTestId('canvas').getByAltText('primary key')).toHaveCount(3);
+    await expect(canvas(page).getByAltText('primary key')).toHaveCount(3);
     // The foreign key belongs to Book.
     await columnPoint(page, 'Book', 'ColumnId_FK: typ INT');
     // A relation menu exists at the edge.
@@ -45,7 +47,7 @@ for (const type of ['one-to-one', 'one-to-many'] as const) {
       await relationPoint(page, 'Book', (await columnPoint(page, 'Book', 'ColumnId_FK: typ INT')).y),
     );
     expect(await menuItems(page, 'Usuń relację')).toEqual(['Usuń relację']);
-    await page.keyboard.press('Escape');
+    await closeMenu(page, 'Usuń relację');
 
     expect(await generateSql(page)).toMatchSnapshot(`${type}.sql`);
     expect(dialogs).toEqual([]);
@@ -60,7 +62,7 @@ test('many-to-many: generates a join table and no foreign key column', async ({ 
   expect(await canvasText(page)).toBe('Author\nColumnId: typ INT\nBook\nColumnId: typ INT');
   await openRelationMenu(page, await relationPoint(page, 'Book', await tableCentreY(page, 'Book', 1)));
   expect(await menuItems(page, 'Usuń relację')).toEqual(['Usuń relację']);
-  await page.keyboard.press('Escape');
+  await closeMenu(page, 'Usuń relację');
 
   expect(await generateSql(page)).toMatchSnapshot('many-to-many.sql');
   expect(dialogs).toEqual([]);
@@ -79,7 +81,7 @@ test('inheritance: the child table gets the parent columns except its primary ke
   // Without an inheritance relation there is no "Ustaw abstrakcję".
   await openTableMenu(page, 'Person');
   expect(await menuItems(page, 'Usuń tabelę')).toEqual(['Usuń tabelę', 'Dodaj kolumnę']);
-  await page.keyboard.press('Escape');
+  await closeMenu(page, 'Usuń tabelę');
 
   await chooseRelationType(page, 'inheritance');
   await connectTables(page, 'Employee', 'Person');
@@ -89,7 +91,7 @@ test('inheritance: the child table gets the parent columns except its primary ke
     'Person\nColumnId: typ INT\nColumnName: typ VARCHAR(255)\nEmployee\nColumnId: typ INT',
   );
   await openRelationMenu(page, await relationPoint(page, 'Employee', await tableCentreY(page, 'Employee', 1)));
-  await page.keyboard.press('Escape');
+  await closeMenu(page, 'Usuń relację');
 
   expect(await generateSql(page)).toMatchSnapshot('inheritance.sql');
   expect(dialogs).toEqual([]);
@@ -107,7 +109,7 @@ test('table menu: "Ustaw abstrakcję" makes the parent abstract', async ({ page,
   // Both ends of an inheritance relation offer the item.
   await openTableMenu(page, 'Employee');
   expect(await menuItems(page, 'Usuń tabelę')).toEqual(['Usuń tabelę', 'Dodaj kolumnę', 'Ustaw abstrakcję']);
-  await page.keyboard.press('Escape');
+  await closeMenu(page, 'Usuń tabelę');
   await openTableMenu(page, 'Person');
   expect(await menuItems(page, 'Usuń tabelę')).toEqual(['Usuń tabelę', 'Dodaj kolumnę', 'Ustaw abstrakcję']);
   await clickMenuItem(page, 'Ustaw abstrakcję');
@@ -123,7 +125,7 @@ test('table menu: "Ustaw abstrakcję" makes the parent abstract', async ({ page,
   await connectTables(page, 'Employee', 'Person');
   await expect.poll(() => dialogs.length).toBe(1);
   expect(dialogs[0]).toBe('alert: Żadna z tabel nie może być abstrakcyjna');
-  await expect(page.getByText(/_FK: typ/)).toHaveCount(0);
+  await expect(canvas(page).getByText(/_FK: typ/)).toHaveCount(0);
 
   expect(errors).toEqual([]);
 });
@@ -157,7 +159,7 @@ test('deleting a one-to-many relation removes the foreign key column', async ({ 
   await openRelationMenu(page, await relationPoint(page, 'Book', fk.y));
   await clickMenuItem(page, 'Usuń relację');
 
-  await expect(page.getByText('ColumnId_FK: typ INT', { exact: true })).toHaveCount(0);
+  await expect(canvas(page).getByText('ColumnId_FK: typ INT', { exact: true })).toHaveCount(0);
   expect(await canvasText(page)).toBe('Author\nColumnId: typ INT\nBook\nColumnId: typ INT');
   expect(await generateSql(page)).toMatchSnapshot('one-to-many-relation-deleted.sql');
   expect(errors).toEqual([]);
@@ -168,7 +170,7 @@ test('deleting the referenced table of a one-to-many relation', async ({ page, e
   await openTableMenu(page, 'Author');
   await clickMenuItem(page, 'Usuń tabelę');
 
-  await expect(page.getByText('Author', { exact: true })).toHaveCount(0);
+  await expect(canvas(page).getByText('Author', { exact: true })).toHaveCount(0);
   // The foreign key column goes with the relation.
   expect(await canvasText(page)).toBe('Book\nColumnId: typ INT');
   expect(await generateSql(page)).toMatchSnapshot('referenced-table-deleted.sql');
@@ -197,12 +199,12 @@ test('deleting the parent table of an inheritance pair', async ({ page, errors }
   await openTableMenu(page, 'Person');
   await clickMenuItem(page, 'Usuń tabelę');
 
-  await expect(page.getByText('Person', { exact: true })).toHaveCount(0);
+  await expect(canvas(page).getByText('Person', { exact: true })).toHaveCount(0);
   expect(await canvasText(page)).toBe('Employee\nColumnId: typ INT');
   // The child no longer has an inheritance relation.
   await openTableMenu(page, 'Employee');
   expect(await menuItems(page, 'Usuń tabelę')).toEqual(['Usuń tabelę', 'Dodaj kolumnę']);
-  await page.keyboard.press('Escape');
+  await closeMenu(page, 'Usuń tabelę');
   expect(await generateSql(page)).toMatchSnapshot('inheritance-parent-deleted.sql');
   expect(errors).toEqual([]);
 });
@@ -212,7 +214,7 @@ test('deleting the child table of an inheritance pair', async ({ page, errors })
   await openTableMenu(page, 'Employee');
   await clickMenuItem(page, 'Usuń tabelę');
 
-  await expect(page.getByText('Employee', { exact: true })).toHaveCount(0);
+  await expect(canvas(page).getByText('Employee', { exact: true })).toHaveCount(0);
   expect(await canvasText(page)).toBe('Person\nColumnId: typ INT\nColumnName: typ VARCHAR(255)');
   expect(await generateSql(page)).toMatchSnapshot('inheritance-child-deleted.sql');
   expect(errors).toEqual([]);
@@ -228,7 +230,7 @@ test('deleting an inheritance relation', async ({ page, errors }) => {
   // because nothing clears Table.parent when an inheritance edge is removed.
   await openTableMenu(page, 'Employee');
   expect(await menuItems(page, 'Usuń tabelę')).toEqual(['Usuń tabelę', 'Dodaj kolumnę']);
-  await page.keyboard.press('Escape');
+  await closeMenu(page, 'Usuń tabelę');
   expect(await generateSql(page)).toMatchSnapshot('inheritance-relation-deleted.sql');
   expect(errors).toEqual([]);
 });

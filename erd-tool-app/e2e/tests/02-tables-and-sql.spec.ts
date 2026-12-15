@@ -1,11 +1,11 @@
-import { test, expect, addTable, generateSql, moveTable, canvasText } from './helpers';
+import { test, expect, canvas, addTable, generateSql, moveTable, canvasText } from './helpers';
 
 // Scenario 2: add a table.
 test('adding a table shows "Entity" with a primary key column "ColumnId"', async ({ page, errors }) => {
   await addTable(page);
-  await expect(page.getByText('Entity', { exact: true })).toBeVisible();
-  await expect(page.getByText('ColumnId: typ INT', { exact: true })).toBeVisible();
-  await expect(page.getByTestId('canvas').getByAltText('primary key')).toHaveCount(1);
+  await expect(canvas(page).getByText('Entity', { exact: true })).toBeVisible();
+  await expect(canvas(page).getByText('ColumnId: typ INT', { exact: true })).toBeVisible();
+  await expect(canvas(page).getByAltText('primary key')).toHaveCount(1);
   expect(await canvasText(page)).toBe('Entity\nColumnId: typ INT');
   expect(errors).toEqual([]);
 });
@@ -36,7 +36,7 @@ test('two tables named "Entity" raise an alert and no modal opens', async ({ pag
   await addTable(page);
   await moveTable(page, 'Entity', 450, 0);
   await addTable(page);
-  await expect(page.getByText('Entity', { exact: true })).toHaveCount(2);
+  await expect(canvas(page).getByText('Entity', { exact: true })).toHaveCount(2);
 
   await page.getByText('Plik', { exact: true }).click();
   await page.getByText('Generuj sql', { exact: true }).click();
