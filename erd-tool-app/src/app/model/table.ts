@@ -1,10 +1,6 @@
 import { Column } from './column';
 import { SqlGeneratorStrategy } from './sql-generator-strategy';
 
-declare const mxUtils: any;
-declare const mxCell: any;
-declare const mxGeometry: any;
-
 export class Table implements SqlGeneratorStrategy {
   public name: string;
   public columns: Column[];

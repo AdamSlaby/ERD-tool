@@ -4,10 +4,6 @@ import { ForeignKey } from '../model/foreign-key';
 import { Relation } from '../model/relation';
 import { NameValidator } from '../validator/name-validator';
 
-declare const mxUtils: any;
-declare const mxStackLayout: any;
-declare const mxEvent: any;
-
 export class Settings {
   private graph;
   private editor;

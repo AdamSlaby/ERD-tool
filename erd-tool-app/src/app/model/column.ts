@@ -1,9 +1,6 @@
 import { ForeignKey } from './foreign-key';
 import { SqlGeneratorStrategy } from './sql-generator-strategy';
 
-declare const mxCell: any;
-declare const mxGeometry: any;
-
 export class Column implements SqlGeneratorStrategy {
   public name: string;
   public type: string;

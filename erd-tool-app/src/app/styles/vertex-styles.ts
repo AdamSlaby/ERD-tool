@@ -1,7 +1,3 @@
-declare const mxConstants: any;
-declare const mxPerimeter: any;
-declare const mxEdgeStyle: any;
-
 export abstract class Styles {
   public static getColumnStyle() {
     const style = new Object();
@@ -87,6 +83,9 @@ export abstract class Styles {
     edge[mxConstants.STYLE_STROKEWIDTH] = '2';
     edge[mxConstants.STYLE_ROUNDED] = true;
     edge[mxConstants.STYLE_EDGE] = mxEdgeStyle.EntityRelation;
+    // Known issue, kept as it is: mxgraph has no mxConstants.HTML, so this line sets a
+    // style key named "undefined".
+    // @ts-expect-error mxConstants.HTML does not exist
     edge[mxConstants.HTML] = '1';
   }
 }

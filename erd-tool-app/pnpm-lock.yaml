@@ -252,6 +252,9 @@ importers:
       '@stylistic/eslint-plugin':
         specifier: 6.1.0
         version: 6.1.0(eslint@10.16.0(supports-color@8.1.1))
+      '@typed-mxgraph/typed-mxgraph':
+        specifier: 1.0.8
+        version: 1.0.8
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
@@ -1754,6 +1757,9 @@ packages:
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
+
+  '@typed-mxgraph/typed-mxgraph@1.0.8':
+    resolution: {integrity: sha512-rzTbmD/XofRq0YZMY/BU9cjbCTw9q8rpIvWRhQO0DcgCx3+rpHTsVOk3pfuhcnUigUYNFkljmDkRuVjbl7zZoQ==}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -4562,6 +4568,8 @@ snapshots:
     dependencies:
       tslib: 2.9.1
     optional: true
+
+  '@typed-mxgraph/typed-mxgraph@1.0.8': {}
 
   '@types/chai@5.2.3':
     dependencies:

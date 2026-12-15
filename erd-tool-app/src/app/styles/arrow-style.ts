@@ -1,5 +1,3 @@
-declare const mxMarker: any;
-
 export abstract class ArrowStyle {
   public static addOneToManyArrow() {
     mxMarker.addMarker(

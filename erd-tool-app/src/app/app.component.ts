@@ -29,10 +29,6 @@ import { ArrowStyle } from './styles/arrow-style';
 import { Styles } from './styles/vertex-styles';
 import { NameValidatorDirectiveDirective } from './validator/name-validator-directive.directive';
 
-declare const mxEditor: any;
-declare const mxEvent: any;
-declare const mxRectangle: any;
-
 @Component({
   selector: 'app-root',
   imports: [

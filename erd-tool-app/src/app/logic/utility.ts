@@ -1,5 +1,3 @@
-declare const mxEvent: any;
-
 /** A foreign key constraint: table(column) references referencedTable(referencedColumn). */
 export interface SqlRelation {
   table: string;
