@@ -40,9 +40,8 @@ for (const type of ['one-to-one', 'one-to-many'] as const) {
     await expect(canvas(page).getByAltText('primary key')).toHaveCount(2);
     await expect(canvas(page).getByAltText('foreign key')).toHaveCount(1);
     await expect(canvas(page).getByAltText('unique')).toHaveCount(type === 'one-to-one' ? 1 : 0);
-    // The foreign key belongs to Book.
+    // Fails unless the label is under Book's title: the foreign key is in Book.
     await columnPoint(page, 'Book', 'ColumnId_FK: typ INT');
-    // A relation menu exists at the edge.
     await openRelationMenu(
       page,
       await relationPoint(page, 'Book', (await columnPoint(page, 'Book', 'ColumnId_FK: typ INT')).y),
@@ -59,7 +58,6 @@ for (const type of ['one-to-one', 'one-to-many'] as const) {
 test('many-to-many: generates a join table and no foreign key column', async ({ page, errors, dialogs }) => {
   await bookToAuthor(page, 'many-to-many');
 
-  // Both tables keep only their own columns.
   expect(await canvasText(page)).toBe('Author\nColumnId: typ INT\nBook\nColumnId: typ INT');
   await openRelationMenu(page, await relationPoint(page, 'Book', await tableCentreY(page, 'Book', 1)));
   expect(await menuItems(page, 'Usuń relację')).toEqual(['Usuń relację']);
@@ -87,7 +85,6 @@ test('inheritance: the child table gets the parent columns except its primary ke
   await chooseRelationType(page, 'inheritance');
   await connectTables(page, 'Employee', 'Person');
 
-  // No columns are added on the canvas.
   expect(await canvasText(page)).toBe(
     'Person\nColumnId: typ INT\nColumnName: typ VARCHAR(255)\nEmployee\nColumnId: typ INT',
   );
@@ -106,7 +103,6 @@ test('table menu: "Ustaw abstrakcję" makes the parent abstract', async ({ page,
   await chooseRelationType(page, 'inheritance');
   await connectTables(page, 'Employee', 'Person');
 
-  // Both ends of an inheritance relation offer the item.
   await openTableMenu(page, 'Employee');
   expect(await menuItems(page, 'Usuń tabelę')).toEqual(['Usuń tabelę', 'Dodaj kolumnę', 'Ustaw abstrakcję']);
   await closeMenu(page, 'Usuń tabelę');
@@ -114,13 +110,11 @@ test('table menu: "Ustaw abstrakcję" makes the parent abstract', async ({ page,
   expect(await menuItems(page, 'Usuń tabelę')).toEqual(['Usuń tabelę', 'Dodaj kolumnę', 'Ustaw abstrakcję']);
   await clickMenuItem(page, 'Ustaw abstrakcję');
 
-  // The abstract table loses its primary key and is left out of the SQL.
   expect(await canvasText(page)).toBe(
     'Person\nColumnName: typ VARCHAR(255)\nEmployee\nColumnId: typ INT',
   );
   expect(await generateSql(page)).toMatchSnapshot('abstract-parent.sql');
 
-  // An abstract table cannot take part in a foreign key relation.
   await chooseRelationType(page, 'one-to-many');
   await connectTables(page, 'Employee', 'Person');
   await expect.poll(() => dialogs.length).toBe(1);
@@ -132,7 +126,6 @@ test('table menu: "Ustaw abstrakcję" makes the parent abstract', async ({ page,
 
 test('relations that need a primary key show an alert and are not created', async ({ page, dialogs, errors }) => {
   await addTwoTables(page, 'Author', 'Book');
-  // Remove Author's primary key.
   await openColumnMenu(page, 'Author', 'ColumnId: typ INT');
   await clickMenuItem(page, 'Primary key');
 
@@ -203,7 +196,6 @@ test('an inheritance relation that would make a cycle shows an alert and is not 
   await expect.poll(() => dialogs.length).toBe(1);
   expect(dialogs[0]).toBe('alert: Relacja dziedziczenia nie może tworzyć cyklu');
 
-  // The SQL is that of the single Employee -> Person relation.
   expect(await generateSql(page)).toMatchSnapshot('inheritance.sql');
   expect(errors).toEqual([]);
 });

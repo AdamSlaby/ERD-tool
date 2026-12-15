@@ -43,14 +43,11 @@ test('column menu: add, delete and toggle primary key / unique / not null', asyn
 }) => {
   await addTable(page);
 
-  // Primary key column: no "Unique" / "Not null" items.
   await openColumnMenu(page, 'Entity', 'ColumnId: typ INT');
   expect(await menuItems(page, 'Dodaj kolumnę')).toEqual(['Dodaj kolumnę', 'Usuń kolumnę', 'Primary key']);
-  // "Dodaj kolumnę" on a column adds a column to its table.
   await clickMenuItem(page, 'Dodaj kolumnę');
   expect(await canvasText(page)).toBe('Entity\nColumnId: typ INT\nColumnName: typ VARCHAR(255)');
 
-  // Plain column: all five items.
   await openColumnMenu(page, 'Entity', 'ColumnName: typ VARCHAR(255)');
   expect(await menuItems(page, 'Dodaj kolumnę')).toEqual([
     'Dodaj kolumnę',
@@ -67,26 +64,22 @@ test('column menu: add, delete and toggle primary key / unique / not null', asyn
   await expect(canvas(page).getByAltText('not null')).toHaveCount(1);
   expect(await generateSql(page)).toMatchSnapshot('unique-not-null-from-menu.sql');
 
-  // Toggling again switches them off.
   await openColumnMenu(page, 'Entity', 'ColumnName: typ VARCHAR(255)');
   await clickMenuItem(page, 'Unique');
   await expect(canvas(page).getByAltText('unique')).toHaveCount(0);
   await expect(canvas(page).getByAltText('not null')).toHaveCount(1);
 
-  // "Primary key" on a plain column makes it a key and clears not null / unique.
   await openColumnMenu(page, 'Entity', 'ColumnName: typ VARCHAR(255)');
   await clickMenuItem(page, 'Primary key');
   await expect(canvas(page).getByAltText('primary key')).toHaveCount(2);
   await expect(canvas(page).getByAltText('not null')).toHaveCount(0);
   await expect(canvas(page).getByAltText('unique')).toHaveCount(0);
 
-  // ... and on a key column switches the key off.
   await openColumnMenu(page, 'Entity', 'ColumnId: typ INT');
   await clickMenuItem(page, 'Primary key');
   await expect(canvas(page).getByAltText('primary key')).toHaveCount(1);
   expect(await generateSql(page)).toMatchSnapshot('primary-key-moved.sql');
 
-  // "Usuń kolumnę" deletes the column from the canvas and from the SQL.
   await openColumnMenu(page, 'Entity', 'ColumnId: typ INT');
   await clickMenuItem(page, 'Usuń kolumnę');
   expect(await canvasText(page)).toBe('Entity\nColumnName: typ VARCHAR(255)');
@@ -108,7 +101,6 @@ test('foreign key menu: add, delete, and choose the reference column', async ({ 
   await connectTables(page, 'Book', 'Author');
   await expect(canvas(page).getByText('ColumnId_FK: typ INT', { exact: true })).toBeVisible();
 
-  // Clicking a foreign key column does not open the side form.
   await clickColumn(page, 'Book', 'ColumnId_FK: typ INT');
   await expect(page.getByRole('heading', { name: /^Tabela / })).toHaveCount(0);
 
@@ -124,11 +116,9 @@ test('foreign key menu: add, delete, and choose the reference column', async ({ 
   expect(await menuItems(page, 'ColumnName')).toEqual(['ColumnId', 'ColumnName']);
   await clickMenuItem(page, 'ColumnName');
 
-  // The foreign key now points at the unique column and takes its name and type.
   await expect(canvas(page).getByText('ColumnName_FK: typ VARCHAR(255)', { exact: true })).toBeVisible();
   expect(await generateSql(page)).toMatchSnapshot('reference-column-changed.sql');
 
-  // "Dodaj kolumnę" on a foreign key adds a plain column to the same table.
   await openColumnMenu(page, 'Book', 'ColumnName_FK: typ VARCHAR(255)');
   await clickMenuItem(page, 'Dodaj kolumnę');
   await expect(canvas(page).getByText('ColumnName: typ VARCHAR(255)', { exact: true })).toHaveCount(2);

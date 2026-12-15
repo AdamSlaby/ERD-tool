@@ -9,7 +9,6 @@ test('page loads with header, canvas and no errors', async ({ page, errors }) =>
 
   const canvas = page.getByTestId('canvas');
   await expect(canvas).toBeVisible();
-  // mxgraph has rendered its SVG root into the container.
   await expect(canvas.locator('svg')).toHaveCount(1);
 
   // Give late errors (lazy mxgraph resources, CDN stylesheet) a moment to surface.

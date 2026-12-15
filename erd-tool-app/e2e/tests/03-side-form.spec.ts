@@ -28,7 +28,6 @@ test('clicking a column opens the side form; "Zapisz" updates the canvas and the
   await expect(page.locator('#typeSelect')).toHaveValue('INT');
   await expect(page.locator('#primaryKeyCheckbox')).toBeChecked();
 
-  // All column types are offered, sorted alphabetically.
   const options = await page.locator('#typeSelect').getByRole('option').allInnerTexts();
   expect(options.map((o) => o.trim())).toEqual([
     'BIGINT', 'BINARY(32)', 'BIT(8)', 'BLOB', 'BOOLEAN', 'CHAR(255)', 'DATE', 'DATETIME',
@@ -39,12 +38,10 @@ test('clicking a column opens the side form; "Zapisz" updates the canvas and the
 
   await page.locator('#nameInput').fill('UserId');
   await page.locator('#typeSelect').selectOption('BIGINT');
-  // Nothing changes on the canvas before saving.
   await expect(canvas(page).getByText('ColumnId: typ INT', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Zapisz' }).click();
 
-  // Saving closes the form and updates the label.
   await expect(sideFormHeading(page, 'Entity')).toBeHidden();
   await expect(canvas(page).getByText('UserId: typ BIGINT', { exact: true })).toBeVisible();
   await expect(canvas(page).getByText('ColumnId: typ INT', { exact: true })).toHaveCount(0);
@@ -52,7 +49,6 @@ test('clicking a column opens the side form; "Zapisz" updates the canvas and the
 
   expect(await generateSql(page)).toMatchSnapshot('edited-column.sql');
 
-  // Clicking empty canvas closes an open form without saving.
   await clickColumn(page, 'Entity', 'UserId: typ BIGINT');
   await expect(sideFormHeading(page, 'Entity')).toBeVisible();
   await page.locator('#nameInput').fill('Changed');
@@ -86,13 +82,11 @@ test('invalid column names show their own error and do not change the column', a
     }
   };
 
-  // No message before the form is submitted.
   await nameInput.fill('select');
   for (const text of Object.values(messages)) {
     await expect(page.getByText(text, { exact: true })).toHaveCount(0);
   }
 
-  // Reserved word (any letter case).
   await save.click();
   await expectOnly('reserved');
   await expect(sideFormHeading(page, 'Entity')).toBeVisible();
@@ -101,21 +95,17 @@ test('invalid column names show their own error and do not change the column', a
   await save.click();
   await expectOnly('reserved');
 
-  // A name with a space.
   await nameInput.fill('my column');
   await save.click();
   await expectOnly('pattern');
 
-  // An empty name.
   await nameInput.fill('');
   await save.click();
   await expectOnly('required');
 
-  // The form stays open and the column on the canvas is unchanged.
   await expect(sideFormHeading(page, 'Entity')).toBeVisible();
   await expect(canvas(page).getByText('ColumnId: typ INT', { exact: true })).toBeVisible();
 
-  // A valid name clears the message and saves.
   await nameInput.fill('Valid_name$1');
   for (const text of Object.values(messages)) {
     await expect(page.getByText(text, { exact: true })).toHaveCount(0);
@@ -132,13 +122,11 @@ test('ticking "Klucz główny" disables "Unique" and "Not Null"', async ({ page,
   await clickMenuItem(page, 'Dodaj kolumnę');
   await expect(canvas(page).getByText('ColumnName: typ VARCHAR(255)', { exact: true })).toBeVisible();
 
-  // Primary key column: the two checkboxes are disabled.
   await clickColumn(page, 'Entity', 'ColumnId: typ INT');
   await expect(page.getByLabel('Klucz główny')).toBeChecked();
   await expect(page.getByLabel('Unique')).toBeDisabled();
   await expect(page.getByLabel('Not Null')).toBeDisabled();
 
-  // Plain column: enabled until the primary key box is ticked.
   await clickColumn(page, 'Entity', 'ColumnName: typ VARCHAR(255)');
   await expect(sideFormHeading(page, 'Entity')).toBeVisible();
   await expect(page.locator('#nameInput')).toHaveValue('ColumnName');
@@ -161,7 +149,6 @@ test('ticking "Klucz główny" disables "Unique" and "Not Null"', async ({ page,
   await expect(unique).toBeChecked();
   await expect(notNull).toBeChecked();
 
-  // Saving with the primary key ticked clears unique and not null.
   await pk.check();
   await page.getByRole('button', { name: 'Zapisz' }).click();
   await expect(sideFormHeading(page, 'Entity')).toBeHidden();
@@ -170,7 +157,6 @@ test('ticking "Klucz główny" disables "Unique" and "Not Null"', async ({ page,
   await expect(canvas(page).getByAltText('not null')).toHaveCount(0);
   expect(await generateSql(page)).toMatchSnapshot('two-primary-keys.sql');
 
-  // Saving unique + not null without the primary key shows both icons.
   await clickColumn(page, 'Entity', 'ColumnName: typ VARCHAR(255)');
   await expect(page.getByLabel('Klucz główny')).toBeChecked();
   await page.getByLabel('Klucz główny').uncheck();
