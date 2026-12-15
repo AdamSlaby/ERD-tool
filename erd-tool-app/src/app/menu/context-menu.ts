@@ -74,7 +74,7 @@ export class ContextMenu {
   private deleteCell(cell) {
     const array = [cell];
     const cellType = this.getCellType(cell);
-    if (cellType === CellType.COLUMN) {
+    if (cellType === CellType.COLUMN || cellType === CellType.FOREIGN_KEY) {
       const tableCell = Utility.getTableCell(this.graph, cell);
       tableCell.value.deleteColumn(cell.value);
     } else if (cellType === CellType.TABLE && this.checkInheritanceRelation(cell)) {

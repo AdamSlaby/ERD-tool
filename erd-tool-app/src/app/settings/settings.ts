@@ -140,6 +140,11 @@ export class Settings {
       for (const cell of cells) {
         if (this.graph.getModel().isEdge(cell) && !cell.value) {
           const terminal = this.graph.getModel().getTerminal(cell, true);
+          // The foreign key column was removed along with its relation (for example by
+          // "Usuń kolumnę"): nothing is left to clean up.
+          if (!this.graph.getModel().contains(terminal)) {
+            continue;
+          }
           Utility.getTableCell(this.graph, terminal).value.deleteColumn(terminal.value);
           this.graph.getModel().remove(terminal);
         }
