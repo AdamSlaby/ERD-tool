@@ -232,5 +232,36 @@ Each session adds its entry here: what was finished, what was left, any test mar
   **For Session 2:** the "do not change behaviour" rule now applies to the fixed app. The ported `settings.ts`, `context-menu.ts`, `utility.ts`, `app.component.ts` and `app.component.css` must keep these fixes, including `modal-lg` with the ngx-bootstrap 22 modal service.
 
   **Please check by hand:** the larger SQL modal (screenshot `03`), and whether the Polish wording of the new cycle alert suits you.
-- Session 2: not started
+- Session 2: **done** (2026-12-15). Steps 1–13 finished, nothing left over. No test is `fixme`, and no test or assertion was changed. The only e2e change is the default app folder in `playwright.config.ts`.
+
+  **Result.** `ng build` (production) passes with no errors or warnings. After a clean `npm ci`, the suite passed three runs in a row against the Angular 22 build (23 passed, 5 skipped, about 13 s each), plus 115 runs at 20 workers.
+
+  **How to run now**
+  - `nvm use` (reads `.nvmrc`: 22), `npm ci`, `npx ng build`. Output: `dist/erd-tool-app/browser`.
+  - `cd e2e && npm ci && npx playwright test`. The default app folder is now `../dist/erd-tool-app/browser`; `E2E_APP_DIR` still overrides it.
+  - Bootstrap is bundled, so the suite no longer needs network access.
+
+  **Where the plan and the code differ, or the plan left something out**
+  1. **OnPush is the default in Angular 22.** Zone.js alone was not enough: the mxgraph click handler ran in the Angular zone, but the side form never opened. `AppComponent` now has `changeDetection: ChangeDetectionStrategy.Eager`, which is what Angular 11 did for every component.
+  2. **The ngx-bootstrap 22 modal closes on `window:popstate`.** "Generuj sql" is an `<a href="#">`, so the browser followed `#` right after the click opened the modal, and the modal closed again. The click handler now calls `$event.preventDefault()`. The only other effect is that the address bar no longer gets a `#`.
+  3. **Bootstrap 5 makes every direct child of `.row` full width**, so the header's icon, title and "Plik" menu stacked vertically. They are `col-auto` now, with their old paddings.
+  4. **TypeScript 6 is strict by default** (the generated `tsconfig.json` has no `strict` key). Besides `noImplicitAny` and `strictPropertyInitialization`, `strictNullChecks` is also off: the model code assigns `null` to typed fields and pushes into `[]`. `noPropertyAccessFromIndexSignature` stays on; the template reads form errors as `errors?.['required']` and so on.
+  5. **ngx-bootstrap 22** has no `forRoot()`, needs no animations provider, and provides all its services in root. `AppComponent` imports `AccordionModule`, `ButtonsModule`, `BsDropdownModule` and `TooltipModule`. `ModalModule` is not needed, because the modal is used only through `BsModalService`. `BrowserAnimationsModule` and `@angular/animations` are gone.
+  6. **`ng new` flags:** `--style=css --ssr=false --routing=false --test-runner=vitest --zoneless=false --ai-config=none`. With `--zoneless=false` the scaffold already wires `zone.js` (polyfills) and `provideZoneChangeDetection()`. The scaffold's `eventCoalescing: true` was not kept, because the old app did not coalesce events.
+  7. **Dependencies:** Prettier, which the scaffold adds, was dropped, because Session 3 uses oxfmt. `@angular/localize` was dropped: it was only loaded in `polyfills.ts`, and no template uses i18n. `@angular/router` comes with the scaffold and is unused. Font Awesome icons are version 7, because `angular-fontawesome` 5 depends on `fontawesome-svg-core` 7. The mxgraph type import in `ContextMenu` was dropped: mxgraph 4.2.2 has no typings.
+  8. **Build settings:** the production budgets are the old ones (2 MB warning, 5 MB error), because the generated 1 MB limit is below the size of `mxClient.js` alone. The favicon and images moved to `public/`, so they are still served under `assets/`. `erd-tool-app/.angular` (the build cache) was added to the root `.gitignore`.
+  9. `index.html` was already identical to the generated one apart from the title. The Bootstrap 4 CDN link stayed until step 11, so every step in between could be tested.
+  10. `npm audit` reports one moderate advisory in mxgraph (GHSA-j4rv-pr9g-q8jv, XSS in `setTooltips`), with no fix available. Replacing mxgraph is out of scope.
+
+  **Visual differences from `reference-screenshots/`** (the new app was captured to a scratch folder, not committed). Layout, canvas, tables, relations, context menus, side form and SQL modal match. Differences, all from Bootstrap 5 defaults:
+  - The font is Bootstrap 5's system font stack, so text is slightly wider and "Plik" sits about 15px further right.
+  - The primary blue is Bootstrap 5's `#0d6efd` (was `#007bff`).
+  - Links are underlined: the accordion headings "Encje" and "Relacje", and "Plik".
+  - The selected relation button is a darker grey, and the add-table button has no focus ring after a click.
+  - The type select's arrow, the checkboxes and the modal's close "×" use Bootstrap 5's icons.
+
+  **Please check by hand:**
+  - Click through the app once.
+  - Decide whether the underlined links should be restyled to look as they did. That would be a CSS change on top of the port.
+  - `npm start` (`ng serve`) uses Angular's default port 4200, which the other project on this machine also uses.
 - Session 3: not started
