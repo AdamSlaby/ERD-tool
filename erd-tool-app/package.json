@@ -6,7 +6,6 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "e2e": "ng build && playwright test -c e2e/playwright.config.ts",
     "e2e:screenshots": "E2E_SCREENSHOT_DIR=reference-screenshots playwright test -c e2e/playwright.config.ts screenshots",
