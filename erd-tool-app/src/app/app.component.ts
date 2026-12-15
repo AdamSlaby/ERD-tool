@@ -1,4 +1,12 @@
 import {AfterViewInit, Component, ElementRef, TemplateRef, ViewChild} from '@angular/core';
+import {NgClass, NgForOf, NgIf} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
+import {AccordionModule} from 'ngx-bootstrap/accordion';
+import {ButtonsModule} from 'ngx-bootstrap/buttons';
+import {BsDropdownModule} from 'ngx-bootstrap/dropdown';
+import {TooltipModule} from 'ngx-bootstrap/tooltip';
+import {NameValidatorDirectiveDirective} from './validator/name-validator-directive.directive';
 import {faProjectDiagram, faTable} from '@fortawesome/free-solid-svg-icons';
 import {Styles} from './styles/vertex-styles';
 import {Table} from './model/table';
@@ -18,6 +26,18 @@ declare var mxRectangle: any;
 
 @Component({
   selector: 'app-root',
+  imports: [
+    NgClass,
+    NgForOf,
+    NgIf,
+    FormsModule,
+    FontAwesomeModule,
+    AccordionModule,
+    ButtonsModule,
+    BsDropdownModule,
+    TooltipModule,
+    NameValidatorDirectiveDirective,
+  ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
