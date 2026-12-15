@@ -439,5 +439,29 @@ Each session adds its entry here: what was finished, what was left, any test mar
   **For Session 4:** `no-explicit-any` is off with a comment in `eslint.config.js`; turn it on together with `explicit-function-return-type`. The ambient declarations are now `declare const mx…: any` (not `declare var`), and `mxGraph` is no longer declared in `settings.ts`.
   **For Session 5:** the `prefer-on-push-component-change-detection` exception is an inline comment above `changeDetection` in `app.component.ts`.
 
-- Session 4: not started
+- Session 4: **done** (2026-12-15). Steps 1–8 finished, nothing left over. No Playwright assertion was changed.
+
+  **Result.** On a fresh clone under Node 24.24.0: `corepack pnpm@12.29.0 install --frozen-lockfile` (the typings patch applies), and `pnpm lint`, `pnpm format:check`, `pnpm test` (46), `pnpm build` and three Playwright runs in a row (26 passed, 5 skipped each) all pass. `tsconfig.json` says `"strict": true` and turns no strict flag off. `strictTemplates` is on. The plan's `grep` finds no `declare var`, `: any`, `as any` or `@ts-ignore` (its only hit is a comment that mentions `any`). Every remaining cast, `!` and lint exception has its reason on the line above.
+
+  **What was typed**
+  - `src/mxgraph-globals.d.ts` declares the 11 mxgraph globals the app uses, as values and types, from `@typed-mxgraph/typed-mxgraph` 1.0.8 through `import type`. The plan listed 13: `mxGraph` stopped being used in Session 3, and `mxBasePath` is only set in plain JavaScript. The `main` bundle was byte-identical after this step.
+  - What a cell holds is named in `model/cell-value.ts` (`CellValue`, `EdgeValue`, `INHERITANCE`). `Utility.valueOf`, `tableOf`, `columnOf`, `edgeValueOf` and `foreignKeyOf` are the only places that read `cell.value`, which the typings declare as `any`. `ForeignKey` and `Relation` hold `mxCell`.
+  - `strictNullChecks` and `strictPropertyInitialization`: `Table.parent` and `Column.foreignKey` are nullable. `AppComponent.graph` and `model` come straight from the editor, which creates its graph in its constructor. `column`, `chosenCell` and `modalRef` keep commented `!`s.
+  - `noImplicitAny`: the mxgraph callbacks take their types from the typings once `graph`, `editor` and `model` are typed. Style objects are `mxStyleMap` (the typings' `StyleMap`). The plan's `{ [key: string]: string | number }` would be wrong, because the values include functions and booleans.
+  - ESLint now lints with types (`projectService`). `no-explicit-any`, the five `no-unsafe-*` rules and `explicit-function-return-type` are on for the app and the tests. The `no-unsafe-*` rules had never been on, because they need typed linting.
+
+  **Where the plan and the code differ, or the plan left something out**
+  1. **The typings are fixed with a `pnpm patch` (`patches/`), not with interface augmentations.** An augmentation can add an overload but cannot widen a return type. Four corrections, each checked against mxgraph's source: `mxGraph.addEdge` may return `null` (the connection handler checks `edge != null`), `convertValueToString` may return `null`, `mxCell.insert`'s index is optional, and `mxEditor.createSwimlaneLayout` may return any `mxGraphLayout`.
+  2. **`setAbstract` no longer calls `removeCells([null])`** when a table has no primary key left. A probe against the Session 3 build showed that call did nothing and logged no error. A new Playwright test toggles "Ustaw abstrakcję" twice and checks the canvas and that no error is logged (25 → 26 tests).
+  3. **`valueForCellChanged`'s value is `Column | string`.** The branch is now chosen by `typeof value !== 'string'` instead of `value.name != null`. The only values it receives are a `Column` (side form, context menu) and a `string` (renaming in place), for which both tests pick the same branch.
+  4. The `addEdge` override needs a block `eslint-disable`/`eslint-enable` for `max-params`: once its parameters are typed, the formatter wraps it, and the rule reports at the `=>` on the closing line.
+
+  **Found while typing, left as they are (please decide):**
+  - **`mxConstants.HTML` does not exist** in mxgraph, so `setOneToOneEdgeStyle` (and every style built from it) sets a style key literally named `"undefined"`. It is kept behind a commented `@ts-expect-error`. Probably `mxConstants.STYLE_HTML` was meant, which would not change anything visible, since edges show no label.
+  - **`table[mxConstants.SHADOW_OPACITY] = 0.5`** in `getTableStyle` uses a value constant as the style key, the same kind of mistake. It is harmless and kept.
+  - **A table with no columns produces broken SQL:** `CREATE TABLE IF NOT EXISTS Person \n);`, with no opening bracket, because `generateSql` cuts the last character expecting a trailing comma. It happens after setting an inheritance parent abstract and then concrete again. Seen in the probe above.
+  - **Options beyond `strict`, measured:** `exactOptionalPropertyTypes` reports nothing. `noUncheckedIndexedAccess` reports one place (`connections[0]` in `ContextMenu.changeReferenceColumn`). Both are cheap to turn on.
+
+  **Also:** two untracked files appeared in `erd-tool-app/` during this session (`300MB---` and `50M---`, 13–14 bytes each, `---RECENT 3d`). They were not created by the session and were left alone and out of every commit.
+
 - Session 5: not started (now also includes Signal Forms)
