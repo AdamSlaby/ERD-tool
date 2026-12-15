@@ -10,6 +10,9 @@ const appDir = path.resolve(__dirname, process.env.E2E_APP_DIR ?? '../dist/erd-t
 const port = Number(process.env.E2E_PORT ?? 4300);
 const baseURL = `http://127.0.0.1:${port}`;
 
+// The static server from this project's own dependencies (not npx, which may fetch it).
+const httpServer = path.resolve(__dirname, '../node_modules/.bin/http-server');
+
 export default defineConfig({
   testDir: './tests',
   // Text snapshots (generated SQL) are platform independent: no browser/OS suffix.
@@ -30,7 +33,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npx http-server "${appDir}" -p ${port} -a 127.0.0.1 -c-1 --silent`,
+    command: `"${httpServer}" "${appDir}" -p ${port} -a 127.0.0.1 -c-1 --silent`,
     url: baseURL,
     reuseExistingServer: false,
     timeout: 30_000,

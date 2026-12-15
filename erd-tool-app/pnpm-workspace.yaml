@@ -1,0 +1,42 @@
+# pnpm settings for this project (a single package, not a workspace).
+
+# Refuse versions published less than 7 days ago (10080 minutes). A hijacked
+# release is usually caught and pulled within days.
+minimumReleaseAge: 10080
+
+# The direct dependencies at the exact versions Sessions 1 and 2 were built and
+# tested on, and the exact versions those require. They were published 2026-12-09 and 2026-12-10 and all pass the
+# 7 days by 2026-12-17, after which these entries can go. Exempting exact
+# versions keeps the rule for every other version.
+minimumReleaseAgeExclude:
+  - '@angular/common@22.3.3'
+  - '@angular/compiler@22.3.3'
+  - '@angular/compiler-cli@22.3.3'
+  - '@angular/core@22.3.3'
+  - '@angular/forms@22.3.3'
+  - '@angular/platform-browser@22.3.3'
+  - '@angular/router@22.3.3'
+  - 'zone.js@0.16.4'
+  - '@angular-devkit/architect@0.2203.1'
+  - '@angular-devkit/core@22.3.1'
+  - '@angular-devkit/schematics@22.3.1'
+  - '@angular/build@22.3.1'
+  - '@angular/cli@22.3.1'
+  - '@playwright/test@1.66.0'
+  - '@schematics/angular@22.3.1'
+  - '@types/node@24.19.5'
+  - 'ngx-bootstrap@22.0.1'
+  - 'playwright-core@1.66.0'
+  - 'playwright@1.66.0'
+
+# Fail an install under any Node version other than engines.node in package.json.
+engineStrict: true
+
+# Install scripts of dependencies do not run unless listed here as true.
+# Each package below has one; none is needed for the build or the tests
+# (checked on 2026-12-15, see the Session 3 entry in MIGRATION_PLAN.md).
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false

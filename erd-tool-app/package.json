@@ -6,10 +6,12 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "e2e": "ng build && playwright test -c e2e/playwright.config.ts",
+    "e2e:screenshots": "E2E_SCREENSHOT_DIR=reference-screenshots playwright test -c e2e/playwright.config.ts screenshots"
   },
   "private": true,
-  "packageManager": "npm@10.9.9",
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
   "engines": {
     "node": "24.24.0"
   },
@@ -34,6 +36,9 @@
     "@angular/build": "^22.3.1",
     "@angular/cli": "^22.3.1",
     "@angular/compiler-cli": "^22.3.0",
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "http-server": "14.1.1",
     "jsdom": "^31.0.0",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"
