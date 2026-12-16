@@ -1,8 +1,9 @@
+import { Column } from './column';
 import { ForeignKey } from './foreign-key';
+import { Table } from './table';
 
-// Stand-ins for mxgraph cells: generateSql only reads value.name. mxgraph is not loaded in
-// unit tests, so a real mxCell cannot be made here.
-const cell = (name: string): mxCell => ({ value: { name } }) as unknown as mxCell;
+const tableCell = (table: Table): mxCell => new mxCell(table);
+const columnCell = (name: string): mxCell => new mxCell(new Column(name));
 
 describe('ForeignKey.generateSql', () => {
   beforeEach(() => {
@@ -16,10 +17,10 @@ describe('ForeignKey.generateSql', () => {
 
   it('names the constraint after the time the foreign key was created', () => {
     const foreignKey = new ForeignKey({
-      referenceTable: cell('Author'),
-      referenceColumn: cell('ColumnId'),
-      sourceTable: cell('Book'),
-      column: cell('ColumnId_FK'),
+      referenceTable: tableCell(new Table('Author')),
+      referenceColumn: columnCell('ColumnId'),
+      sourceTable: tableCell(new Table('Book')),
+      column: columnCell('ColumnId_FK'),
     });
 
     vi.setSystemTime(new Date('2025-06-01T00:00:00Z'));
@@ -30,13 +31,12 @@ describe('ForeignKey.generateSql', () => {
   });
 
   it('uses the current names of the cells', () => {
-    const book = { name: 'Book' };
+    const book = new Table('Book');
     const foreignKey = new ForeignKey({
-      referenceTable: cell('Author'),
-      referenceColumn: cell('ColumnId'),
-      // A stand-in cell whose table name the test changes below.
-      sourceTable: { value: book } as unknown as mxCell,
-      column: cell('ColumnId_FK'),
+      referenceTable: tableCell(new Table('Author')),
+      referenceColumn: columnCell('ColumnId'),
+      sourceTable: tableCell(book),
+      column: columnCell('ColumnId_FK'),
     });
 
     book.name = 'Novel';

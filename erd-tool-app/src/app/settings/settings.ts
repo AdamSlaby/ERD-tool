@@ -58,7 +58,7 @@ export class Settings {
         return column;
       } else {
         // A table or column name edited in place on the canvas.
-        const named = Utility.valueOf(cell) as Table | Column;
+        const named = Utility.namedOf(cell);
         const oldName = named.name;
 
         if (value === '' || !NameValidator.validate(value)) {
@@ -197,9 +197,14 @@ export class Settings {
   public setDeletedEdgeListener(): void {
     this.graph.addListener(mxEvent.REMOVE_CELLS, (_sender: unknown, evt: mxEventObject) => {
       // mxEventObject.getProperty returns any; mxGraph.removeCells documents 'cells'.
-      const cells = evt.getProperty('cells') as mxCell[];
+      const removed: unknown = evt.getProperty('cells');
+      const cells: unknown[] = Array.isArray(removed) ? removed : [];
 
       for (const cell of cells) {
+        if (!(cell instanceof mxCell)) {
+          continue;
+        }
+
         if (this.graph.getModel().isEdge(cell) && !Utility.edgeValueOf(cell)) {
           const terminal = this.graph.getModel().getTerminal(cell, true);
 

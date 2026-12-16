@@ -1,7 +1,8 @@
-import type { CellValue, EdgeValue } from '../model/cell-value';
-import type { Column } from '../model/column';
+import { INHERITANCE, type CellValue, type EdgeValue } from '../model/cell-value';
+import { Column } from '../model/column';
 import type { ForeignKey } from '../model/foreign-key';
-import type { Table } from '../model/table';
+import { Relation } from '../model/relation';
+import { Table } from '../model/table';
 
 /** A foreign key constraint: table(column) references referencedTable(referencedColumn). */
 export interface SqlRelation {
@@ -13,22 +14,63 @@ export interface SqlRelation {
 }
 
 export abstract class Utility {
-  // mxgraph types cell.value as any. These accessors are the one place that says what a
-  // cell holds; everything else reads values through them.
+  // mxgraph types cell.value as any. These accessors are the one place that reads it: they
+  // check what the cell holds, and everything else reads values through them.
   public static valueOf(cell: mxCell): CellValue {
-    return cell.value as CellValue;
+    const value: unknown = cell.value;
+
+    if (
+      value instanceof Table ||
+      value instanceof Column ||
+      value instanceof Relation ||
+      value === INHERITANCE
+    ) {
+      return value;
+    }
+
+    // A foreign key edge holds nothing ('' or undefined, depending on how mxgraph made it).
+    return null;
   }
 
   public static tableOf(cell: mxCell): Table {
-    return cell.value as Table;
+    const value = Utility.valueOf(cell);
+
+    if (!(value instanceof Table)) {
+      throw new Error('The cell does not hold a table');
+    }
+
+    return value;
   }
 
   public static columnOf(cell: mxCell): Column {
-    return cell.value as Column;
+    const value = Utility.valueOf(cell);
+
+    if (!(value instanceof Column)) {
+      throw new Error('The cell does not hold a column');
+    }
+
+    return value;
+  }
+
+  /** A table or a column: the cells whose name can be edited in place. */
+  public static namedOf(cell: mxCell): Table | Column {
+    const value = Utility.valueOf(cell);
+
+    if (!(value instanceof Table || value instanceof Column)) {
+      throw new Error('The cell holds neither a table nor a column');
+    }
+
+    return value;
   }
 
   public static edgeValueOf(cell: mxCell): EdgeValue {
-    return cell.value as EdgeValue;
+    const value = Utility.valueOf(cell);
+
+    if (value instanceof Table || value instanceof Column) {
+      throw new Error('The cell is not an edge');
+    }
+
+    return value;
   }
 
   /** The foreign key of a foreign key column; only call it for such a column. */
@@ -76,15 +118,12 @@ export abstract class Utility {
     return false;
   }
 
-  public static isColumnClicked(
-    cell: mxCell | null,
-    graph: mxGraph,
-    event: MouseEvent,
-  ): cell is mxCell {
+  public static isColumnClicked(cell: unknown, graph: mxGraph, event: unknown): cell is mxCell {
     if (
-      cell != null &&
+      cell instanceof mxCell &&
       !graph.getModel().isEdge(cell) &&
       !graph.isSwimlane(cell) &&
+      event instanceof MouseEvent &&
       mxEvent.isLeftMouseButton(event) &&
       !Utility.columnOf(cell).foreignKey
     ) {
@@ -144,8 +183,15 @@ export abstract class Utility {
   }
 
   // The edge styles set by Styles always name both arrows (mxConstants.STYLE_STARTARROW
-  // and STYLE_ENDARROW), as strings.
+  // and STYLE_ENDARROW).
   private static arrowsOf(style: mxStyleMap): { startArrow: string; endArrow: string } {
-    return { startArrow: style['startArrow'] as string, endArrow: style['endArrow'] as string };
+    const startArrow: unknown = style['startArrow'];
+    const endArrow: unknown = style['endArrow'];
+
+    if (typeof startArrow !== 'string' || typeof endArrow !== 'string') {
+      throw new Error('The edge style does not name both arrows');
+    }
+
+    return { startArrow, endArrow };
   }
 }

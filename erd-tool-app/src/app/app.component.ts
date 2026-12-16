@@ -181,9 +181,9 @@ export class AppComponent implements AfterViewInit {
 
   private addSideFormListener(): void {
     this.graph.addListener(mxEvent.CLICK, (_sender: unknown, evt: mxEventObject) => {
-      // mxEventObject.getProperty returns any; mxGraph.click documents these two.
-      const cell = evt.getProperty('cell') as mxCell | null;
-      const event = evt.getProperty('event') as MouseEvent;
+      // mxEventObject.getProperty returns any; isColumnClicked checks what these are.
+      const cell: unknown = evt.getProperty('cell');
+      const event: unknown = evt.getProperty('event');
 
       if (Utility.isColumnClicked(cell, this.graph, event)) {
         const table = Utility.getTableCell(this.graph, cell);

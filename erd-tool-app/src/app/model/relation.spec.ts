@@ -1,9 +1,10 @@
+import { Column } from './column';
 import { Relation } from './relation';
+import { Table } from './table';
 
-// Stand-ins for mxgraph cells: generateSql only reads value.name and value.type. mxgraph is
-// not loaded in unit tests, so a real mxCell cannot be made here.
-const cell = (name: string, type = 'INT'): mxCell =>
-  ({ value: { name, type } }) as unknown as mxCell;
+const tableCell = (name: string): mxCell => new mxCell(new Table(name));
+const keyCell = (name: string, type = 'INT'): mxCell =>
+  new mxCell(Object.assign(new Column(name), { primaryKey: true, type }));
 
 describe('Relation.generateSql (many to many)', () => {
   beforeEach(() => {
@@ -17,10 +18,10 @@ describe('Relation.generateSql (many to many)', () => {
 
   it('writes a join table and a foreign key to each table', () => {
     const relation = new Relation({
-      firstTable: cell('Book'),
-      secondTable: cell('Author'),
-      firstPrimaryKey: cell('ColumnId'),
-      secondPrimaryKey: cell('ColumnId'),
+      firstTable: tableCell('Book'),
+      secondTable: tableCell('Author'),
+      firstPrimaryKey: keyCell('ColumnId'),
+      secondPrimaryKey: keyCell('ColumnId'),
     });
 
     expect(relation.generateSql()).toBe(
@@ -36,10 +37,10 @@ describe('Relation.generateSql (many to many)', () => {
 
   it('takes the column types from the two primary keys', () => {
     const relation = new Relation({
-      firstTable: cell('Book'),
-      secondTable: cell('Author'),
-      firstPrimaryKey: cell('Isbn', 'VARCHAR(13)'),
-      secondPrimaryKey: cell('Id', 'BIGINT'),
+      firstTable: tableCell('Book'),
+      secondTable: tableCell('Author'),
+      firstPrimaryKey: keyCell('Isbn', 'VARCHAR(13)'),
+      secondPrimaryKey: keyCell('Id', 'BIGINT'),
     });
 
     expect(relation.generateSql()).toContain(

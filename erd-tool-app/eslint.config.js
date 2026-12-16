@@ -77,6 +77,8 @@ module.exports = defineConfig([
       // No non-null assertions: neither x! nor a definitely-assigned declaration (field!: T),
       // which typescript-eslint has no rule for.
       '@typescript-eslint/no-non-null-assertion': 'error',
+      // No type assertions (x as T): check the value at runtime instead. `as const` is allowed.
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
       'no-restricted-syntax': [
         'error',
         {
