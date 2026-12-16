@@ -1,4 +1,14 @@
-import { test, expect, canvas, addTable, generateSql, moveTable, canvasText, boundingBoxOf } from './helpers';
+import {
+    test,
+    expect,
+    canvas,
+    addTable,
+    afterNextRender,
+    generateSql,
+    moveTable,
+    canvasText,
+    boundingBoxOf,
+} from './helpers';
 
 test('adding a table shows "Entity" with a primary key column "ColumnId"', async ({ page, errors }) => {
     await addTable(page);
@@ -22,8 +32,8 @@ test('"Plik" -> "Generuj sql" shows the SQL of one table in a modal', async ({ p
     const textarea = dialog.getByRole('textbox');
 
     await expect(textarea).toBeDisabled();
-    // The text area's content renders just after the heading (see generateSql in helpers.ts).
-    await expect(textarea).not.toHaveValue('');
+    // The heading is static and shows before Angular renders the text area's value.
+    await afterNextRender(page);
     expect(await textarea.inputValue()).toMatchSnapshot('one-table.sql');
 
     // The text area fits inside the modal: it starts no further left than the heading and

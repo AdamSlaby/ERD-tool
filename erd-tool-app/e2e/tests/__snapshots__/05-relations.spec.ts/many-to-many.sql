@@ -1,4 +1,4 @@
-              
+
 CREATE TABLE IF NOT EXISTS Author (
 	ColumnId INT PRIMARY KEY
 );
@@ -16,5 +16,3 @@ ALTER TABLE Book_Author ADD CONSTRAINT 1704110399990_ID FOREIGN KEY (Book_Column
 
 ALTER TABLE Book_Author ADD CONSTRAINT 1704110400000_ID FOREIGN KEY (Author_ColumnId) REFERENCES Author(ColumnId);
 
-
-            

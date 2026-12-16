@@ -85,6 +85,16 @@ export async function boundingBoxOf(
     return box;
 }
 
+/**
+ * Waits until Angular has rendered what the last action changed. Without zone.js, Angular renders
+ * in a race between a timeout and the next animation frame, so two frames later it has run.
+ */
+export async function afterNextRender(page: Page): Promise<void> {
+    await page.evaluate(
+        () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+    );
+}
+
 /** The mxgraph canvas. Table and column labels are looked up inside it only. */
 export const canvas = (page: Page): Locator => page.getByTestId('canvas');
 
@@ -377,9 +387,8 @@ export async function generateSql(page: Page): Promise<string> {
 
     const textbox = dialog.getByRole('textbox');
 
-    // Without zone.js, Angular renders the modal's bindings just after the click: the heading is
-    // static and shows first, the text area's content follows.
-    await expect(textbox).not.toHaveValue('');
+    // The heading is static and shows before Angular renders the text area's value.
+    await afterNextRender(page);
 
     const sql = await textbox.inputValue();
 
