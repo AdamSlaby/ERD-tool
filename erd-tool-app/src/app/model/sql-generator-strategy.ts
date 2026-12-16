@@ -1,3 +1,3 @@
 export interface SqlGeneratorStrategy {
-  generateSql(isInherited?: boolean): string;
+    generateSql(isInherited?: boolean): string;
 }

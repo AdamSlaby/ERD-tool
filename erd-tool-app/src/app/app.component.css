@@ -1,26 +1,26 @@
 .grid {
-  background-image:
-    linear-gradient(rgba(0, 0, 0, 0.1) 0.1em, transparent 0.1em),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0.1em, transparent 0.1em);
-  background-size: 1em 1em;
+    background-image:
+        linear-gradient(rgba(0, 0, 0, 0.1) 0.1em, transparent 0.1em),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0.1em, transparent 0.1em);
+    background-size: 1em 1em;
 }
 
 .btn:hover {
-  background-color: darkgray;
+    background-color: darkgray;
 }
 
 .menu-item {
-  font-size: 22px;
-  cursor: pointer;
-  color: black;
+    font-size: 22px;
+    cursor: pointer;
+    color: black;
 }
 
 .menu-item:hover {
-  color: #393939 !important;
+    color: #393939 !important;
 }
 
 .textarea {
-  width: 100%;
-  resize: none;
-  overflow: auto;
+    width: 100%;
+    resize: none;
+    overflow: auto;
 }

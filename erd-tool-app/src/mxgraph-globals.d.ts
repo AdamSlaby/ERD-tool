@@ -6,37 +6,37 @@
 import type * as mxgraph from 'mxgraph';
 
 declare global {
-  const mxCell: typeof mxgraph.mxCell;
+    const mxCell: typeof mxgraph.mxCell;
 
-  type mxCell = mxgraph.mxCell;
+    type mxCell = mxgraph.mxCell;
 
-  const mxConstants: typeof mxgraph.mxConstants;
-  const mxEdgeStyle: typeof mxgraph.mxEdgeStyle;
-  const mxEditor: typeof mxgraph.mxEditor;
+    const mxConstants: typeof mxgraph.mxConstants;
+    const mxEdgeStyle: typeof mxgraph.mxEdgeStyle;
+    const mxEditor: typeof mxgraph.mxEditor;
 
-  type mxEditor = mxgraph.mxEditor;
+    type mxEditor = mxgraph.mxEditor;
 
-  const mxEvent: typeof mxgraph.mxEvent;
+    const mxEvent: typeof mxgraph.mxEvent;
 
-  type mxEventObject = mxgraph.mxEventObject;
+    type mxEventObject = mxgraph.mxEventObject;
 
-  const mxGeometry: typeof mxgraph.mxGeometry;
+    const mxGeometry: typeof mxgraph.mxGeometry;
 
-  type mxGeometry = mxgraph.mxGeometry;
-  type mxGraph = mxgraph.mxGraph;
-  type mxGraphModel = mxgraph.mxGraphModel;
+    type mxGeometry = mxgraph.mxGeometry;
+    type mxGraph = mxgraph.mxGraph;
+    type mxGraphModel = mxgraph.mxGraphModel;
 
-  const mxMarker: typeof mxgraph.mxMarker;
-  const mxPerimeter: typeof mxgraph.mxPerimeter;
+    const mxMarker: typeof mxgraph.mxMarker;
+    const mxPerimeter: typeof mxgraph.mxPerimeter;
 
-  type mxPopupMenu = mxgraph.mxPopupMenu;
+    type mxPopupMenu = mxgraph.mxPopupMenu;
 
-  const mxRectangle: typeof mxgraph.mxRectangle;
-  const mxStackLayout: typeof mxgraph.mxStackLayout;
+    const mxRectangle: typeof mxgraph.mxRectangle;
+    const mxStackLayout: typeof mxgraph.mxStackLayout;
 
-  type mxStackLayout = mxgraph.mxStackLayout;
-  type mxStylesheet = mxgraph.mxStylesheet;
-  type mxStyleMap = mxgraph.StyleMap;
+    type mxStackLayout = mxgraph.mxStackLayout;
+    type mxStylesheet = mxgraph.mxStylesheet;
+    type mxStyleMap = mxgraph.StyleMap;
 
-  const mxUtils: typeof mxgraph.mxUtils;
+    const mxUtils: typeof mxgraph.mxUtils;
 }
