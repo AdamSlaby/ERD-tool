@@ -114,6 +114,12 @@ module.exports = defineConfig([
 		extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
 		rules: {
 			'@angular-eslint/template/prefer-self-closing-tags': 'error',
+			// Every text the user can see is marked for translation, with a stable custom ID. These attributes
+			// hold technical values, not text.
+			'@angular-eslint/template/i18n': [
+				'error',
+				{ checkId: true, ignoreAttributes: ['aria-controls', 'aria-labelledby', 'data-testid', 'placement'] },
+			],
 			// No method calls for rendering: they run on every change detection pass. Event
 			// handlers are allowed. The rule cannot tell signals from methods, so the signals the
 			// template reads are listed here; add a new one when the template starts reading it.
@@ -131,5 +137,11 @@ module.exports = defineConfig([
 				},
 			],
 		},
+	},
+	{
+		// The host page is not an Angular template, so nothing in it can be translated; the build sets its lang per
+		// locale.
+		files: ['src/index.html'],
+		rules: { '@angular-eslint/template/i18n': 'off' },
 	},
 ]);

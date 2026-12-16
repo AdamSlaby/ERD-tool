@@ -1,7 +1,7 @@
 <div class="container-fluid page">
 	<header class="row bg-primary mb-2">
 		<fa-icon [icon]="faProjectDiagram" size="2x" class="col-auto p-3" />
-		<h3 class="col-auto px-0 my-auto">ERD designer</h3>
+		<h3 class="col-auto px-0 my-auto" i18n="@@app.name">ERD designer</h3>
 		<div class="col-auto px-3 ms-3 navbar" dropdown placement="bottom right">
 			<a dropdownToggle class="dropdown-toggle my-auto menu-item" aria-controls="dropdown-alignment">
 				<ng-container i18n="@@menu.file">Plik</ng-container>&ngsp;<span class="caret"></span>
@@ -38,9 +38,9 @@
 			href="en/"
 			i18n-href="@@language.otherHref"
 			hreflang="en"
-			i18n-hreflang="@@language.otherCode"
+			i18n-hreflang="@@language.otherHreflang"
 			lang="en"
-			i18n-lang="@@language.otherCode"
+			i18n-lang="@@language.otherLang"
 			i18n="@@language.other"
 			>English</a
 		>
@@ -74,7 +74,13 @@
 								tooltip="Jeden do jeden"
 								i18n-tooltip="@@relation.oneToOne"
 							>
-								<img alt="one-to-one" src="assets/one-to-one.svg" width="50px" height="50px" />
+								<img
+									alt="one-to-one"
+									i18n-alt="@@relation.oneToOne.image"
+									src="assets/one-to-one.svg"
+									width="50px"
+									height="50px"
+								/>
 							</button>
 							<button
 								type="button"
@@ -87,7 +93,13 @@
 								tooltip="Jeden do wielu"
 								i18n-tooltip="@@relation.oneToMany"
 							>
-								<img alt="one-to-many" src="assets/one-to-many.svg" width="50px" height="50px" />
+								<img
+									alt="one-to-many"
+									i18n-alt="@@relation.oneToMany.image"
+									src="assets/one-to-many.svg"
+									width="50px"
+									height="50px"
+								/>
 							</button>
 							<button
 								type="button"
@@ -100,7 +112,13 @@
 								tooltip="Wiele do wielu"
 								i18n-tooltip="@@relation.manyToMany"
 							>
-								<img alt="many-to-many" src="assets/many-to-many.svg" width="50px" height="50px" />
+								<img
+									alt="many-to-many"
+									i18n-alt="@@relation.manyToMany.image"
+									src="assets/many-to-many.svg"
+									width="50px"
+									height="50px"
+								/>
 							</button>
 						</div>
 						<div class="btn-group">
@@ -115,7 +133,13 @@
 								tooltip="Dziedziczenie"
 								i18n-tooltip="@@relation.inheritance"
 							>
-								<img alt="inheritance" src="assets/inheritance.png" width="100px" height="40px" />
+								<img
+									alt="inheritance"
+									i18n-alt="@@relation.inheritance.image"
+									src="assets/inheritance.png"
+									width="100px"
+									height="40px"
+								/>
 							</button>
 						</div>
 					</accordion-group>

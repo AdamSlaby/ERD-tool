@@ -47,7 +47,13 @@
     "name.maxLength": "The name is too long. It can have at most {$max} characters",
     "name.pattern": "The name can contain only digits, basic Latin letters, the dollar sign and the underscore.",
     "language.otherHref": "../",
-    "language.otherCode": "pl",
-    "language.other": "Polski"
+    "language.other": "Polski",
+    "app.name": "ERD designer",
+    "language.otherLang": "pl",
+    "language.otherHreflang": "pl",
+    "relation.oneToOne.image": "one-to-one",
+    "relation.oneToMany.image": "one-to-many",
+    "relation.manyToMany.image": "many-to-many",
+    "relation.inheritance.image": "inheritance"
   }
 }
