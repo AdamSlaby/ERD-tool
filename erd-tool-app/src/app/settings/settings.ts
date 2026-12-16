@@ -186,7 +186,6 @@ export class Settings {
 
 					edge.setStyle(style.toString());
 					this.graph.addCell(column1, source);
-					Utility.tableOf(source).addColumn(foreignKeyColumn);
 					source = column1;
 					target = primaryKey;
 
@@ -221,9 +220,6 @@ export class Settings {
 						continue;
 					}
 
-					Utility.tableOf(Utility.getTableCell(this.graph, terminal)).deleteColumn(
-						Utility.columnOf(terminal),
-					);
 					this.graph.getModel().remove(terminal);
 				} else if (this.graph.getModel().isEdge(cell) && Utility.edgeValueOf(cell) === INHERITANCE) {
 					// The child stops inheriting, whether the relation or either table was removed.

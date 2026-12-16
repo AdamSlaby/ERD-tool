@@ -90,16 +90,7 @@ export class ContextMenu {
 	}
 
 	private deleteCell(cell: mxCell): void {
-		const array = [cell];
-		const cellType = this.getCellType(cell);
-
-		if (cellType === CellType.COLUMN || cellType === CellType.FOREIGN_KEY) {
-			const tableCell = Utility.getTableCell(this.graph, cell);
-
-			Utility.tableOf(tableCell).deleteColumn(Utility.columnOf(cell));
-		}
-
-		this.graph.removeCells(array);
+		this.graph.removeCells([cell]);
 	}
 
 	private changeColumnType(cell: mxCell, type: Type): void {
@@ -126,7 +117,6 @@ export class ContextMenu {
 		const columnObject = new Column('ColumnName');
 
 		columnObject.type = 'VARCHAR(255)';
-		Utility.tableOf(parent).addColumn(columnObject);
 
 		const column = columnObject.getDefaultColumnCell();
 
