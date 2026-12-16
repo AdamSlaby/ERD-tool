@@ -43,6 +43,7 @@ Move the app from Angular 11 to Angular 22 with no change in behaviour, protecte
 - Another frontend project is being worked on in parallel on this machine. Switch Node only with `nvm use` inside your own shell; never run `nvm alias default` or install global npm packages. Do not use port 4200 for any server (use 4300), and stop only the processes you started.
 - Do not change behaviour. Files under `src/app/model`, `src/app/logic`, `src/app/settings`, `src/app/menu`, `src/app/styles` and `src/app/validator/name-validator.ts` are ported as they are, apart from edits needed to compile. Session 3 may refactor them to satisfy its lint rules (parameter objects, an extracted method) and Session 4 changes their types; neither changes their logic.
 - Never run `corepack enable`: it writes a `pnpm` shim into the Node folder under nvm, which the other project on this machine may share. Run pnpm as `corepack pnpm@12.29.0 …`. Install Node 24 with `nvm install 24.24.0`; that is per-user, and the no-`nvm alias default` rule still applies.
+- No non-null assertions (`x!`, `field!: T`) and no type assertions (`x as T`; `as const` is fine). Initialise a value, allow `null` and check it, or check a value at runtime (`instanceof`, `typeof`). ESLint enforces both.
 - Code and config comments give reasons only. Never write who decided something, when, or in which session; git history and this progress log record that. No comments that restate the next line.
 - Do not edit a Playwright assertion to make a failing test pass. If a test has to change, write the reason in the progress log.
 - Out of scope for all sessions: replacing `mxgraph` with `@maxgraph/core`, new features, translating the UI. Signals and zoneless change detection belong to Session 5 only; earlier sessions do not start on them.
@@ -266,10 +267,10 @@ Added on 2026-12-15 at the user's request. Move the component's state to signals
 
 **What changes and what does not.** Checked on 2026-12-15 against the Session 2 code:
 
-- Set from mxgraph callbacks (`addSideFormListener`) and shown in the template: `isColumnClicked`, `column` and `chosenTableName`. These must become signals.
+- Set from mxgraph callbacks (`addSideFormListener`) and shown in the template: `selection` (the chosen cell, its table name and the edited `Column` clone, or `null`), from which the `isColumnClicked` getter is derived. It must become a signal, and `isColumnClicked` a `computed`.
 - `sqlCode` is built step by step in `generateSql()` before the modal opens. Build the text in a local variable and set a signal once.
 - `radioModel` is only changed by `[(ngModel)]` on the relation buttons, and template events still trigger change detection without zone.js. It can stay a plain field; make it a signal only if that reads better. It is not part of the side form: the relation buttons keep `ngModel` with ngx-bootstrap's `btnRadio`, so `FormsModule` stays imported for them.
-- `modalRef`, `graph`, `model`, `settings`, `editor` and `chosenCell` are never shown in the template. Keep them as plain fields (private where the Session 3 visibility rule allows).
+- `graph`, `model` and `editor` are never shown in the template. `modalRef` is only used by the modal's close button, after `openModal` set it. Keep them as plain fields (private where the Session 3 visibility rule allows).
 - `faTable`, `faProjectDiagram`, `columnTypes` and `relation` are constants: `protected readonly`, not signals.
 - The side form is template-driven today: `#f="ngForm"`, `[(ngModel)]` on five controls, and the `appForbiddenName` validator directive. It moves to Signal Forms.
 
@@ -277,8 +278,8 @@ Added on 2026-12-15 at the user's request. Move the component's state to signals
 
 **Steps**
 
-1. `@ViewChild('graphContainer')` becomes `viewChild.required<ElementRef<HTMLDivElement>>('graphContainer')`. Use `ng generate @angular/core:signal-queries-migration`, then check the result by hand.
-2. Move the side form state to signals. One way that keeps the template simple is a single `selection = signal<{ cell, tableName, column } | null>(null)`, with `isColumnClicked` as `computed(() => this.selection() !== null)`. The form edits the `Column` clone in place through `[(ngModel)]`, as it does now. Inside `@if (selection(); as sel)` the bindings become `sel.column.name` and so on. Any equivalent shape is fine, if what is shown and saved stays the same.
+1. `graphContainer` is already a `viewChild.required` query (since the non-null assertions were removed after Session 4). Nothing to do.
+2. Move the side form state to signals: `selection` becomes `signal<ColumnSelection | null>(null)`, and the `isColumnClicked` getter becomes `computed(() => this.selection() !== null)`. The template already reads it as `@if (selection; as sel)`; that becomes `selection()`.
 3. Move the side form to Signal Forms. The Playwright tests in `03-side-form` (labels, ids, messages, disabled checkboxes, saved SQL) must pass unchanged. Things that would change behaviour if done naively:
    - **The model must be plain data.** Signal Forms update the model immutably, by copying objects, so a `Column` instance would lose its class and its methods (`generateSql`, `clone`). Use a plain model `{ name, type, primaryKey, unique, notNull }`, filled from the clicked column. On save, copy it into the `Column` exactly as `saveColumn()` does now, with primary key clearing unique and not null.
    - **Errors appear only after "Zapisz"**, as with `f.submitted` today, not when a field is touched or blurred. Keep an explicit "submitted" state that the save handler sets, and show the messages and the `is-invalid` class only when it is set. Each error keeps its own message: required, reserved word, too long (63), and pattern (`^[0-9a-zA-Z$_]+$`).
@@ -502,6 +503,13 @@ Each session adds its entry here: what was finished, what was left, any test mar
   - **Options beyond `strict`, measured:** `exactOptionalPropertyTypes` reports nothing. `noUncheckedIndexedAccess` reports one place (`connections[0]` in `ContextMenu.changeReferenceColumn`). Both are cheap to turn on.
 
   **Also:** two untracked files appeared in `erd-tool-app/` during this session (`300MB---` and `50M---`, 13–14 bytes each, `---RECENT 3d`). They were not created by the session and were left alone and out of every commit.
+
+  **Added after the session, at the user's request:** no non-null assertions and no type assertions.
+  - `AppComponent`: `column`, `chosenCell` and `chosenTableName` became one `selection` (or `null`), with `isColumnClicked` derived from it. `modalRef` starts as `null` (the template calls `modalRef?.hide()`). `graphContainer` is a `viewChild.required` query. A Playwright helper, `boundingBoxOf`, fails with a message instead of asserting a box is there.
+  - The cell accessors check with `instanceof` what a cell holds, and throw if it is not what the caller expects. `namedOf` is new, for in-place renaming. The mxgraph event properties, `Table.clone`'s copy and an edge style's arrow names are checked too. For every value the app produces, the checks take the same path as the old casts. Foreign-key edges, whose value is empty, still count as holding nothing.
+  - Unit tests run with mxgraph: `src/test-setup.ts` (`setupFiles` in `angular.json`) creates the same globals from mxgraph's module, and the specs use real cells holding real tables and columns.
+  - ESLint: `no-non-null-assertion`, a `no-restricted-syntax` rule for `field!: T`, and `consistent-type-assertions` (`never`). The only switch-off left is the commented `@ts-expect-error` on `mxConstants.HTML`, which waits on the user's decision about that known issue.
+  - After these changes: lint, format check, 46 unit tests, build and all 26 Playwright tests pass.
 
 - Session 5: not started (now also includes Signal Forms)
 - Session 6: not started
