@@ -1,177 +1,177 @@
 <div class="container-fluid">
-    <header class="row bg-primary mb-2">
-        <fa-icon [icon]="faProjectDiagram" size="2x" class="col-auto p-3" />
-        <h3 class="col-auto px-0 my-auto">ERD designer</h3>
-        <div class="col-auto px-3 ms-3 navbar" dropdown placement="bottom right">
-            <a dropdownToggle class="dropdown-toggle my-auto menu-item" aria-controls="dropdown-alignment">
-                Plik <span class="caret"></span>
-            </a>
-            <ul *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-alignment">
-                <li role="menuitem">
-                    <a class="dropdown-item" href="#" (click)="$event.preventDefault(); openModal(template)"
-                        >Generuj sql</a
-                    >
-                </li>
-                <ng-template #template>
-                    <div class="modal-header">
-                        <h4 class="modal-title float-start">Kod sql</h4>
-                        <button
-                            type="button"
-                            class="btn-close float-end"
-                            aria-label="Close"
-                            (click)="modalRef?.hide()"
-                        ></button>
-                    </div>
-                    <div class="modal-body">
-                        <textarea disabled class="textarea" cols="65" rows="32" [value]="sqlCode()"></textarea>
-                    </div>
-                </ng-template>
-            </ul>
-        </div>
-    </header>
+	<header class="row bg-primary mb-2">
+		<fa-icon [icon]="faProjectDiagram" size="2x" class="col-auto p-3" />
+		<h3 class="col-auto px-0 my-auto">ERD designer</h3>
+		<div class="col-auto px-3 ms-3 navbar" dropdown placement="bottom right">
+			<a dropdownToggle class="dropdown-toggle my-auto menu-item" aria-controls="dropdown-alignment">
+				Plik <span class="caret"></span>
+			</a>
+			<ul *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-alignment">
+				<li role="menuitem">
+					<a class="dropdown-item" href="#" (click)="$event.preventDefault(); openModal(template)"
+						>Generuj sql</a
+					>
+				</li>
+				<ng-template #template>
+					<div class="modal-header">
+						<h4 class="modal-title float-start">Kod sql</h4>
+						<button
+							type="button"
+							class="btn-close float-end"
+							aria-label="Close"
+							(click)="modalRef?.hide()"
+						></button>
+					</div>
+					<div class="modal-body">
+						<textarea disabled class="textarea" cols="65" rows="32" [value]="sqlCode()"></textarea>
+					</div>
+				</ng-template>
+			</ul>
+		</div>
+	</header>
 
-    <section>
-        <div class="row">
-            <div class="col-2 ps-0">
-                <accordion [isAnimated]="true">
-                    <accordion-group heading="Encje">
-                        <button class="btn" (click)="addTableToGraph()" tooltip="Encja" data-testid="add-table">
-                            <fa-icon [icon]="faTable" size="2x" />
-                        </button>
-                    </accordion-group>
-                    <accordion-group heading="Relacje">
-                        <div class="btn-group">
-                            <button
-                                type="button"
-                                role="radio"
-                                [attr.aria-checked]="relationType() === relation.ONE_TO_ONE"
-                                [class.active]="relationType() === relation.ONE_TO_ONE"
-                                (click)="changeRelationType(relation.ONE_TO_ONE)"
-                                class="btn btn-light me-2"
-                                data-testid="relation-one-to-one"
-                                tooltip="Jeden do jeden"
-                            >
-                                <img alt="one-to-one" src="assets/one-to-one.svg" width="50px" height="50px" />
-                            </button>
-                            <button
-                                type="button"
-                                role="radio"
-                                [attr.aria-checked]="relationType() === relation.ONE_TO_MANY"
-                                [class.active]="relationType() === relation.ONE_TO_MANY"
-                                (click)="changeRelationType(relation.ONE_TO_MANY)"
-                                class="btn btn-light me-2"
-                                data-testid="relation-one-to-many"
-                                tooltip="Jeden do wielu"
-                            >
-                                <img alt="one-to-many" src="assets/one-to-many.svg" width="50px" height="50px" />
-                            </button>
-                            <button
-                                type="button"
-                                role="radio"
-                                [attr.aria-checked]="relationType() === relation.MANY_TO_MANY"
-                                [class.active]="relationType() === relation.MANY_TO_MANY"
-                                (click)="changeRelationType(relation.MANY_TO_MANY)"
-                                class="btn btn-light"
-                                data-testid="relation-many-to-many"
-                                tooltip="Wiele do wielu"
-                            >
-                                <img alt="many-to-many" src="assets/many-to-many.svg" width="50px" height="50px" />
-                            </button>
-                        </div>
-                        <div class="btn-group">
-                            <button
-                                type="button"
-                                role="radio"
-                                [attr.aria-checked]="relationType() === relation.INHERITANCE"
-                                [class.active]="relationType() === relation.INHERITANCE"
-                                (click)="changeRelationType(relation.INHERITANCE)"
-                                class="btn btn-light"
-                                data-testid="relation-inheritance"
-                                tooltip="Dziedziczenie"
-                            >
-                                <img alt="inheritance" src="assets/inheritance.png" width="100px" height="40px" />
-                            </button>
-                        </div>
-                    </accordion-group>
-                </accordion>
-            </div>
+	<section>
+		<div class="row">
+			<div class="col-2 ps-0">
+				<accordion [isAnimated]="true">
+					<accordion-group heading="Encje">
+						<button class="btn" (click)="addTableToGraph()" tooltip="Encja" data-testid="add-table">
+							<fa-icon [icon]="faTable" size="2x" />
+						</button>
+					</accordion-group>
+					<accordion-group heading="Relacje">
+						<div class="btn-group">
+							<button
+								type="button"
+								role="radio"
+								[attr.aria-checked]="relationType() === relation.ONE_TO_ONE"
+								[class.active]="relationType() === relation.ONE_TO_ONE"
+								(click)="changeRelationType(relation.ONE_TO_ONE)"
+								class="btn btn-light me-2"
+								data-testid="relation-one-to-one"
+								tooltip="Jeden do jeden"
+							>
+								<img alt="one-to-one" src="assets/one-to-one.svg" width="50px" height="50px" />
+							</button>
+							<button
+								type="button"
+								role="radio"
+								[attr.aria-checked]="relationType() === relation.ONE_TO_MANY"
+								[class.active]="relationType() === relation.ONE_TO_MANY"
+								(click)="changeRelationType(relation.ONE_TO_MANY)"
+								class="btn btn-light me-2"
+								data-testid="relation-one-to-many"
+								tooltip="Jeden do wielu"
+							>
+								<img alt="one-to-many" src="assets/one-to-many.svg" width="50px" height="50px" />
+							</button>
+							<button
+								type="button"
+								role="radio"
+								[attr.aria-checked]="relationType() === relation.MANY_TO_MANY"
+								[class.active]="relationType() === relation.MANY_TO_MANY"
+								(click)="changeRelationType(relation.MANY_TO_MANY)"
+								class="btn btn-light"
+								data-testid="relation-many-to-many"
+								tooltip="Wiele do wielu"
+							>
+								<img alt="many-to-many" src="assets/many-to-many.svg" width="50px" height="50px" />
+							</button>
+						</div>
+						<div class="btn-group">
+							<button
+								type="button"
+								role="radio"
+								[attr.aria-checked]="relationType() === relation.INHERITANCE"
+								[class.active]="relationType() === relation.INHERITANCE"
+								(click)="changeRelationType(relation.INHERITANCE)"
+								class="btn btn-light"
+								data-testid="relation-inheritance"
+								tooltip="Dziedziczenie"
+							>
+								<img alt="inheritance" src="assets/inheritance.png" width="100px" height="40px" />
+							</button>
+						</div>
+					</accordion-group>
+				</accordion>
+			</div>
 
-            <div
-                #graphContainer
-                data-testid="canvas"
-                [ngClass]="isColumnClicked() ? 'col-7' : 'col-10'"
-                style="min-height: 55rem"
-                class="grid"
-            ></div>
+			<div
+				#graphContainer
+				data-testid="canvas"
+				[ngClass]="isColumnClicked() ? 'col-7' : 'col-10'"
+				style="min-height: 55rem"
+				class="grid"
+			></div>
 
-            @if (selection(); as sel) {
-                <div style="min-height: 55rem" class="col-3">
-                    <h3 class="text-center mt-2">Tabela {{ sel.tableName }}</h3>
-                    <form [formRoot]="columnForm">
-                        <label class="col-form-label" for="nameInput">Nazwa kolumny</label>
-                        <input
-                            class="form-control"
-                            id="nameInput"
-                            type="text"
-                            [formField]="columnForm.name"
-                            [class.is-invalid]="showNameErrors()"
-                        />
-                        @if (showNameErrors()) {
-                            <div class="invalid-feedback">
-                                @if (nameErrors().required) {
-                                    <div>Musisz podać nazwę kolumny</div>
-                                }
-                                @if (nameErrors().reservedWord) {
-                                    <div>Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę</div>
-                                }
-                                @if (nameErrors().maxLength) {
-                                    <div>Podana nazwa jest zbyt długa. Maksymalnie może mieć 63 znaki</div>
-                                }
-                                @if (nameErrors().pattern) {
-                                    <div>
-                                        Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i
-                                        podkreślenie.
-                                    </div>
-                                }
-                            </div>
-                        }
-                        <label class="col-form-label" for="typeSelect">Typ kolumny</label>
-                        <select id="typeSelect" class="form-select" [formField]="columnForm.type">
-                            @for (type of columnTypes; track type) {
-                                <option [value]="type">{{ type }}</option>
-                            }
-                        </select>
-                        <div class="form-check mt-2">
-                            <input
-                                type="checkbox"
-                                class="form-check-input"
-                                id="primaryKeyCheckbox"
-                                [formField]="columnForm.primaryKey"
-                            />
-                            <label class="form-check-label" for="primaryKeyCheckbox">Klucz główny</label>
-                        </div>
-                        <div class="form-check mt-2">
-                            <input
-                                type="checkbox"
-                                class="form-check-input"
-                                id="uniqueCheckbox"
-                                [formField]="columnForm.unique"
-                            />
-                            <label class="form-check-label" for="uniqueCheckbox">Unique</label>
-                        </div>
-                        <div class="form-check mt-2">
-                            <input
-                                type="checkbox"
-                                class="form-check-input"
-                                id="notNullCheckbox"
-                                [formField]="columnForm.notNull"
-                            />
-                            <label class="form-check-label" for="notNullCheckbox">Not Null</label>
-                        </div>
-                        <input type="submit" class="btn btn-primary w-100 mt-2" value="Zapisz" />
-                    </form>
-                </div>
-            }
-        </div>
-    </section>
+			@if (selection(); as sel) {
+				<div style="min-height: 55rem" class="col-3">
+					<h3 class="text-center mt-2">Tabela {{ sel.tableName }}</h3>
+					<form [formRoot]="columnForm">
+						<label class="col-form-label" for="nameInput">Nazwa kolumny</label>
+						<input
+							class="form-control"
+							id="nameInput"
+							type="text"
+							[formField]="columnForm.name"
+							[class.is-invalid]="showNameErrors()"
+						/>
+						@if (showNameErrors()) {
+							<div class="invalid-feedback">
+								@if (nameErrors().required) {
+									<div>Musisz podać nazwę kolumny</div>
+								}
+								@if (nameErrors().reservedWord) {
+									<div>Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę</div>
+								}
+								@if (nameErrors().maxLength) {
+									<div>Podana nazwa jest zbyt długa. Maksymalnie może mieć 63 znaki</div>
+								}
+								@if (nameErrors().pattern) {
+									<div>
+										Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i
+										podkreślenie.
+									</div>
+								}
+							</div>
+						}
+						<label class="col-form-label" for="typeSelect">Typ kolumny</label>
+						<select id="typeSelect" class="form-select" [formField]="columnForm.type">
+							@for (type of columnTypes; track type) {
+								<option [value]="type">{{ type }}</option>
+							}
+						</select>
+						<div class="form-check mt-2">
+							<input
+								type="checkbox"
+								class="form-check-input"
+								id="primaryKeyCheckbox"
+								[formField]="columnForm.primaryKey"
+							/>
+							<label class="form-check-label" for="primaryKeyCheckbox">Klucz główny</label>
+						</div>
+						<div class="form-check mt-2">
+							<input
+								type="checkbox"
+								class="form-check-input"
+								id="uniqueCheckbox"
+								[formField]="columnForm.unique"
+							/>
+							<label class="form-check-label" for="uniqueCheckbox">Unique</label>
+						</div>
+						<div class="form-check mt-2">
+							<input
+								type="checkbox"
+								class="form-check-input"
+								id="notNullCheckbox"
+								[formField]="columnForm.notNull"
+							/>
+							<label class="form-check-label" for="notNullCheckbox">Not Null</label>
+						</div>
+						<input type="submit" class="btn btn-primary w-100 mt-2" value="Zapisz" />
+					</form>
+				</div>
+			}
+		</div>
+	</section>
 </div>

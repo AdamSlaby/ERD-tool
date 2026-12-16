@@ -2,71 +2,71 @@ import { ForeignKey } from './foreign-key';
 import { SqlGeneratorStrategy } from './sql-generator-strategy';
 
 export class Column implements SqlGeneratorStrategy {
-    public name: string;
-    public type: string;
-    public primaryKey: boolean;
-    public foreignKey: ForeignKey | null;
-    public notNull: boolean;
-    public unique: boolean;
+	public name: string;
+	public type: string;
+	public primaryKey: boolean;
+	public foreignKey: ForeignKey | null;
+	public notNull: boolean;
+	public unique: boolean;
 
-    public constructor(name: string) {
-        this.name = name;
-        this.type = 'INT';
-        this.primaryKey = false;
-        this.foreignKey = null;
-        this.notNull = false;
-        this.unique = false;
-    }
+	public constructor(name: string) {
+		this.name = name;
+		this.type = 'INT';
+		this.primaryKey = false;
+		this.foreignKey = null;
+		this.notNull = false;
+		this.unique = false;
+	}
 
-    public getDefaultColumnCell(): mxCell {
-        const column = new mxCell(this, new mxGeometry(0, 0, 0, 30));
+	public getDefaultColumnCell(): mxCell {
+		const column = new mxCell(this, new mxGeometry(0, 0, 0, 30));
 
-        column.setVertex(true);
-        column.setConnectable(false);
+		column.setVertex(true);
+		column.setConnectable(false);
 
-        return column;
-    }
+		return column;
+	}
 
-    public generateSql(): string {
-        let sql = '';
+	public generateSql(): string {
+		let sql = '';
 
-        sql += '\n\t' + this.name + ' ' + this.type;
+		sql += '\n\t' + this.name + ' ' + this.type;
 
-        if (this.primaryKey) {
-            sql += ' PRIMARY KEY';
-        }
+		if (this.primaryKey) {
+			sql += ' PRIMARY KEY';
+		}
 
-        if (this.unique) {
-            sql += ' UNIQUE';
-        }
+		if (this.unique) {
+			sql += ' UNIQUE';
+		}
 
-        if (this.notNull) {
-            sql += ' NOT NULL';
-        }
+		if (this.notNull) {
+			sql += ' NOT NULL';
+		}
 
-        sql += ',';
+		sql += ',';
 
-        return sql;
-    }
+		return sql;
+	}
 
-    public setFields(column: Column): void {
-        this.name = column.name;
-        this.type = column.type;
-        this.primaryKey = column.primaryKey;
-        this.foreignKey = column.foreignKey;
-        this.notNull = column.notNull;
-        this.unique = column.unique;
-    }
+	public setFields(column: Column): void {
+		this.name = column.name;
+		this.type = column.type;
+		this.primaryKey = column.primaryKey;
+		this.foreignKey = column.foreignKey;
+		this.notNull = column.notNull;
+		this.unique = column.unique;
+	}
 
-    public clone(): Column {
-        const col = new Column(this.name);
+	public clone(): Column {
+		const col = new Column(this.name);
 
-        col.type = this.type;
-        col.primaryKey = this.primaryKey;
-        col.foreignKey = this.foreignKey;
-        col.notNull = this.notNull;
-        col.unique = this.unique;
+		col.type = this.type;
+		col.primaryKey = this.primaryKey;
+		col.foreignKey = this.foreignKey;
+		col.notNull = this.notNull;
+		col.unique = this.unique;
 
-        return col;
-    }
+		return col;
+	}
 }

@@ -15,30 +15,30 @@ const baseURL = `http://127.0.0.1:${port}`;
 const httpServer = path.resolve(__dirname, '../node_modules/.bin/http-server');
 
 export default defineConfig({
-    testDir: './tests',
-    // Keep results under e2e/ (ignored there), also when the suite is started from the project root.
-    outputDir: path.resolve(__dirname, 'test-results'),
-    // Text snapshots (generated SQL) are platform independent: no browser/OS suffix.
-    snapshotPathTemplate: '{testDir}/__snapshots__/{testFileName}/{arg}{ext}',
-    fullyParallel: true,
-    forbidOnly: !!process.env.CI,
-    retries: 0,
-    reporter: [['list']],
-    use: {
-        baseURL,
-        trace: 'retain-on-failure',
-        viewport: { width: 1600, height: 1000 },
-    },
-    projects: [
-        {
-            name: 'chromium',
-            use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 1000 } },
-        },
-    ],
-    webServer: {
-        command: `"${httpServer}" "${appDir}" -p ${port} -a 127.0.0.1 -c-1 --silent`,
-        url: baseURL,
-        reuseExistingServer: false,
-        timeout: 30_000,
-    },
+	testDir: './tests',
+	// Keep results under e2e/ (ignored there), also when the suite is started from the project root.
+	outputDir: path.resolve(__dirname, 'test-results'),
+	// Text snapshots (generated SQL) are platform independent: no browser/OS suffix.
+	snapshotPathTemplate: '{testDir}/__snapshots__/{testFileName}/{arg}{ext}',
+	fullyParallel: true,
+	forbidOnly: !!process.env.CI,
+	retries: 0,
+	reporter: [['list']],
+	use: {
+		baseURL,
+		trace: 'retain-on-failure',
+		viewport: { width: 1600, height: 1000 },
+	},
+	projects: [
+		{
+			name: 'chromium',
+			use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 1000 } },
+		},
+	],
+	webServer: {
+		command: `"${httpServer}" "${appDir}" -p ${port} -a 127.0.0.1 -c-1 --silent`,
+		url: baseURL,
+		reuseExistingServer: false,
+		timeout: 30_000,
+	},
 });

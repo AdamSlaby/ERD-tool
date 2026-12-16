@@ -4,20 +4,20 @@
 import mxgraphFactory from 'mxgraph';
 
 const mxgraph = mxgraphFactory.call(globalThis, {
-    mxLoadResources: false,
-    mxLoadStylesheets: false,
+	mxLoadResources: false,
+	mxLoadStylesheets: false,
 });
 
 Object.assign(globalThis, {
-    mxCell: mxgraph.mxCell,
-    mxConstants: mxgraph.mxConstants,
-    mxEdgeStyle: mxgraph.mxEdgeStyle,
-    mxEditor: mxgraph.mxEditor,
-    mxEvent: mxgraph.mxEvent,
-    mxGeometry: mxgraph.mxGeometry,
-    mxMarker: mxgraph.mxMarker,
-    mxPerimeter: mxgraph.mxPerimeter,
-    mxRectangle: mxgraph.mxRectangle,
-    mxStackLayout: mxgraph.mxStackLayout,
-    mxUtils: mxgraph.mxUtils,
+	mxCell: mxgraph.mxCell,
+	mxConstants: mxgraph.mxConstants,
+	mxEdgeStyle: mxgraph.mxEdgeStyle,
+	mxEditor: mxgraph.mxEditor,
+	mxEvent: mxgraph.mxEvent,
+	mxGeometry: mxgraph.mxGeometry,
+	mxMarker: mxgraph.mxMarker,
+	mxPerimeter: mxgraph.mxPerimeter,
+	mxRectangle: mxgraph.mxRectangle,
+	mxStackLayout: mxgraph.mxStackLayout,
+	mxUtils: mxgraph.mxUtils,
 });
