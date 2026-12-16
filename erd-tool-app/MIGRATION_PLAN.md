@@ -531,4 +531,9 @@ Each session adds its entry here: what was finished, what was left, any test mar
   7. `radioModel` stays a plain field: only the template changes it.
   8. The production `main` bundle grew from about 417 kB to 452 kB, mostly the Signal Forms code. zone.js is gone from the polyfills, which no longer exist as a file.
 
+  **Added after the session:**
+  - **`disabled(path, fn)` is deprecated in Signal Forms.** The two rules use `disabled(path, { when: fn })`. `@typescript-eslint/no-deprecated` is on and reports any deprecated API; nothing else in the app or the tests used one.
+  - **A test timing problem that going zoneless introduced, missed in this session because the suite was not stress-run.** Without zone.js, Angular renders the modal's bindings just after the click that opens it, not at the end of the click, but still before the next paint, so a user never sees an empty text area. The "Kod sql" heading is static and appears first. The tests waited for the heading and then read the text area at once, so under load they could read it empty. One normal run failed that way. `generateSql` in `helpers.ts` and the SQL modal test in `02-tables-and-sql` now wait until the text area has content; no assertion changed. Under 20 workers, 130 runs: 2 failures without the wait, none with it. The empty text area in step 6's first probe had this cause too, not the provoked error as first assumed.
+  - After these changes: lint, format check, 46 unit tests, build, three Playwright runs in a row (26 passed), and 130 runs at 20 workers.
+
 - Session 6: not started
