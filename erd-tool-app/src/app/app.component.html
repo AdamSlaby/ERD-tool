@@ -109,34 +109,27 @@
       @if (selection(); as sel) {
         <div style="min-height: 55rem" class="col-3">
           <h3 class="text-center mt-2">Tabela {{ sel.tableName }}</h3>
-          <form (ngSubmit)="f.form.valid && saveColumn()" #f="ngForm">
+          <form [formRoot]="columnForm" ngNoForm>
             <label class="col-form-label" for="nameInput">Nazwa kolumny</label>
             <input
               class="form-control"
               id="nameInput"
-              [(ngModel)]="sel.column.name"
-              name="columnName"
-              [ngClass]="{ 'is-invalid': f.submitted && columnName.invalid }"
-              #columnName="ngModel"
               type="text"
-              [value]="sel.column.name"
-              required
-              appForbiddenName
-              maxlength="63"
-              pattern="^[0-9a-zA-Z$_]+$"
+              [formField]="columnForm.name"
+              [class.is-invalid]="submitted() && columnForm.name().invalid()"
             />
-            @if (f.submitted && columnName.invalid) {
+            @if (submitted() && columnForm.name().invalid()) {
               <div class="invalid-feedback">
-                @if (columnName.errors?.['required']) {
+                @if (hasNameError('required')) {
                   <div>Musisz podać nazwę kolumny</div>
                 }
-                @if (columnName.errors?.['reservedWord']) {
+                @if (hasNameError('reservedWord')) {
                   <div>Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę</div>
                 }
-                @if (columnName.errors?.['maxlength']) {
+                @if (hasNameError('maxLength')) {
                   <div>Podana nazwa jest zbyt długa. Maksymalnie może mieć 63 znaki</div>
                 }
-                @if (columnName.errors?.['pattern']) {
+                @if (hasNameError('pattern')) {
                   <div>
                     Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i
                     podkreślenie.
@@ -145,24 +138,17 @@
               </div>
             }
             <label class="col-form-label" for="typeSelect">Typ kolumny</label>
-            <select
-              id="typeSelect"
-              class="form-select"
-              [(ngModel)]="sel.column.type"
-              name="columnType"
-            >
+            <select id="typeSelect" class="form-select" [formField]="columnForm.type">
               @for (type of columnTypes; track type) {
-                <option [selected]="type === sel.column.type">{{ type }}</option>
+                <option [value]="type">{{ type }}</option>
               }
             </select>
             <div class="form-check mt-2">
               <input
                 type="checkbox"
                 class="form-check-input"
-                [(ngModel)]="sel.column.primaryKey"
-                name="primaryKey"
                 id="primaryKeyCheckbox"
-                [checked]="sel.column.primaryKey"
+                [formField]="columnForm.primaryKey"
               />
               <label class="form-check-label" for="primaryKeyCheckbox">Klucz główny</label>
             </div>
@@ -170,11 +156,8 @@
               <input
                 type="checkbox"
                 class="form-check-input"
-                [(ngModel)]="sel.column.unique"
-                name="unique"
                 id="uniqueCheckbox"
-                [disabled]="sel.column.primaryKey"
-                [checked]="sel.column.unique"
+                [formField]="columnForm.unique"
               />
               <label class="form-check-label" for="uniqueCheckbox">Unique</label>
             </div>
@@ -182,11 +165,8 @@
               <input
                 type="checkbox"
                 class="form-check-input"
-                [(ngModel)]="sel.column.notNull"
-                name="notNull"
                 id="notNullCheckbox"
-                [disabled]="sel.column.primaryKey"
-                [checked]="sel.column.notNull"
+                [formField]="columnForm.notNull"
               />
               <label class="form-check-label" for="notNullCheckbox">Not Null</label>
             </div>

@@ -11,6 +11,16 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import {
+  disabled,
+  form,
+  FormField,
+  FormRoot,
+  maxLength,
+  pattern,
+  required,
+  validate,
+} from '@angular/forms/signals';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faProjectDiagram, faTable } from '@fortawesome/free-solid-svg-icons';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
@@ -29,12 +39,21 @@ import { Table } from './model/table';
 import { Settings } from './settings/settings';
 import { ArrowStyle } from './styles/arrow-style';
 import { Styles } from './styles/vertex-styles';
-import { NameValidatorDirectiveDirective } from './validator/name-validator-directive.directive';
+import { NameValidator } from './validator/name-validator';
 
 interface ColumnSelection {
   cell: mxCell;
   tableName: string;
   column: Column;
+}
+
+/** What the side form edits: plain data, because Signal Forms copy the model on every change. */
+interface ColumnFormModel {
+  name: string;
+  type: string;
+  primaryKey: boolean;
+  unique: boolean;
+  notNull: boolean;
 }
 
 @Component({
@@ -47,7 +66,8 @@ interface ColumnSelection {
     ButtonsModule,
     BsDropdownModule,
     TooltipModule,
-    NameValidatorDirectiveDirective,
+    FormField,
+    FormRoot,
   ],
   // Angular 22 makes OnPush the default. This component changes its fields from mxgraph
   // callbacks (addSideFormListener), so it must be checked on every pass, as in Angular 11.
@@ -65,6 +85,38 @@ export class AppComponent implements AfterViewInit {
   protected readonly selection = signal<ColumnSelection | null>(null);
   protected readonly isColumnClicked = computed(() => this.selection() !== null);
   protected modalRef: BsModalRef | null = null;
+  protected readonly columnModel = signal<ColumnFormModel>({
+    name: '',
+    type: 'INT',
+    primaryKey: false,
+    unique: false,
+    notNull: false,
+  });
+  // Messages show only after a save was tried, not while typing.
+  protected readonly submitted = signal(false);
+  protected readonly columnForm = form(
+    this.columnModel,
+    (column) => {
+      required(column.name);
+      maxLength(column.name, 63);
+      pattern(column.name, /^[0-9a-zA-Z$_]+$/);
+      validate(column.name, ({ value }) =>
+        NameValidator.isNameReserved(value()) ? { kind: 'reservedWord' } : undefined,
+      );
+      disabled(column.unique, ({ valueOf }) => valueOf(column.primaryKey));
+      disabled(column.notNull, ({ valueOf }) => valueOf(column.primaryKey));
+    },
+    {
+      submission: {
+        action: async (): Promise<void> => {
+          this.saveColumn();
+        },
+        onInvalid: (): void => {
+          this.submitted.set(true);
+        },
+      },
+    },
+  );
   private readonly graph = this.editor.graph;
   private readonly model = this.graph.getModel();
   protected sqlCode = '';
@@ -131,25 +183,6 @@ export class AppComponent implements AfterViewInit {
     }
   }
 
-  protected saveColumn(): void {
-    // The form that calls this is only shown while a column is selected.
-    const selection = this.selection();
-
-    if (selection === null) {
-      return;
-    }
-
-    const { cell, column } = selection;
-
-    if (column.primaryKey) {
-      column.notNull = false;
-      column.unique = false;
-    }
-
-    this.graph.getModel().setValue(cell, column);
-    this.selection.set(null);
-  }
-
   protected changeRelationType(relation: Relations): void {
     switch (relation) {
       case Relations.ONE_TO_ONE:
@@ -180,6 +213,13 @@ export class AppComponent implements AfterViewInit {
     }
   }
 
+  protected hasNameError(kind: string): boolean {
+    return this.columnForm
+      .name()
+      .errors()
+      .some((error) => error.kind === kind);
+  }
+
   private addSideFormListener(): void {
     this.graph.addListener(mxEvent.CLICK, (_sender: unknown, evt: mxEventObject) => {
       // mxEventObject.getProperty returns any; isColumnClicked checks what these are.
@@ -189,11 +229,17 @@ export class AppComponent implements AfterViewInit {
       if (Utility.isColumnClicked(cell, this.graph, event)) {
         const table = Utility.getTableCell(this.graph, cell);
 
-        this.selection.set({
-          cell,
-          tableName: Utility.tableOf(table).name,
-          column: Utility.columnOf(cell).clone(),
+        const column = Utility.columnOf(cell).clone();
+
+        this.selection.set({ cell, tableName: Utility.tableOf(table).name, column });
+        this.columnModel.set({
+          name: column.name,
+          type: column.type,
+          primaryKey: column.primaryKey,
+          unique: column.unique,
+          notNull: column.notNull,
         });
+        this.submitted.set(false);
       } else {
         this.selection.set(null);
       }
@@ -274,5 +320,31 @@ export class AppComponent implements AfterViewInit {
     }
 
     return true;
+  }
+
+  private saveColumn(): void {
+    const selection = this.selection();
+
+    // The form that saves is only shown while a column is selected.
+    if (selection === null) {
+      return;
+    }
+
+    const { cell, column } = selection;
+    const values = this.columnModel();
+
+    column.name = values.name;
+    column.type = values.type;
+    column.primaryKey = values.primaryKey;
+    column.unique = values.unique;
+    column.notNull = values.notNull;
+
+    if (column.primaryKey) {
+      column.notNull = false;
+      column.unique = false;
+    }
+
+    this.graph.getModel().setValue(cell, column);
+    this.selection.set(null);
   }
 }
