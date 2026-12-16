@@ -371,6 +371,12 @@ export async function menuItems(page: Page, first: string): Promise<string[]> {
 	return (await rows.allInnerTexts()).map((text) => text.trim()).filter((text) => text.length > 0);
 }
 
+/** Clicks "Plik" -> "Generuj sql" without waiting for the modal: for diagrams the app refuses with an alert. */
+export async function requestSql(page: Page): Promise<void> {
+	await page.getByText('Plik', { exact: true }).click();
+	await page.getByText('Generuj sql', { exact: true }).click();
+}
+
 /** Opens "Plik" -> "Generuj sql", returns the text area content and closes the modal. */
 export async function generateSql(page: Page): Promise<string> {
 	await page.getByText('Plik', { exact: true }).click();

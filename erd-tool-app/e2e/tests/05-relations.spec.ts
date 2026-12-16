@@ -18,6 +18,8 @@ import {
 	openRelationMenu,
 	openTableMenu,
 	relationPoint,
+	renameTable,
+	requestSql,
 	tableCentreY,
 	RelationType,
 } from './helpers';
@@ -309,4 +311,67 @@ test('deleting an inheritance relation', async ({ page, errors }) => {
 	await closeMenu(page, 'Usuń tabelę');
 	expect(await generateSql(page)).toMatchSnapshot('inheritance-relation-deleted.sql');
 	expect(errors).toEqual([]);
+});
+
+/** Generates the SQL, expecting it to be refused with exactly this alert, which the app also logs. */
+async function expectRefused(
+	page: Page,
+	{ dialogs, errors }: { dialogs: string[]; errors: string[] },
+	message: string,
+): Promise<void> {
+	await requestSql(page);
+	await expect.poll(() => dialogs.length).toBe(1);
+	expect(dialogs[0]).toBe(`alert: ${message}`);
+	await expect(page.getByRole('dialog')).toHaveCount(0);
+	expect(errors).toEqual([`console.error: ${message}`]);
+}
+
+test('a table left with no columns is reported instead of generating SQL', async ({ page, dialogs, errors }) => {
+	await addTwoTables(page, 'Person', 'Employee');
+	await chooseRelationType(page, 'inheritance');
+	await connectTables(page, 'Employee', 'Person');
+	await openTableMenu(page, 'Person');
+	await clickMenuItem(page, 'Ustaw abstrakcję');
+	await openTableMenu(page, 'Person');
+	await clickMenuItem(page, 'Ustaw abstrakcję');
+	expect(await canvasText(page)).toBe('Person\nEmployee\nColumnId: typ INT');
+
+	await expectRefused(page, { dialogs, errors }, 'Tabela Person nie ma żadnej kolumny');
+});
+
+test('a generated name longer than MySQL allows is reported instead of generating SQL', async ({
+	page,
+	dialogs,
+	errors,
+}) => {
+	const book = 'B'.repeat(33);
+	const author = 'A'.repeat(33);
+
+	await addTwoTables(page, 'Author', 'Book');
+	await renameTable(page, 'Author', author);
+	await renameTable(page, 'Book', book);
+	await chooseRelationType(page, 'many-to-many');
+	await connectTables(page, book, author);
+
+	await expectRefused(
+		page,
+		{ dialogs, errors },
+		`Nazwa ${book}_${author} jest zbyt długa. MySQL pozwala na najwyżej 64 znaki`,
+	);
+});
+
+test('a foreign key to a column that is no longer a key is reported instead of generating SQL', async ({
+	page,
+	dialogs,
+	errors,
+}) => {
+	await bookToAuthor(page, 'one-to-many');
+	await openColumnMenu(page, 'Author', 'ColumnId: typ INT');
+	await clickMenuItem(page, 'Primary key');
+
+	await expectRefused(
+		page,
+		{ dialogs, errors },
+		'Klucz obcy Book.ColumnId_FK musi wskazywać na jednokolumnowy klucz główny albo kolumnę Unique tabeli Author',
+	);
 });

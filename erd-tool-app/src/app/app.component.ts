@@ -15,6 +15,7 @@ import { Column } from './model/column';
 import { ColumnType } from './model/column-type';
 import { Table } from './model/table';
 import { Settings } from './settings/settings';
+import { checkSchema } from './sql/schema-checks';
 import { readSchema } from './sql/schema-reader';
 import { generateSql } from './sql/sql-generator';
 import { ArrowStyle } from './styles/arrow-style';
@@ -163,12 +164,17 @@ export class AppComponent implements AfterViewInit {
 	protected openModal(template: TemplateRef<unknown>): void {
 		this.sqlCode.set('');
 
-		if (this.isErdValid()) {
-			this.sqlCode.set(generateSql(readSchema(this.model, this.graph.getDefaultParent())));
+		const schema = readSchema(this.model, this.graph.getDefaultParent());
+		const problems = checkSchema(schema);
+
+		if (problems.length === 0) {
+			this.sqlCode.set(generateSql(schema));
 			this.modalRef = this.modalService.show(template, { class: 'modal-lg' });
 		} else {
-			alert('Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne');
-			console.error('Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne');
+			const message = problems.join('\n');
+
+			alert(message);
+			console.error(message);
 		}
 	}
 
@@ -198,47 +204,6 @@ export class AppComponent implements AfterViewInit {
 
 			evt.consume();
 		});
-	}
-
-	private isErdValid(): boolean {
-		const parent = this.graph.getDefaultParent();
-		const childCount = this.model.getChildCount(parent);
-		const tableNames = new Set<string>();
-
-		for (let i = 0; i < childCount; i++) {
-			const child = this.model.getChildAt(parent, i);
-
-			if (!this.model.isEdge(child)) {
-				if (!tableNames.has(Utility.tableOf(child).name)) {
-					tableNames.add(Utility.tableOf(child).name);
-				} else {
-					return false;
-				}
-
-				if (!this.hasUniqueColumnNames(child)) {
-					return false;
-				}
-			}
-		}
-
-		return true;
-	}
-
-	private hasUniqueColumnNames(table: mxCell): boolean {
-		const columnNames = new Set<string>();
-		const columnCount = this.model.getChildCount(table);
-
-		for (let j = 0; j < columnCount; j++) {
-			const column = Utility.columnOf(this.model.getChildAt(table, j));
-
-			if (!columnNames.has(column.name)) {
-				columnNames.add(column.name);
-			} else {
-				return false;
-			}
-		}
-
-		return true;
 	}
 
 	private saveColumn(): void {
