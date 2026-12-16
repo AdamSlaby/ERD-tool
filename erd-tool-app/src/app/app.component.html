@@ -119,19 +119,16 @@
 						@if (showNameErrors()) {
 							<div class="invalid-feedback">
 								@if (nameErrors().required) {
-									<div>Musisz podać nazwę kolumny</div>
+									<div>{{ nameMessages.requiredColumn }}</div>
 								}
 								@if (nameErrors().reservedWord) {
-									<div>Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę</div>
+									<div>{{ nameMessages.reservedWord }}</div>
 								}
 								@if (nameErrors().maxLength) {
-									<div>Podana nazwa jest zbyt długa. Maksymalnie może mieć 63 znaki</div>
+									<div>{{ nameMessages.maxLength }}</div>
 								}
 								@if (nameErrors().pattern) {
-									<div>
-										Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i
-										podkreślenie.
-									</div>
+									<div>{{ nameMessages.pattern }}</div>
 								}
 							</div>
 						}

@@ -29,4 +29,20 @@ describe('NameValidator', () => {
 			expect(NameValidator.isNameReserved(name)).toBe(false);
 		});
 	});
+
+	describe('errorOf', () => {
+		it.each([
+			['', 'required'],
+			['a'.repeat(64), 'maxLength'],
+			['my column', 'pattern'],
+			['SeLeCt', 'reservedWord'],
+			['Valid_name$1', null],
+		])('%j -> %s', (name, error) => {
+			expect(NameValidator.errorOf(name)).toBe(error);
+		});
+
+		it('reports the length before the characters when a name breaks both rules', () => {
+			expect(NameValidator.errorOf('ł'.repeat(64))).toBe('maxLength');
+		});
+	});
 });

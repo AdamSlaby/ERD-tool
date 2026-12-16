@@ -242,18 +242,26 @@ export async function emptyCanvasPoint(page: Page): Promise<Point> {
 	return { x: box.x + 40, y: box.y + box.height - 40 };
 }
 
+/** Edits a label in place on the canvas: double-click it, replace the text, and click empty canvas to finish. */
+export async function editLabel(page: Page, point: Point, text: string): Promise<void> {
+	await pointAt(page, point);
+	await page.mouse.dblclick(point.x, point.y);
+	await page.keyboard.press('Control+A');
+
+	if (text === '') {
+		await page.keyboard.press('Delete');
+	} else {
+		await page.keyboard.type(text);
+	}
+
+	await clickCanvasAt(page, await emptyCanvasPoint(page));
+}
+
 /** Renames a table by editing its label in place on the canvas. */
 export async function renameTable(page: Page, oldName: string, newName: string): Promise<void> {
 	const title = await titleCentre(page, oldName);
 
-	await pointAt(page, { x: title.x + 40, y: title.y });
-	await page.mouse.dblclick(title.x + 40, title.y);
-	await page.keyboard.press('Control+A');
-	await page.keyboard.type(newName);
-
-	const empty = await emptyCanvasPoint(page);
-
-	await clickCanvasAt(page, empty);
+	await editLabel(page, { x: title.x + 40, y: title.y }, newName);
 	await expect(canvas(page).getByText(newName, { exact: true })).toBeVisible();
 }
 

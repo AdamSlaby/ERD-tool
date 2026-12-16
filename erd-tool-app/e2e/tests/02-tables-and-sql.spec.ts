@@ -8,6 +8,9 @@ import {
 	moveTable,
 	canvasText,
 	boundingBoxOf,
+	columnPoint,
+	editLabel,
+	titleCentre,
 } from './helpers';
 
 test('adding a table shows "Entity" with a primary key column "ColumnId"', async ({ page, errors }) => {
@@ -75,4 +78,32 @@ test('two tables named "Entity" raise an alert and no modal opens', async ({ pag
 	expect(errors).toEqual([
 		'console.error: Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne',
 	]);
+});
+
+test('a name rejected while editing it on the canvas raises an alert that says why', async ({
+	page,
+	dialogs,
+	errors,
+}) => {
+	await addTable(page);
+
+	const title = await titleCentre(page, 'Entity');
+	const tableLabel = { x: title.x + 40, y: title.y };
+
+	await editLabel(page, tableLabel, 'select');
+	await expect.poll(() => dialogs.length).toBe(1);
+	expect(dialogs[0]).toBe('alert: Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę');
+
+	await editLabel(page, tableLabel, '');
+	await expect.poll(() => dialogs.length).toBe(2);
+	expect(dialogs[1]).toBe('alert: Musisz podać nazwę tabeli');
+
+	await editLabel(page, await columnPoint(page, 'Entity', 'ColumnId: typ INT'), 'my column');
+	await expect.poll(() => dialogs.length).toBe(3);
+	expect(dialogs[2]).toBe(
+		'alert: Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i podkreślenie.',
+	);
+
+	expect(await canvasText(page)).toBe('Entity\nColumnId: typ INT');
+	expect(errors).toEqual([]);
 });

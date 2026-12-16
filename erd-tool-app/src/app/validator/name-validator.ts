@@ -1,6 +1,17 @@
+/** A name rule, in the order they are checked; the side form names its errors the same way. */
+export type NameError = 'required' | 'maxLength' | 'pattern' | 'reservedWord';
+
 export abstract class NameValidator {
 	public static readonly MAX_LENGTH = 63;
 	public static readonly PATTERN = /^[0-9a-zA-Z$_]+$/;
+	/** What the user is told when a name breaks a rule. `required` depends on what is being named. */
+	public static readonly MESSAGES = {
+		requiredColumn: 'Musisz podać nazwę kolumny',
+		requiredTable: 'Musisz podać nazwę tabeli',
+		reservedWord: 'Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę',
+		maxLength: `Podana nazwa jest zbyt długa. Maksymalnie może mieć ${NameValidator.MAX_LENGTH} znaki`,
+		pattern: 'Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i podkreślenie.',
+	} as const;
 
 	private static readonly reservedWords = new Set(
 		[
@@ -198,7 +209,24 @@ export abstract class NameValidator {
 	);
 
 	public static validate(name: string): boolean {
-		return name.length <= this.MAX_LENGTH && this.PATTERN.test(name) && !this.isNameReserved(name);
+		return this.errorOf(name) === null;
+	}
+
+	/** The first rule the name breaks, or null if it is valid. */
+	public static errorOf(name: string): NameError | null {
+		if (name === '') {
+			return 'required';
+		}
+
+		if (name.length > this.MAX_LENGTH) {
+			return 'maxLength';
+		}
+
+		if (!this.PATTERN.test(name)) {
+			return 'pattern';
+		}
+
+		return this.isNameReserved(name) ? 'reservedWord' : null;
 	}
 
 	public static isNameReserved(name: string): boolean {

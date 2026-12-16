@@ -48,6 +48,7 @@ export class AppComponent implements AfterViewInit {
 	protected faProjectDiagram = faProjectDiagram;
 	private editor = new mxEditor();
 	protected columnTypes = ColumnType.getAllColumnTypes().sort();
+	protected readonly nameMessages = NameValidator.MESSAGES;
 	// The column being edited in the side form; the form is shown while it is set.
 	protected readonly selection = signal<ColumnSelection | null>(null);
 	protected readonly isColumnClicked = computed(() => this.selection() !== null);

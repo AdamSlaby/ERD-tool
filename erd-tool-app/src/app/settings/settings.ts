@@ -6,7 +6,7 @@ import { ForeignKey } from '../model/foreign-key';
 import { Relation } from '../model/relation';
 import { Table } from '../model/table';
 import { Styles } from '../styles/vertex-styles';
-import { NameValidator } from '../validator/name-validator';
+import { type NameError, NameValidator } from '../validator/name-validator';
 
 export class Settings {
 	private graph: mxGraph;
@@ -73,16 +73,27 @@ export class Settings {
 			} else {
 				const named = Utility.namedOf(cell);
 				const oldName = named.name;
+				const error = NameValidator.errorOf(value);
 
-				if (value === '' || !NameValidator.validate(value)) {
-					named.name = oldName;
-				} else {
+				if (error === null) {
 					named.name = value;
+				} else {
+					mxUtils.alert(Settings.messageFor(error, named));
 				}
 
 				return oldName;
 			}
 		};
+	}
+
+	private static messageFor(error: NameError, named: Table | Column): string {
+		if (error === 'required') {
+			return named instanceof Table
+				? NameValidator.MESSAGES.requiredTable
+				: NameValidator.MESSAGES.requiredColumn;
+		}
+
+		return NameValidator.MESSAGES[error];
 	}
 
 	private setLayoutForSwimlane(): void {
