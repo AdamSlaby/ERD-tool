@@ -61,14 +61,4 @@ export class Table implements SqlGeneratorStrategy {
 
 		return sql;
 	}
-
-	public clone(): Table {
-		const copy: unknown = mxUtils.clone(this);
-
-		if (!(copy instanceof Table)) {
-			throw new Error('mxUtils.clone did not copy the table');
-		}
-
-		return copy;
-	}
 }
