@@ -119,7 +119,7 @@ export class AppComponent implements AfterViewInit {
   );
   private readonly graph = this.editor.graph;
   private readonly model = this.graph.getModel();
-  protected sqlCode = '';
+  protected readonly sqlCode = signal('');
   protected relation = Relations;
   protected radioModel = 'OneToOne';
 
@@ -200,10 +200,10 @@ export class AppComponent implements AfterViewInit {
   }
 
   protected openModal(template: TemplateRef<unknown>): void {
-    this.sqlCode = '';
+    this.sqlCode.set('');
 
     if (this.isErdValid()) {
-      this.generateSql();
+      this.sqlCode.set(this.generateSql());
       this.modalRef = this.modalService.show(template, { class: 'modal-lg' });
     } else {
       alert('Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne');
@@ -248,9 +248,10 @@ export class AppComponent implements AfterViewInit {
     });
   }
 
-  private generateSql(): void {
+  private generateSql(): string {
     const parent = this.graph.getDefaultParent();
     const childCount = this.model.getChildCount(parent);
+    let sql = '';
     let relations = '';
 
     for (let i = 0; i < childCount; i++) {
@@ -259,26 +260,28 @@ export class AppComponent implements AfterViewInit {
       if (!this.model.isEdge(child) && !Utility.tableOf(child).isAbstract) {
         const table = Utility.tableOf(child);
 
-        this.sqlCode += '\nCREATE TABLE IF NOT EXISTS ' + table.name + ' (';
-        this.sqlCode += table.generateSql();
+        sql += '\nCREATE TABLE IF NOT EXISTS ' + table.name + ' (';
+        sql += table.generateSql();
         table.columns.forEach((column) => {
           if (column.foreignKey) {
             relations += column.foreignKey.generateSql();
           }
         });
-        this.sqlCode = this.sqlCode.slice(0, -1);
-        this.sqlCode += '\n);';
-        this.sqlCode += '\n';
+        sql = sql.slice(0, -1);
+        sql += '\n);';
+        sql += '\n';
       } else if (this.model.isEdge(child)) {
         const edgeValue = Utility.edgeValueOf(child);
 
         if (edgeValue instanceof Relation) {
-          this.sqlCode += edgeValue.generateSql();
+          sql += edgeValue.generateSql();
         }
       }
     }
 
-    this.sqlCode += relations;
+    sql += relations;
+
+    return sql;
   }
 
   private isErdValid(): boolean {
