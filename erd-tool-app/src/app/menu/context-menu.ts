@@ -40,10 +40,8 @@ export class ContextMenu {
         menu.addItem('Dodaj kolumnę', 'assets/add.png', () => this.addNewColumn(cell));
 
         if (this.checkInheritanceRelation(cell)) {
-            menu.addItem(
-                'Ustaw abstrakcję',
-                this.setPropertyIcon(Utility.tableOf(cell).isAbstract),
-                () => this.setAbstract(cell),
+            menu.addItem('Ustaw abstrakcję', this.setPropertyIcon(Utility.tableOf(cell).isAbstract), () =>
+                this.setAbstract(cell),
             );
         }
     }
@@ -58,9 +56,7 @@ export class ContextMenu {
         );
 
         if (!column.primaryKey) {
-            menu.addItem('Unique', this.setPropertyIcon(column.unique), () =>
-                this.changeColumnType(cell, Type.UNIQUE),
-            );
+            menu.addItem('Unique', this.setPropertyIcon(column.unique), () => this.changeColumnType(cell, Type.UNIQUE));
             menu.addItem('Not null', this.setPropertyIcon(column.notNull), () =>
                 this.changeColumnType(cell, Type.NOT_NULL),
             );
@@ -177,19 +173,11 @@ export class ContextMenu {
     }
 
     private getCellType(cell: mxCell): CellType {
-        if (
-            !this.graph.isSwimlane(cell) &&
-            !this.graph.getModel().isEdge(cell) &&
-            !Utility.columnOf(cell).foreignKey
-        ) {
+        if (!this.graph.isSwimlane(cell) && !this.graph.getModel().isEdge(cell) && !Utility.columnOf(cell).foreignKey) {
             return CellType.COLUMN;
         }
 
-        if (
-            !this.graph.isSwimlane(cell) &&
-            !this.graph.getModel().isEdge(cell) &&
-            Utility.columnOf(cell).foreignKey
-        ) {
+        if (!this.graph.isSwimlane(cell) && !this.graph.getModel().isEdge(cell) && Utility.columnOf(cell).foreignKey) {
             return CellType.FOREIGN_KEY;
         }
 

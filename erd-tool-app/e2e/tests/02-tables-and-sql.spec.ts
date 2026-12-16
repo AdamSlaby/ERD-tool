@@ -1,18 +1,6 @@
-import {
-    test,
-    expect,
-    canvas,
-    addTable,
-    generateSql,
-    moveTable,
-    canvasText,
-    boundingBoxOf,
-} from './helpers';
+import { test, expect, canvas, addTable, generateSql, moveTable, canvasText, boundingBoxOf } from './helpers';
 
-test('adding a table shows "Entity" with a primary key column "ColumnId"', async ({
-    page,
-    errors,
-}) => {
+test('adding a table shows "Entity" with a primary key column "ColumnId"', async ({ page, errors }) => {
     await addTable(page);
     await expect(canvas(page).getByText('Entity', { exact: true })).toBeVisible();
     await expect(canvas(page).getByText('ColumnId: typ INT', { exact: true })).toBeVisible();
@@ -56,11 +44,7 @@ test('"Plik" -> "Generuj sql" shows the SQL of one table in a modal', async ({ p
     expect(errors).toEqual([]);
 });
 
-test('two tables named "Entity" raise an alert and no modal opens', async ({
-    page,
-    dialogs,
-    errors,
-}) => {
+test('two tables named "Entity" raise an alert and no modal opens', async ({ page, dialogs, errors }) => {
     await addTable(page);
     await moveTable(page, 'Entity', { dx: 450, dy: 0 });
     await addTable(page);

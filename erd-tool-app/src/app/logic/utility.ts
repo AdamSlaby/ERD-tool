@@ -19,12 +19,7 @@ export abstract class Utility {
     public static valueOf(cell: mxCell): CellValue {
         const value: unknown = cell.value;
 
-        if (
-            value instanceof Table ||
-            value instanceof Column ||
-            value instanceof Relation ||
-            value === INHERITANCE
-        ) {
+        if (value instanceof Table || value instanceof Column || value instanceof Relation || value === INHERITANCE) {
             return value;
         }
 

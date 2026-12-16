@@ -21,12 +21,9 @@ describe('NameValidator', () => {
     });
 
     describe('isNameReserved', () => {
-        it.each(['select', 'SELECT', 'SeLeCt', 'varchar'])(
-            'is true for %j in any letter case',
-            (name) => {
-                expect(NameValidator.isNameReserved(name)).toBe(true);
-            },
-        );
+        it.each(['select', 'SELECT', 'SeLeCt', 'varchar'])('is true for %j in any letter case', (name) => {
+            expect(NameValidator.isNameReserved(name)).toBe(true);
+        });
 
         it.each(['selection', 'ColumnId', 'Entity'])('is false for %j', (name) => {
             expect(NameValidator.isNameReserved(name)).toBe(false);

@@ -80,17 +80,9 @@ export class Relation implements SqlGeneratorStrategy {
 
     private getAdditionalTableColumn(columnNumber: number): string {
         if (columnNumber === 1) {
-            return (
-                Utility.tableOf(this.firstTable).name +
-                '_' +
-                Utility.columnOf(this.firstPrimaryKey).name
-            );
+            return Utility.tableOf(this.firstTable).name + '_' + Utility.columnOf(this.firstPrimaryKey).name;
         } else {
-            return (
-                Utility.tableOf(this.secondTable).name +
-                '_' +
-                Utility.columnOf(this.secondPrimaryKey).name
-            );
+            return Utility.tableOf(this.secondTable).name + '_' + Utility.columnOf(this.secondPrimaryKey).name;
         }
     }
 }

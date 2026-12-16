@@ -41,10 +41,7 @@ export class Settings {
     public setLogicForCellValueChanged(): void {
         // The value is a Column from the side form or the context menu, or a string from editing
         // a name in place on the canvas.
-        this.graph.getModel().valueForCellChanged = (
-            cell: mxCell,
-            value: Column | string,
-        ): Column | string => {
+        this.graph.getModel().valueForCellChanged = (cell: mxCell, value: Column | string): Column | string => {
             if (typeof value !== 'string') {
                 // The side form saved a whole column.
                 const column = Utility.columnOf(cell);
@@ -162,9 +159,7 @@ export class Settings {
 
                 this.graph.getModel().beginUpdate();
                 try {
-                    const column1 = this.graph
-                        .getModel()
-                        .cloneCell(new Column('').getDefaultColumnCell());
+                    const column1 = this.graph.getModel().cloneCell(new Column('').getDefaultColumnCell());
 
                     const foreignKeyColumn = Utility.columnOf(column1);
 
@@ -220,10 +215,7 @@ export class Settings {
                         Utility.columnOf(terminal),
                     );
                     this.graph.getModel().remove(terminal);
-                } else if (
-                    this.graph.getModel().isEdge(cell) &&
-                    Utility.edgeValueOf(cell) === INHERITANCE
-                ) {
+                } else if (this.graph.getModel().isEdge(cell) && Utility.edgeValueOf(cell) === INHERITANCE) {
                     // The child stops inheriting, whether the relation or either table was removed.
                     const child = this.graph.getModel().getTerminal(cell, true);
                     const parent = this.graph.getModel().getTerminal(cell, false);
@@ -241,12 +233,7 @@ export class Settings {
             const value = Utility.valueOf(cell);
 
             // Tables and columns have a name; relations and the inheritance marker do not.
-            if (
-                value != null &&
-                typeof value === 'object' &&
-                'name' in value &&
-                value.name != null
-            ) {
+            if (value != null && typeof value === 'object' && 'name' in value && value.name != null) {
                 return value.name;
             }
 
@@ -261,8 +248,7 @@ export class Settings {
                 let label = '';
 
                 if (column.primaryKey) {
-                    label +=
-                        '<img alt="primary key" src="assets/key.png" width="16" height="16" align="top">&nbsp;';
+                    label += '<img alt="primary key" src="assets/key.png" width="16" height="16" align="top">&nbsp;';
                 }
 
                 if (column.foreignKey) {
@@ -271,13 +257,11 @@ export class Settings {
                 }
 
                 if (column.unique) {
-                    label +=
-                        '<img alt="unique" src="assets/unique.png" width="16" height="16" align="top">&nbsp;';
+                    label += '<img alt="unique" src="assets/unique.png" width="16" height="16" align="top">&nbsp;';
                 }
 
                 if (column.notNull) {
-                    label +=
-                        '<img alt="not null" src="assets/notNull.png" width="16" height="16" align="top">&nbsp;';
+                    label += '<img alt="not null" src="assets/notNull.png" width="16" height="16" align="top">&nbsp;';
                 }
 
                 return (

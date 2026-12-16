@@ -115,11 +115,7 @@ export async function pointAt(page: Page, point: Point): Promise<void> {
 }
 
 /** Clicks a point on the canvas (see pointAt). */
-export async function clickCanvasAt(
-    page: Page,
-    point: Point,
-    options?: { button?: 'left' | 'right' },
-): Promise<void> {
+export async function clickCanvasAt(page: Page, point: Point, options?: { button?: 'left' | 'right' }): Promise<void> {
     await pointAt(page, point);
     await page.mouse.click(point.x, point.y, options);
 }
@@ -177,10 +173,7 @@ async function waitUntilStill(page: Page, testId: string): Promise<void> {
         .poll(
             async () => {
                 const running = await page.evaluate(
-                    () =>
-                        document
-                            .getAnimations()
-                            .filter((animation) => animation.playState === 'running').length,
+                    () => document.getAnimations().filter((animation) => animation.playState === 'running').length,
                 );
                 const box = JSON.stringify(await target.boundingBox());
                 const still = running === 0 && box !== 'null' && box === last;
@@ -196,11 +189,7 @@ async function waitUntilStill(page: Page, testId: string): Promise<void> {
 
 async function openAccordionGroup(
     page: Page,
-    {
-        heading,
-        contentTestId,
-        clickTestId,
-    }: { heading: string; contentTestId: string; clickTestId: string },
+    { heading, contentTestId, clickTestId }: { heading: string; contentTestId: string; clickTestId: string },
 ): Promise<void> {
     const content = page.getByTestId(contentTestId);
 
@@ -223,11 +212,7 @@ export async function addTable(page: Page): Promise<void> {
 }
 
 /** Moves a table by (dx, dy) by dragging its title bar. */
-export async function moveTable(
-    page: Page,
-    tableName: string,
-    { dx, dy }: { dx: number; dy: number },
-): Promise<void> {
+export async function moveTable(page: Page, tableName: string, { dx, dy }: { dx: number; dy: number }): Promise<void> {
     const before = await titleCentre(page, tableName);
     const from = await grabPoint(page, tableName);
 
@@ -279,11 +264,7 @@ export async function chooseRelationType(page: Page, type: RelationType): Promis
 }
 
 /** Chooses a relation type from the keyboard: focus its button, then press `key`. */
-export async function chooseRelationTypeWithKey(
-    page: Page,
-    type: RelationType,
-    key: 'Space' | 'Enter',
-): Promise<void> {
+export async function chooseRelationTypeWithKey(page: Page, type: RelationType, key: 'Space' | 'Enter'): Promise<void> {
     await openAccordionGroup(page, {
         heading: 'Relacje',
         contentTestId: 'relation-one-to-one',
@@ -382,9 +363,7 @@ export async function menuItems(page: Page, first: string): Promise<string[]> {
 
     const rows = page.getByRole('table').filter({ has: cell }).getByRole('row');
 
-    return (await rows.allInnerTexts())
-        .map((text) => text.trim())
-        .filter((text) => text.length > 0);
+    return (await rows.allInnerTexts()).map((text) => text.trim()).filter((text) => text.length > 0);
 }
 
 /** Opens "Plik" -> "Generuj sql", returns the text area content and closes the modal. */
@@ -438,11 +417,7 @@ export async function relationPoint(page: Page, leftTable: string, y: number): P
 }
 
 /** Vertical centre of a table with `columns` rows. */
-export async function tableCentreY(
-    page: Page,
-    tableName: string,
-    columns: number,
-): Promise<number> {
+export async function tableCentreY(page: Page, tableName: string, columns: number): Promise<number> {
     const title = await titleCentre(page, tableName);
     const top = title.y - 15;
 

@@ -1,24 +1,6 @@
 import { NgClass } from '@angular/common';
-import {
-    AfterViewInit,
-    Component,
-    computed,
-    ElementRef,
-    inject,
-    signal,
-    TemplateRef,
-    viewChild,
-} from '@angular/core';
-import {
-    disabled,
-    form,
-    FormField,
-    FormRoot,
-    maxLength,
-    pattern,
-    required,
-    validate,
-} from '@angular/forms/signals';
+import { AfterViewInit, Component, computed, ElementRef, inject, signal, TemplateRef, viewChild } from '@angular/core';
+import { disabled, form, FormField, FormRoot, maxLength, pattern, required, validate } from '@angular/forms/signals';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faProjectDiagram, faTable } from '@fortawesome/free-solid-svg-icons';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
@@ -55,15 +37,7 @@ interface ColumnFormModel {
 
 @Component({
     selector: 'app-root',
-    imports: [
-        NgClass,
-        FontAwesomeModule,
-        AccordionModule,
-        BsDropdownModule,
-        TooltipModule,
-        FormField,
-        FormRoot,
-    ],
+    imports: [NgClass, FontAwesomeModule, AccordionModule, BsDropdownModule, TooltipModule, FormField, FormRoot],
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.css'],
 })
@@ -108,9 +82,7 @@ export class AppComponent implements AfterViewInit {
             },
         },
     );
-    protected readonly showNameErrors = computed(
-        () => this.submitted() && this.columnForm.name().invalid(),
-    );
+    protected readonly showNameErrors = computed(() => this.submitted() && this.columnForm.name().invalid());
     protected readonly nameErrors = computed(() => {
         const kinds = new Set(
             this.columnForm
@@ -135,8 +107,7 @@ export class AppComponent implements AfterViewInit {
 
     private readonly modalService = inject(BsModalService);
 
-    private readonly graphContainer =
-        viewChild.required<ElementRef<HTMLDivElement>>('graphContainer');
+    private readonly graphContainer = viewChild.required<ElementRef<HTMLDivElement>>('graphContainer');
 
     public ngAfterViewInit(): void {
         this.editor.setGraphContainer(this.graphContainer().nativeElement);
@@ -182,12 +153,7 @@ export class AppComponent implements AfterViewInit {
         this.model.beginUpdate();
         try {
             this.graph.addCell(entity, parent);
-            entity.geometry.alternateBounds = new mxRectangle(
-                0,
-                0,
-                entity.geometry.width,
-                entity.geometry.height,
-            );
+            entity.geometry.alternateBounds = new mxRectangle(0, 0, entity.geometry.width, entity.geometry.height);
         } finally {
             this.model.endUpdate();
         }
@@ -223,12 +189,8 @@ export class AppComponent implements AfterViewInit {
             this.sqlCode.set(this.generateSql());
             this.modalRef = this.modalService.show(template, { class: 'modal-lg' });
         } else {
-            alert(
-                'Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne',
-            );
-            console.error(
-                'Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne',
-            );
+            alert('Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne');
+            console.error('Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne');
         }
     }
 

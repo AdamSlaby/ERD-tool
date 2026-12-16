@@ -23,10 +23,7 @@ module.exports = defineConfig([
             curly: ['error', 'all'],
             // Names say what they hold. Allowed short names: loop indexes, coordinates and
             // offsets, and _ for a value that is deliberately ignored.
-            'id-length': [
-                'error',
-                { min: 3, properties: 'never', exceptions: ['i', 'j', 'x', 'y', 'dx', 'dy', '_'] },
-            ],
+            'id-length': ['error', { min: 3, properties: 'never', exceptions: ['i', 'j', 'x', 'y', 'dx', 'dy', '_'] }],
             // Unused imports are errors that eslint --fix removes; the plugin's no-unused-vars
             // replaces @typescript-eslint/no-unused-vars.
             '@typescript-eslint/no-unused-vars': 'off',
@@ -46,10 +43,7 @@ module.exports = defineConfig([
             'max-depth': ['error', 3],
             'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }],
             '@typescript-eslint/max-params': ['error', { max: 3 }],
-            '@typescript-eslint/explicit-member-accessibility': [
-                'error',
-                { accessibility: 'explicit' },
-            ],
+            '@typescript-eslint/explicit-member-accessibility': ['error', { accessibility: 'explicit' }],
             '@typescript-eslint/member-ordering': [
                 'error',
                 {
@@ -90,8 +84,7 @@ module.exports = defineConfig([
             'no-restricted-syntax': [
                 'error',
                 {
-                    selector:
-                        'PropertyDefinition[definite=true], VariableDeclarator[definite=true]',
+                    selector: 'PropertyDefinition[definite=true], VariableDeclarator[definite=true]',
                     message: 'Initialise the value or allow null instead of asserting it with !.',
                 },
             ],

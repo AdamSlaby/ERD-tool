@@ -9,10 +9,7 @@ export abstract class ArrowStyle {
 
                 return (): void => {
                     canvas.begin();
-                    canvas.moveTo(
-                        endPoint.x - offsetX - offsetY / 2,
-                        endPoint.y - offsetY + offsetX / 2,
-                    );
+                    canvas.moveTo(endPoint.x - offsetX - offsetY / 2, endPoint.y - offsetY + offsetX / 2);
                     canvas.moveTo(endPoint.x + offsetY / 2, endPoint.y - offsetX / 2);
                     canvas.lineTo(endPoint.x - offsetX, endPoint.y - offsetY);
                     canvas.lineTo(endPoint.x - offsetY / 2, endPoint.y + offsetX / 2);

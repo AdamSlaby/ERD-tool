@@ -32,31 +32,19 @@ async function bookToAuthor(page: Page, type: RelationType): Promise<void> {
 }
 
 for (const type of ['one-to-one', 'one-to-many'] as const) {
-    test(`${type}: adds a foreign key column to the source table`, async ({
-        page,
-        errors,
-        dialogs,
-    }) => {
+    test(`${type}: adds a foreign key column to the source table`, async ({ page, errors, dialogs }) => {
         await bookToAuthor(page, type);
 
         await expect(canvas(page).getByText('ColumnId_FK: typ INT', { exact: true })).toBeVisible();
-        expect(await canvasText(page)).toBe(
-            'Author\nColumnId: typ INT\nBook\nColumnId: typ INT\nColumnId_FK: typ INT',
-        );
+        expect(await canvasText(page)).toBe('Author\nColumnId: typ INT\nBook\nColumnId: typ INT\nColumnId_FK: typ INT');
         await expect(canvas(page).getByAltText('primary key')).toHaveCount(2);
         await expect(canvas(page).getByAltText('foreign key')).toHaveCount(1);
-        await expect(canvas(page).getByAltText('unique')).toHaveCount(
-            type === 'one-to-one' ? 1 : 0,
-        );
+        await expect(canvas(page).getByAltText('unique')).toHaveCount(type === 'one-to-one' ? 1 : 0);
         // Fails unless the label is under Book's title: the foreign key is in Book.
         await columnPoint(page, 'Book', 'ColumnId_FK: typ INT');
         await openRelationMenu(
             page,
-            await relationPoint(
-                page,
-                'Book',
-                (await columnPoint(page, 'Book', 'ColumnId_FK: typ INT')).y,
-            ),
+            await relationPoint(page, 'Book', (await columnPoint(page, 'Book', 'ColumnId_FK: typ INT')).y),
         );
         expect(await menuItems(page, 'Usuń relację')).toEqual(['Usuń relację']);
         await closeMenu(page, 'Usuń relację');
@@ -83,18 +71,11 @@ for (const [key, type] of [
     });
 }
 
-test('many-to-many: generates a join table and no foreign key column', async ({
-    page,
-    errors,
-    dialogs,
-}) => {
+test('many-to-many: generates a join table and no foreign key column', async ({ page, errors, dialogs }) => {
     await bookToAuthor(page, 'many-to-many');
 
     expect(await canvasText(page)).toBe('Author\nColumnId: typ INT\nBook\nColumnId: typ INT');
-    await openRelationMenu(
-        page,
-        await relationPoint(page, 'Book', await tableCentreY(page, 'Book', 1)),
-    );
+    await openRelationMenu(page, await relationPoint(page, 'Book', await tableCentreY(page, 'Book', 1)));
     expect(await menuItems(page, 'Usuń relację')).toEqual(['Usuń relację']);
     await closeMenu(page, 'Usuń relację');
 
@@ -123,10 +104,7 @@ test('inheritance: the child table gets the parent columns except its primary ke
     expect(await canvasText(page)).toBe(
         'Person\nColumnId: typ INT\nColumnName: typ VARCHAR(255)\nEmployee\nColumnId: typ INT',
     );
-    await openRelationMenu(
-        page,
-        await relationPoint(page, 'Employee', await tableCentreY(page, 'Employee', 1)),
-    );
+    await openRelationMenu(page, await relationPoint(page, 'Employee', await tableCentreY(page, 'Employee', 1)));
     await closeMenu(page, 'Usuń relację');
 
     expect(await generateSql(page)).toMatchSnapshot('inheritance.sql');
@@ -134,11 +112,7 @@ test('inheritance: the child table gets the parent columns except its primary ke
     expect(errors).toEqual([]);
 });
 
-test('table menu: "Ustaw abstrakcję" makes the parent abstract', async ({
-    page,
-    errors,
-    dialogs,
-}) => {
+test('table menu: "Ustaw abstrakcję" makes the parent abstract', async ({ page, errors, dialogs }) => {
     await addTwoTables(page, 'Person', 'Employee');
     await openTableMenu(page, 'Person');
     await clickMenuItem(page, 'Dodaj kolumnę');
@@ -146,23 +120,13 @@ test('table menu: "Ustaw abstrakcję" makes the parent abstract', async ({
     await connectTables(page, 'Employee', 'Person');
 
     await openTableMenu(page, 'Employee');
-    expect(await menuItems(page, 'Usuń tabelę')).toEqual([
-        'Usuń tabelę',
-        'Dodaj kolumnę',
-        'Ustaw abstrakcję',
-    ]);
+    expect(await menuItems(page, 'Usuń tabelę')).toEqual(['Usuń tabelę', 'Dodaj kolumnę', 'Ustaw abstrakcję']);
     await closeMenu(page, 'Usuń tabelę');
     await openTableMenu(page, 'Person');
-    expect(await menuItems(page, 'Usuń tabelę')).toEqual([
-        'Usuń tabelę',
-        'Dodaj kolumnę',
-        'Ustaw abstrakcję',
-    ]);
+    expect(await menuItems(page, 'Usuń tabelę')).toEqual(['Usuń tabelę', 'Dodaj kolumnę', 'Ustaw abstrakcję']);
     await clickMenuItem(page, 'Ustaw abstrakcję');
 
-    expect(await canvasText(page)).toBe(
-        'Person\nColumnName: typ VARCHAR(255)\nEmployee\nColumnId: typ INT',
-    );
+    expect(await canvasText(page)).toBe('Person\nColumnName: typ VARCHAR(255)\nEmployee\nColumnId: typ INT');
     expect(await generateSql(page)).toMatchSnapshot('abstract-parent.sql');
 
     await chooseRelationType(page, 'one-to-many');
@@ -174,10 +138,7 @@ test('table menu: "Ustaw abstrakcję" makes the parent abstract', async ({
     expect(errors).toEqual([]);
 });
 
-test('"Ustaw abstrakcję" twice makes the table concrete again, without its primary key', async ({
-    page,
-    errors,
-}) => {
+test('"Ustaw abstrakcję" twice makes the table concrete again, without its primary key', async ({ page, errors }) => {
     await addTwoTables(page, 'Person', 'Employee');
     await chooseRelationType(page, 'inheritance');
     await connectTables(page, 'Employee', 'Person');
@@ -190,11 +151,7 @@ test('"Ustaw abstrakcję" twice makes the table concrete again, without its prim
     expect(errors).toEqual([]);
 });
 
-test('relations that need a primary key show an alert and are not created', async ({
-    page,
-    dialogs,
-    errors,
-}) => {
+test('relations that need a primary key show an alert and are not created', async ({ page, dialogs, errors }) => {
     await addTwoTables(page, 'Author', 'Book');
     await openColumnMenu(page, 'Author', 'ColumnId: typ INT');
     await clickMenuItem(page, 'Primary key');
@@ -242,10 +199,7 @@ test('deleting the referenced table of a one-to-many relation', async ({ page, e
 
 test('deleting a many-to-many relation removes the join table', async ({ page, errors }) => {
     await bookToAuthor(page, 'many-to-many');
-    await openRelationMenu(
-        page,
-        await relationPoint(page, 'Book', await tableCentreY(page, 'Book', 1)),
-    );
+    await openRelationMenu(page, await relationPoint(page, 'Book', await tableCentreY(page, 'Book', 1)));
     await clickMenuItem(page, 'Usuń relację');
 
     expect(await generateSql(page)).toMatchSnapshot('many-to-many-relation-deleted.sql');
@@ -303,10 +257,7 @@ test('deleting the child table of an inheritance pair', async ({ page, errors })
 
 test('deleting an inheritance relation', async ({ page, errors }) => {
     await personAndEmployee(page);
-    await openRelationMenu(
-        page,
-        await relationPoint(page, 'Employee', await tableCentreY(page, 'Employee', 1)),
-    );
+    await openRelationMenu(page, await relationPoint(page, 'Employee', await tableCentreY(page, 'Employee', 1)));
     await clickMenuItem(page, 'Usuń relację');
 
     await openTableMenu(page, 'Employee');

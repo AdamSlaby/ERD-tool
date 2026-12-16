@@ -31,10 +31,7 @@
               }
             ],
             "styles": ["node_modules/bootstrap/dist/css/bootstrap.min.css", "src/styles.css"],
-            "scripts": [
-              "src/config/mxgraph-config.js",
-              "node_modules/mxgraph/javascript/mxClient.js"
-            ]
+            "scripts": ["src/config/mxgraph-config.js", "node_modules/mxgraph/javascript/mxClient.js"]
           },
           "configurations": {
             "production": {

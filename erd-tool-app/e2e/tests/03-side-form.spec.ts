@@ -17,10 +17,7 @@ import {
 const sideFormHeading = (page: import('@playwright/test').Page, table: string): Locator =>
     page.getByRole('heading', { name: `Tabela ${table}` });
 
-test('clicking a column opens the side form; "Zapisz" updates the canvas and the SQL', async ({
-    page,
-    errors,
-}) => {
+test('clicking a column opens the side form; "Zapisz" updates the canvas and the SQL', async ({ page, errors }) => {
     await addTable(page);
     await clickColumn(page, 'Entity', 'ColumnId: typ INT');
 
@@ -91,8 +88,7 @@ test('invalid column names show their own error and do not change the column', a
         required: 'Musisz podać nazwę kolumny',
         reserved: 'Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę',
         tooLong: 'Podana nazwa jest zbyt długa. Maksymalnie może mieć 63 znaki',
-        pattern:
-            'Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i podkreślenie.',
+        pattern: 'Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i podkreślenie.',
     };
     const nameInput = page.locator('#nameInput');
     const save = page.getByRole('button', { name: 'Zapisz' });
@@ -150,9 +146,7 @@ test('ticking "Klucz główny" disables "Unique" and "Not Null"', async ({ page,
     // The default column is a primary key; add a plain one through the table menu.
     await openTableMenu(page, 'Entity');
     await clickMenuItem(page, 'Dodaj kolumnę');
-    await expect(
-        canvas(page).getByText('ColumnName: typ VARCHAR(255)', { exact: true }),
-    ).toBeVisible();
+    await expect(canvas(page).getByText('ColumnName: typ VARCHAR(255)', { exact: true })).toBeVisible();
 
     await clickColumn(page, 'Entity', 'ColumnId: typ INT');
     await expect(page.getByLabel('Klucz główny')).toBeChecked();

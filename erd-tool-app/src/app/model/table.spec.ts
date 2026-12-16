@@ -15,11 +15,7 @@ function column(name: string, props: Partial<Column> = {}): Column {
 
 describe('Table.generateSql', () => {
     it('writes every column in order', () => {
-        const person = table(
-            'Person',
-            column('Id', { primaryKey: true }),
-            column('Name', { type: 'VARCHAR(255)' }),
-        );
+        const person = table('Person', column('Id', { primaryKey: true }), column('Name', { type: 'VARCHAR(255)' }));
 
         expect(person.generateSql()).toBe('\n\tId INT PRIMARY KEY,\n\tName VARCHAR(255),');
     });
@@ -41,9 +37,7 @@ describe('Table.generateSql', () => {
         person.parent = being;
         employee.parent = person;
 
-        expect(employee.generateSql()).toBe(
-            '\n\tEmployeeId INT PRIMARY KEY,\n\tName INT,\n\tBorn INT,',
-        );
+        expect(employee.generateSql()).toBe('\n\tEmployeeId INT PRIMARY KEY,\n\tName INT,\n\tBorn INT,');
     });
 
     it('setAbstract drops the primary key, and a child still inherits the other columns', () => {

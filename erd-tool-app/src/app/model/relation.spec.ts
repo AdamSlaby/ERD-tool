@@ -43,8 +43,6 @@ describe('Relation.generateSql (many to many)', () => {
             secondPrimaryKey: keyCell('Id', 'BIGINT'),
         });
 
-        expect(relation.generateSql()).toContain(
-            '\tBook_Isbn VARCHAR(13) NOT NULL,\n\tAuthor_Id BIGINT NOT NULL,\n',
-        );
+        expect(relation.generateSql()).toContain('\tBook_Isbn VARCHAR(13) NOT NULL,\n\tAuthor_Id BIGINT NOT NULL,\n');
     });
 });
