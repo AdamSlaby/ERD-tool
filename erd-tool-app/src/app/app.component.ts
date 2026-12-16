@@ -9,7 +9,6 @@ import {
   TemplateRef,
   viewChild,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import {
   disabled,
   form,
@@ -23,7 +22,6 @@ import {
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { faProjectDiagram, faTable } from '@fortawesome/free-solid-svg-icons';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
-import { ButtonsModule } from 'ngx-bootstrap/buttons';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
@@ -59,10 +57,8 @@ interface ColumnFormModel {
   selector: 'app-root',
   imports: [
     NgClass,
-    FormsModule,
     FontAwesomeModule,
     AccordionModule,
-    ButtonsModule,
     BsDropdownModule,
     TooltipModule,
     FormField,
@@ -116,7 +112,8 @@ export class AppComponent implements AfterViewInit {
   private readonly model = this.graph.getModel();
   protected readonly sqlCode = signal('');
   protected relation = Relations;
-  protected radioModel = 'OneToOne';
+  // The relation type the next relation is drawn with; ngAfterViewInit sets its edge style.
+  protected readonly relationType = signal(Relations.ONE_TO_ONE);
 
   private readonly modalService = inject(BsModalService);
 
@@ -179,6 +176,13 @@ export class AppComponent implements AfterViewInit {
   }
 
   protected changeRelationType(relation: Relations): void {
+    // Choosing the type that is already chosen changes nothing.
+    if (this.relationType() === relation) {
+      return;
+    }
+
+    this.relationType.set(relation);
+
     switch (relation) {
       case Relations.ONE_TO_ONE:
         Styles.setOneToOneEdgeStyle(this.graph);

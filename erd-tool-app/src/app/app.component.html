@@ -49,33 +49,36 @@
             <div class="btn-group">
               <button
                 type="button"
+                role="radio"
+                [attr.aria-checked]="relationType() === relation.ONE_TO_ONE"
+                [class.active]="relationType() === relation.ONE_TO_ONE"
+                (click)="changeRelationType(relation.ONE_TO_ONE)"
                 class="btn btn-light me-2"
                 data-testid="relation-one-to-one"
-                [(ngModel)]="radioModel"
-                (ngModelChange)="changeRelationType(relation.ONE_TO_ONE)"
-                btnRadio="OneToOne"
                 tooltip="Jeden do jeden"
               >
                 <img alt="one-to-one" src="assets/one-to-one.svg" width="50px" height="50px" />
               </button>
               <button
                 type="button"
+                role="radio"
+                [attr.aria-checked]="relationType() === relation.ONE_TO_MANY"
+                [class.active]="relationType() === relation.ONE_TO_MANY"
+                (click)="changeRelationType(relation.ONE_TO_MANY)"
                 class="btn btn-light me-2"
-                btnRadio="OneToMany"
                 data-testid="relation-one-to-many"
-                [(ngModel)]="radioModel"
-                (ngModelChange)="changeRelationType(relation.ONE_TO_MANY)"
                 tooltip="Jeden do wielu"
               >
                 <img alt="one-to-many" src="assets/one-to-many.svg" width="50px" height="50px" />
               </button>
               <button
                 type="button"
+                role="radio"
+                [attr.aria-checked]="relationType() === relation.MANY_TO_MANY"
+                [class.active]="relationType() === relation.MANY_TO_MANY"
+                (click)="changeRelationType(relation.MANY_TO_MANY)"
                 class="btn btn-light"
-                [(ngModel)]="radioModel"
-                (ngModelChange)="changeRelationType(relation.MANY_TO_MANY)"
                 data-testid="relation-many-to-many"
-                btnRadio="ManyToMany"
                 tooltip="Wiele do wielu"
               >
                 <img alt="many-to-many" src="assets/many-to-many.svg" width="50px" height="50px" />
@@ -84,11 +87,12 @@
             <div class="btn-group">
               <button
                 type="button"
+                role="radio"
+                [attr.aria-checked]="relationType() === relation.INHERITANCE"
+                [class.active]="relationType() === relation.INHERITANCE"
+                (click)="changeRelationType(relation.INHERITANCE)"
                 class="btn btn-light"
-                [(ngModel)]="radioModel"
-                (ngModelChange)="changeRelationType(relation.INHERITANCE)"
                 data-testid="relation-inheritance"
-                btnRadio="Inheritance"
                 tooltip="Dziedziczenie"
               >
                 <img alt="inheritance" src="assets/inheritance.png" width="100px" height="40px" />
@@ -109,7 +113,7 @@
       @if (selection(); as sel) {
         <div style="min-height: 55rem" class="col-3">
           <h3 class="text-center mt-2">Tabela {{ sel.tableName }}</h3>
-          <form [formRoot]="columnForm" ngNoForm>
+          <form [formRoot]="columnForm">
             <label class="col-form-label" for="nameInput">Nazwa kolumny</label>
             <input
               class="form-control"
