@@ -37,6 +37,15 @@
 	color: #393939 !important;
 }
 
+/* Bootstrap 5 underlines every link; these were plain text in Bootstrap 4, and a real link underlined on hover. */
+.menu-item {
+	text-decoration: none;
+}
+
+.menu-item[href]:hover {
+	text-decoration: underline;
+}
+
 .textarea {
 	width: 100%;
 	resize: none;
