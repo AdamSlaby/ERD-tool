@@ -54,11 +54,41 @@ Under `erd-tool-app/src/app`:
 
 The Playwright tests in `erd-tool-app/e2e/` drive the real canvas. `e2e/tests/helpers.ts` explains how they find and drag things on it. The generated SQL is compared with the snapshots in `e2e/tests/__snapshots__/`.
 
+## Design decisions
+
+The reasons behind choices that the code alone does not explain.
+
+**The app**
+
+- **The SQL is for MySQL.** The column types (`MEDIUMTEXT`, `TINYBLOB`), the reserved words and the 64-character limit on identifiers are MySQL's. Names typed by the user are limited to 63 characters. Generated names (`<key>_FK`, `<First>_<Second>` join tables) can be longer, so they are checked before the SQL is shown.
+- **Problems are reported when the SQL is generated, as well as when a relation is drawn.** A diagram can become invalid after its relations exist, for example by renaming a table or changing a key. So `checkSchema` checks the whole diagram every time, and `generateSql` only ever sees a valid one.
+- **Constraint names are `fk_<table>_<column>`.** They are the same on every run, so the output can be compared and tested. A repeated name gets `_2`, and a name over 64 characters is shortened and ends in a hash of the full name.
+- **mxGraph is loaded as global scripts, not imported** (`scripts` in `angular.json`, assets copied to `assets/mxgraph`). That is how mxGraph 4 expects to run. Its types come from `@typed-mxgraph/typed-mxgraph` through `import type` in `src/mxgraph-globals.d.ts`, so no second copy of mxGraph enters the bundle. `src/test-setup.ts` creates the same globals for the unit tests.
+- **The typings are patched** (`patches/`, applied by pnpm on install). The patch corrects four places where `@typed-mxgraph` declares less than mxGraph accepts, for example `addEdge` returning `null`. Each was checked against mxGraph's source.
+- **Each relation edge has the named style of its kind** (`oneToManyRelation` and so on). The default edge style follows the relation type the user picks next, and is only used for the edge being drawn.
+- **No zone.js.** mxGraph's event callbacks change what the page shows, outside anything Angular watches. Everything the template reads is therefore a signal or a `computed`, so Angular knows when to update. Development builds add an exhaustive no-changes check, which logs a console error for any binding that changed without a signal.
+
+**Dependencies and installs**
+
+- **Exact versions only, and nothing younger than 7 days.** `pnpm-workspace.yaml` sets `minimumReleaseAge` (7 days) and an empty `savePrefix`, so `pnpm add` also writes exact versions. A hijacked release is usually found and pulled within days. The cost is that updates, security fixes included, have to be made by hand.
+- **Install scripts of dependencies do not run.** `allowBuilds` lists each package that has one, all set to `false`: the build and the tests work without them.
+- **Node and pnpm are pinned exactly.** `engines` together with `engineStrict` makes an install under another Node version fail. `packageManager` pins pnpm by version and hash.
+- **oxfmt is pinned to an exact 0.x version,** because a new 0.x release may format differently. Commits that only reformat are listed in `.git-blame-ignore-revs`; run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once so that `git blame` skips them.
+
+**Tests**
+
+- **Playwright tests the production build,** served on 127.0.0.1:4300. The port avoids `ng serve`'s 4200, and the suite never reuses a server it did not start.
+- **Tests find elements by role, label, text, id or `data-testid`, never by Bootstrap class names,** which change between Bootstrap and ngx-bootstrap versions. Where nothing else is stable, the template has a `data-testid`.
+- **No retries.** A test that passes only on a second try is flaky, which is a bug in the app or the test. Under CI a stray `test.only` fails the run.
+
+**Continuous integration**
+
+- **Every action is pinned to a commit SHA,** with its release in a comment, and follows the same 7-day rule as npm packages. Permissions are read-only, and checkout does not keep credentials.
+
 ## Conventions
 
 The lint and formatter settings enforce most of these; the rest are kept by review.
 
-- Exact dependency versions only, and a new release is installed only once it is 7 days old (`minimumReleaseAge` in `pnpm-workspace.yaml`).
 - Code is indented with tabs, displayed 4 wide, and wrapped at 120 characters.
 - No type assertions (`x as T`) and no non-null assertions (`x!`): values are checked at runtime instead.
 - No method calls in templates: they read signals.
