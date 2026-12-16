@@ -13,6 +13,18 @@
       "root": "",
       "sourceRoot": "src",
       "prefix": "app",
+      "i18n": {
+        "sourceLocale": {
+          "code": "pl",
+          "subPath": ""
+        },
+        "locales": {
+          "en": {
+            "translation": "src/locale/messages.en.json",
+            "subPath": "en"
+          }
+        }
+      },
       "architect": {
         "build": {
           "builder": "@angular/build:application",
@@ -31,7 +43,10 @@
               }
             ],
             "styles": ["node_modules/bootstrap/dist/css/bootstrap.min.css", "src/styles.css"],
-            "scripts": ["src/config/mxgraph-config.js", "node_modules/mxgraph/javascript/mxClient.js"]
+            "scripts": ["src/config/mxgraph-config.js", "node_modules/mxgraph/javascript/mxClient.js"],
+            "polyfills": ["@angular/localize/init"],
+            "localize": true,
+            "i18nMissingTranslation": "error"
           },
           "configurations": {
             "production": {
@@ -52,7 +67,11 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "localize": false
+            },
+            "en": {
+              "localize": ["en"]
             }
           },
           "defaultConfiguration": "production"
@@ -65,6 +84,9 @@
             },
             "development": {
               "buildTarget": "erd-tool-app:build:development"
+            },
+            "development-en": {
+              "buildTarget": "erd-tool-app:build:development,en"
             }
           },
           "defaultConfiguration": "development"

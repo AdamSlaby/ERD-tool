@@ -14,6 +14,7 @@ minimumReleaseAgeExclude:
   - '@angular/compiler-cli@22.3.3'
   - '@angular/core@22.3.3'
   - '@angular/forms@22.3.3'
+  - '@angular/localize@22.3.3'
   - '@angular/platform-browser@22.3.3'
   - '@angular/router@22.3.3'
   - '@angular-devkit/architect@0.2203.1'
