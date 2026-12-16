@@ -4,15 +4,6 @@ import type { ForeignKey } from '../model/foreign-key';
 import { Relation } from '../model/relation';
 import { Table } from '../model/table';
 
-/** A foreign key constraint: table(column) references referencedTable(referencedColumn). */
-export interface SqlRelation {
-	table: string;
-	column: string;
-	referencedTable: string;
-	referencedColumn: string;
-	constraint: string;
-}
-
 export abstract class Utility {
 	// mxgraph types cell.value as any. These accessors are the one place that reads it: they
 	// check what the cell holds, and everything else reads values through them.
@@ -156,25 +147,6 @@ export abstract class Utility {
 		}
 
 		return null;
-	}
-
-	public static getSqlRelation(relation: SqlRelation): string {
-		return (
-			'ALTER TABLE ' +
-			relation.table +
-			' ADD CONSTRAINT ' +
-			relation.constraint +
-			'_ID' +
-			' FOREIGN KEY' +
-			' (' +
-			relation.column +
-			')' +
-			' REFERENCES ' +
-			relation.referencedTable +
-			'(' +
-			relation.referencedColumn +
-			');\n\n'
-		);
 	}
 
 	// The edge styles set by Styles always name both arrows (mxConstants.STYLE_STARTARROW

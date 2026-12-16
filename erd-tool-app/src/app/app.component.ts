@@ -13,9 +13,10 @@ import { Utility } from './logic/utility';
 import { ContextMenu } from './menu/context-menu';
 import { Column } from './model/column';
 import { ColumnType } from './model/column-type';
-import { Relation } from './model/relation';
 import { Table } from './model/table';
 import { Settings } from './settings/settings';
+import { readSchema } from './sql/schema-reader';
+import { generateSql } from './sql/sql-generator';
 import { ArrowStyle } from './styles/arrow-style';
 import { Styles } from './styles/vertex-styles';
 import { NameValidator } from './validator/name-validator';
@@ -175,7 +176,7 @@ export class AppComponent implements AfterViewInit {
 		this.sqlCode.set('');
 
 		if (this.isErdValid()) {
-			this.sqlCode.set(this.generateSql());
+			this.sqlCode.set(generateSql(readSchema(this.model, this.graph.getDefaultParent())));
 			this.modalRef = this.modalService.show(template, { class: 'modal-lg' });
 		} else {
 			alert('Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne');
@@ -209,42 +210,6 @@ export class AppComponent implements AfterViewInit {
 
 			evt.consume();
 		});
-	}
-
-	private generateSql(): string {
-		const parent = this.graph.getDefaultParent();
-		const childCount = this.model.getChildCount(parent);
-		let sql = '';
-		let relations = '';
-
-		for (let i = 0; i < childCount; i++) {
-			const child = this.model.getChildAt(parent, i);
-
-			if (!this.model.isEdge(child) && !Utility.tableOf(child).isAbstract) {
-				const table = Utility.tableOf(child);
-
-				sql += '\nCREATE TABLE IF NOT EXISTS ' + table.name + ' (';
-				sql += table.generateSql();
-				table.columns.forEach((column) => {
-					if (column.foreignKey) {
-						relations += column.foreignKey.generateSql();
-					}
-				});
-				sql = sql.slice(0, -1);
-				sql += '\n);';
-				sql += '\n';
-			} else if (this.model.isEdge(child)) {
-				const edgeValue = Utility.edgeValueOf(child);
-
-				if (edgeValue instanceof Relation) {
-					sql += edgeValue.generateSql();
-				}
-			}
-		}
-
-		sql += relations;
-
-		return sql;
 	}
 
 	private isErdValid(): boolean {

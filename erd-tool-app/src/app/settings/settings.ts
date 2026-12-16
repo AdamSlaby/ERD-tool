@@ -181,7 +181,6 @@ export class Settings {
 					foreignKeyColumn.foreignKey = new ForeignKey({
 						referenceTable: target,
 						referenceColumn: primaryKey,
-						sourceTable: source,
 						column: column1,
 					});
 

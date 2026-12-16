@@ -7,20 +7,6 @@ const manyToMany = { startArrow: 'oneToMany', endArrow: 'oneToMany' };
 const inheritance = { startArrow: 'none', endArrow: 'block' };
 
 describe('Utility', () => {
-	it('getSqlRelation writes an ALTER TABLE ... FOREIGN KEY statement', () => {
-		expect(
-			Utility.getSqlRelation({
-				table: 'Book',
-				column: 'ColumnId_FK',
-				referencedTable: 'Author',
-				referencedColumn: 'ColumnId',
-				constraint: '1704110400000',
-			}),
-		).toBe(
-			'ALTER TABLE Book ADD CONSTRAINT 1704110400000_ID FOREIGN KEY (ColumnId_FK) REFERENCES Author(ColumnId);\n\n',
-		);
-	});
-
 	it.each([
 		['one to one', oneToOne, true],
 		['one to many', oneToMany, false],

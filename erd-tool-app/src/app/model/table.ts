@@ -1,8 +1,7 @@
 import { Utility } from '../logic/utility';
 import { Column } from './column';
-import { SqlGeneratorStrategy } from './sql-generator-strategy';
 
-export class Table implements SqlGeneratorStrategy {
+export class Table {
 	public name: string;
 	public columns: Column[];
 	public parent: Table | null;
@@ -44,21 +43,5 @@ export class Table implements SqlGeneratorStrategy {
 		this.addColumn(Utility.columnOf(column));
 
 		return table;
-	}
-
-	public generateSql(isInherited?: boolean): string {
-		let sql = '';
-
-		this.columns.forEach((column) => {
-			if (!(column.primaryKey && isInherited)) {
-				sql += column.generateSql();
-			}
-		});
-
-		if (this.parent) {
-			sql += this.parent.generateSql(true);
-		}
-
-		return sql;
 	}
 }

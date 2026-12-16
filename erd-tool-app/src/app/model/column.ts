@@ -1,7 +1,6 @@
 import { ForeignKey } from './foreign-key';
-import { SqlGeneratorStrategy } from './sql-generator-strategy';
 
-export class Column implements SqlGeneratorStrategy {
+export class Column {
 	public name: string;
 	public type: string;
 	public primaryKey: boolean;
@@ -25,28 +24,6 @@ export class Column implements SqlGeneratorStrategy {
 		column.setConnectable(false);
 
 		return column;
-	}
-
-	public generateSql(): string {
-		let sql = '';
-
-		sql += '\n\t' + this.name + ' ' + this.type;
-
-		if (this.primaryKey) {
-			sql += ' PRIMARY KEY';
-		}
-
-		if (this.unique) {
-			sql += ' UNIQUE';
-		}
-
-		if (this.notNull) {
-			sql += ' NOT NULL';
-		}
-
-		sql += ',';
-
-		return sql;
 	}
 
 	public setFields(column: Column): void {
