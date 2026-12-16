@@ -6,6 +6,16 @@ A browser app for drawing entity-relationship diagrams and turning them into MyS
 - Draw relations between tables: one to one, one to many, many to many (generated as a join table) and inheritance. A child table gets its parent's columns except the primary key, and a parent can be made abstract.
 - "Plik" → "Generuj sql" shows the SQL for the whole diagram. A diagram that would not be valid MySQL is reported instead: duplicate names, a table with no columns, a name over 64 characters, or a foreign key that does not point at a key.
 
+![Two tables, Book and Author, joined by a one-to-many relation on the canvas](docs/screenshots/diagram.png)
+
+Clicking a column opens it in a side form:
+
+![The side form editing Author's Email column: name, type, and the primary key, Unique and Not Null boxes](docs/screenshots/side-form.png)
+
+The generated SQL:
+
+![The SQL modal with CREATE TABLE statements for Author and Book and the foreign key between them](docs/screenshots/generated-sql.png)
+
 It is an Angular 22 application (standalone, zoneless, signals) around [mxGraph](https://github.com/jgraph/mxgraph) 4.2.2, which draws the canvas.
 
 ## Requirements
@@ -28,15 +38,16 @@ corepack pnpm start
 
 ## Scripts
 
-| Script                 | What it does                                                                                                           |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `pnpm start`           | Development server with live reload.                                                                                   |
-| `pnpm build`           | Production build into `dist/erd-tool-app/browser`.                                                                     |
-| `pnpm test`            | Unit tests (Vitest, in jsdom with mxGraph loaded).                                                                     |
-| `pnpm e2e`             | Builds, then runs the Playwright suite in Chromium against the build, served on 127.0.0.1:4300.                        |
-| `pnpm lint`            | ESLint over the app and the tests, with type information.                                                              |
-| `pnpm format`          | Formats the code with oxfmt. `pnpm format:check` only checks.                                                          |
-| `pnpm e2e:screenshots` | Retakes the reference screenshots in `e2e/reference-screenshots/`. It overwrites them, so only run it to replace them. |
+| Script                    | What it does                                                                                                           |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `pnpm start`              | Development server with live reload.                                                                                   |
+| `pnpm build`              | Production build into `dist/erd-tool-app/browser`.                                                                     |
+| `pnpm test`               | Unit tests (Vitest, in jsdom with mxGraph loaded).                                                                     |
+| `pnpm e2e`                | Builds, then runs the Playwright suite in Chromium against the build, served on 127.0.0.1:4300.                        |
+| `pnpm lint`               | ESLint over the app and the tests, with type information.                                                              |
+| `pnpm format`             | Formats the code with oxfmt. `pnpm format:check` only checks.                                                          |
+| `pnpm e2e:screenshots`    | Retakes the reference screenshots in `e2e/reference-screenshots/`. It overwrites them, so only run it to replace them. |
+| `pnpm readme:screenshots` | Retakes the screenshots in this README, in `docs/screenshots/`. Build first (`pnpm build`).                            |
 
 Playwright needs its browser once: `corepack pnpm exec playwright install chromium`.
 

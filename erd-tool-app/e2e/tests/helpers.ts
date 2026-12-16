@@ -379,6 +379,27 @@ export async function menuItems(page: Page, first: string): Promise<string[]> {
 	return (await rows.allInnerTexts()).map((text) => text.trim()).filter((text) => text.length > 0);
 }
 
+/** Waits until the SQL modal is open and still: ngx-bootstrap fades and slides it in after inserting it. */
+export async function waitForSqlModal(page: Page): Promise<void> {
+	const textarea = page.getByRole('dialog').getByRole('textbox');
+	let lastY = -1;
+
+	await expect(textarea).toBeVisible();
+	await expect
+		.poll(
+			async () => {
+				const y = (await textarea.boundingBox())?.y ?? -1;
+				const settled = y === lastY;
+
+				lastY = y;
+
+				return settled;
+			},
+			{ intervals: [250] },
+		)
+		.toBe(true);
+}
+
 /** Clicks "Plik" -> "Generuj sql" without waiting for the modal: for diagrams the app refuses with an alert. */
 export async function requestSql(page: Page): Promise<void> {
 	await page.getByText('Plik', { exact: true }).click();

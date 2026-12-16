@@ -9,6 +9,7 @@
     "test": "ng test",
     "e2e": "ng build && playwright test -c e2e/playwright.config.ts",
     "e2e:screenshots": "E2E_SCREENSHOT_DIR=reference-screenshots playwright test -c e2e/playwright.config.ts screenshots",
+    "readme:screenshots": "README_SCREENSHOT_DIR=../../docs/screenshots playwright test -c e2e/playwright.config.ts readme-screenshots",
     "lint": "ng lint",
     "format": "oxfmt",
     "format:check": "oxfmt --check"
