@@ -2,12 +2,13 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "singleQuote": true,
   "sortImports": true,
+  "useTabs": true,
   "tabWidth": 4,
   "printWidth": 120,
   "overrides": [
     {
       "files": ["*.json", "*.yaml", "*.yml", "*.md"],
-      "options": { "tabWidth": 2 }
+      "options": { "useTabs": false, "tabWidth": 2 }
     }
   ],
   "ignorePatterns": []
