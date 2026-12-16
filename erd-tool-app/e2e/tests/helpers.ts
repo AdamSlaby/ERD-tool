@@ -3,20 +3,19 @@ import { test as base, expect, type Locator, type Page } from '@playwright/test'
 /**
  * Shared helpers for driving the ERD designer.
  *
- * Locator rules (see MIGRATION_PLAN.md): only roles, labels, visible text, element ids
- * and data-testid. Never Bootstrap / ngx-bootstrap class names, because the migration
- * to Bootstrap 5 and ngx-bootstrap 22 changes them.
+ * Locator rules: only roles, labels, visible text, element ids and data-testid. Never
+ * Bootstrap / ngx-bootstrap class names: they change between versions of those libraries.
  *
- * Facts about the mxgraph canvas that the helpers rely on (checked against the Angular 11 app):
+ * Facts about the mxgraph canvas that the helpers rely on:
  * - A table is a 200px wide swimlane with a 30px title bar; each column row is 30px high.
  *   New tables are always created at the top-left corner of the canvas.
  * - The connection hotspot of a table is the middle of its title bar: +-30px horizontally
  *   and +-4.5px vertically around the title centre. Pressing the mouse there starts drawing a
  *   relation; pressing anywhere else on the title bar starts moving the table.
  * - mxgraph computes event coordinates from the container's border box, but draws inside
- *   its padding (Bootstrap column padding: 15px in Bootstrap 4, 12px in Bootstrap 5). The
- *   hit area is therefore shifted left of the drawing by the padding. Aiming 10px left of
- *   the visible title centre stays inside the hotspot for any padding from 0 to 40px.
+ *   its padding (Bootstrap column padding, 12px). The hit area is therefore shifted left of
+ *   the drawing by the padding. Aiming 10px left of the visible title centre stays inside the
+ *   hotspot for any padding from 0 to 40px.
  */
 
 /** Fixed clock: generated SQL contains Date.now() based constraint names. */

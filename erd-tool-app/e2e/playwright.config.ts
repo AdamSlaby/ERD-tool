@@ -6,8 +6,8 @@ import { defineConfig, devices } from '@playwright/test';
 // Override with E2E_APP_DIR.
 const appDir = path.resolve(__dirname, process.env.E2E_APP_DIR ?? '../dist/erd-tool-app/browser');
 
-// Port 4200 is reserved for another project on this machine. Never reuse a server
-// already listening on the port: it might not be ours.
+// Port 4300, not Angular's default 4200, so the suite does not clash with ng serve. Never
+// reuse a server already listening on the port: it might not be ours.
 const port = Number(process.env.E2E_PORT ?? 4300);
 const baseURL = `http://127.0.0.1:${port}`;
 

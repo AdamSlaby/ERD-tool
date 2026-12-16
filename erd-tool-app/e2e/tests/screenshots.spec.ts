@@ -18,8 +18,8 @@ import {
 /**
  * Full-page screenshots for comparing the app by eye (not pixel assertions).
  * Skipped unless E2E_SCREENSHOT_DIR is set, so a normal run never overwrites them:
- *   E2E_SCREENSHOT_DIR=reference-screenshots npx playwright test screenshots   (Angular 11 baseline)
- *   E2E_SCREENSHOT_DIR=new-screenshots npx playwright test screenshots         (to compare later)
+ *   pnpm e2e:screenshots   (writes the reference set, e2e/reference-screenshots, from the Angular 11 app)
+ *   E2E_SCREENSHOT_DIR=new-screenshots pnpm exec playwright test -c e2e/playwright.config.ts screenshots
  */
 const dir = process.env.E2E_SCREENSHOT_DIR;
 

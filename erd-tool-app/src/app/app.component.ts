@@ -160,7 +160,6 @@ export class AppComponent implements AfterViewInit {
 	}
 
 	protected changeRelationType(relation: Relations): void {
-		// Choosing the type that is already chosen changes nothing.
 		if (this.relationType() === relation) {
 			return;
 		}

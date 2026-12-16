@@ -193,7 +193,7 @@ export class ContextMenu {
 
 		const primaryKey = Utility.getTablePrimaryKey(this.graph, cell);
 
-		// A table made concrete again has no primary key left; removeCells([null]) did nothing.
+		// A table made concrete again has no primary key left to remove.
 		if (primaryKey !== null) {
 			this.graph.removeCells([primaryKey]);
 		}

@@ -12,7 +12,7 @@ test('page loads with header, canvas and no errors', async ({ page, errors }) =>
 	await expect(canvas).toBeVisible();
 	await expect(canvas.locator('svg')).toHaveCount(1);
 
-	// Give late errors (lazy mxgraph resources, CDN stylesheet) a moment to surface.
+	// Give late errors (lazily loaded mxgraph resources) a moment to surface.
 	await page.waitForLoadState('networkidle');
 	expect(errors).toEqual([]);
 });

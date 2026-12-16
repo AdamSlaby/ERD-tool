@@ -43,7 +43,6 @@ export class Settings {
 		// a name in place on the canvas.
 		this.graph.getModel().valueForCellChanged = (cell: mxCell, value: Column | string): Column | string => {
 			if (typeof value !== 'string') {
-				// The side form saved a whole column.
 				const column = Utility.columnOf(cell);
 
 				if (NameValidator.validate(value.name)) {
@@ -54,7 +53,6 @@ export class Settings {
 
 				return column;
 			} else {
-				// A table or column name edited in place on the canvas.
 				const named = Utility.namedOf(cell);
 				const oldName = named.name;
 
@@ -276,9 +274,7 @@ export class Settings {
 				return mxUtils.htmlEntities(Utility.tableOf(cell).name, false);
 			}
 
-			// Was mxGraph.prototype.getLabel.apply(this, arguments). In this arrow function
-			// `this` is Settings and `arguments` (of setVisibleLabels) is empty, so mxGraph's
-			// getLabel always returned '': relation edges have never shown a label.
+			// Edges (relations) show no label.
 			return '';
 		};
 	}
