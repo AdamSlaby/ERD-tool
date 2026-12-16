@@ -1,6 +1,6 @@
 # ERD designer
 
-A browser app for drawing entity-relationship diagrams and turning them into MySQL `CREATE TABLE` statements. The user interface is in Polish.
+A browser app for drawing entity-relationship diagrams and turning them into MySQL `CREATE TABLE` statements. The user interface is in Polish, with an English version at `/en/`; a link in the header switches between them.
 
 - Add tables to the canvas, rename them in place, and add, edit or delete columns: name, type, primary key, `UNIQUE`, `NOT NULL`.
 - Draw relations between tables: one to one, one to many, many to many (generated as a join table) and inheritance. A child table gets its parent's columns except the primary key, and a parent can be made abstract.
@@ -34,20 +34,22 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm start
 ```
 
-`start` serves the app on http://localhost:4200.
+`start` serves the Polish version on http://localhost:4200, and `start:en` the English one.
 
 ## Scripts
 
 | Script                    | What it does                                                                                                           |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `pnpm start`              | Development server with live reload.                                                                                   |
-| `pnpm build`              | Production build into `dist/erd-tool-app/browser`.                                                                     |
+| `pnpm start`              | Development server with live reload, in Polish.                                                                        |
+| `pnpm start:en`           | The development server with the English version.                                                                       |
+| `pnpm build`              | Production build of both languages into `dist/erd-tool-app/browser`, English in `en/`.                                 |
 | `pnpm test`               | Unit tests (Vitest, in jsdom with mxGraph loaded).                                                                     |
 | `pnpm e2e`                | Builds, then runs the Playwright suite in Chromium against the build, served on 127.0.0.1:4300.                        |
 | `pnpm lint`               | ESLint over the app and the tests, with type information.                                                              |
 | `pnpm format`             | Formats the code with oxfmt. `pnpm format:check` only checks.                                                          |
 | `pnpm e2e:screenshots`    | Retakes the reference screenshots in `e2e/reference-screenshots/`. It overwrites them, so only run it to replace them. |
 | `pnpm readme:screenshots` | Retakes the screenshots in this README, in `docs/screenshots/`. Build first (`pnpm build`).                            |
+| `pnpm i18n:extract`       | Writes every marked text, in Polish, to `src/locale/messages.json`, to compare with the English file.                  |
 
 Playwright needs its browser once: `corepack pnpm exec playwright install chromium`.
 
@@ -65,11 +67,23 @@ Under `erd-tool-app/src/app`:
 
 The Playwright tests in `erd-tool-app/e2e/` drive the real canvas. `e2e/tests/helpers.ts` explains how they find and drag things on it. The generated SQL is compared with the snapshots in `e2e/tests/__snapshots__/`.
 
+## Languages
+
+Polish is the source language: the texts are written in Polish in the code. `src/locale/messages.en.json` holds the English for each of them.
+
+- **In a template,** mark the text with an `i18n` attribute and a custom ID: `<label i18n="@@sideForm.name">Nazwa kolumny</label>`, or `i18n-<attribute>` for an attribute such as `tooltip` or `alt`. Lint fails on unmarked text in a template.
+- **In TypeScript,** write `` $localize`:@@check.emptyTable:Tabela ${name}:table: nie ma żadnej kolumny` ``. Name each placeholder, as `:table:` here, so the English can move it. Lint cannot see these, so every user-facing string in TypeScript has to be written this way by hand.
+- **Then add the English** under the same ID in `messages.en.json`. The build fails while any ID has no English, and lists the missing ones. `pnpm i18n:extract` writes all the texts to `src/locale/messages.json`, which is not kept in git, to compare.
+
+Keep an ID when you only change the wording. Give the text a new ID when its meaning changes, so the build asks for a new English text too.
+
 ## Design decisions
 
 The reasons behind choices that the code alone does not explain.
 
 **The app**
+
+- **Translations are built in, not loaded** (`@angular/localize`). Each language is a separate build: Polish in the root of `dist/erd-tool-app/browser`, English in `en/`. The texts are compiled into each build, so there is nothing to load or look up at runtime, and the same mechanism covers templates and TypeScript, where most of this app's text is. The cost is that switching language loads the other build: the link in the header goes there and starts with an empty diagram.
 
 - **The SQL is for MySQL.** The column types (`MEDIUMTEXT`, `TINYBLOB`), the reserved words and the 64-character limit on identifiers are MySQL's. Names typed by the user are limited to 63 characters. Generated names (`<key>_FK`, `<First>_<Second>` join tables) can be longer, so they are checked before the SQL is shown.
 - **Problems are reported when the SQL is generated, as well as when a relation is drawn.** A diagram can become invalid after its relations exist, for example by renaming a table or changing a key. So `checkSchema` checks the whole diagram every time, and `generateSql` only ever sees a valid one.
