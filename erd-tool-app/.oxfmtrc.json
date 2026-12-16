@@ -3,6 +3,7 @@
   "singleQuote": true,
   "sortImports": true,
   "tabWidth": 4,
+  "printWidth": 120,
   "overrides": [
     {
       "files": ["*.json", "*.yaml", "*.yml", "*.md"],
