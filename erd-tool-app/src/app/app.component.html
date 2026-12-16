@@ -101,12 +101,12 @@
       <div
         #graphContainer
         data-testid="canvas"
-        [ngClass]="isColumnClicked ? 'col-7' : 'col-10'"
+        [ngClass]="isColumnClicked() ? 'col-7' : 'col-10'"
         style="min-height: 55rem"
         class="grid"
       ></div>
 
-      @if (selection; as sel) {
+      @if (selection(); as sel) {
         <div style="min-height: 55rem" class="col-3">
           <h3 class="text-center mt-2">Tabela {{ sel.tableName }}</h3>
           <form (ngSubmit)="f.form.valid && saveColumn()" #f="ngForm">

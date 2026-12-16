@@ -3,8 +3,10 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  computed,
   ElementRef,
   inject,
+  signal,
   TemplateRef,
   viewChild,
 } from '@angular/core';
@@ -60,7 +62,8 @@ export class AppComponent implements AfterViewInit {
   private editor = new mxEditor();
   protected columnTypes = ColumnType.getAllColumnTypes().sort();
   // The column being edited in the side form; the form is shown while it is set.
-  protected selection: ColumnSelection | null = null;
+  protected readonly selection = signal<ColumnSelection | null>(null);
+  protected readonly isColumnClicked = computed(() => this.selection() !== null);
   protected modalRef: BsModalRef | null = null;
   private readonly graph = this.editor.graph;
   private readonly model = this.graph.getModel();
@@ -72,10 +75,6 @@ export class AppComponent implements AfterViewInit {
 
   private readonly graphContainer =
     viewChild.required<ElementRef<HTMLDivElement>>('graphContainer');
-
-  protected get isColumnClicked(): boolean {
-    return this.selection !== null;
-  }
 
   public ngAfterViewInit(): void {
     this.editor.setGraphContainer(this.graphContainer().nativeElement);
@@ -134,11 +133,13 @@ export class AppComponent implements AfterViewInit {
 
   protected saveColumn(): void {
     // The form that calls this is only shown while a column is selected.
-    if (this.selection === null) {
+    const selection = this.selection();
+
+    if (selection === null) {
       return;
     }
 
-    const { cell, column } = this.selection;
+    const { cell, column } = selection;
 
     if (column.primaryKey) {
       column.notNull = false;
@@ -146,7 +147,7 @@ export class AppComponent implements AfterViewInit {
     }
 
     this.graph.getModel().setValue(cell, column);
-    this.selection = null;
+    this.selection.set(null);
   }
 
   protected changeRelationType(relation: Relations): void {
@@ -188,13 +189,13 @@ export class AppComponent implements AfterViewInit {
       if (Utility.isColumnClicked(cell, this.graph, event)) {
         const table = Utility.getTableCell(this.graph, cell);
 
-        this.selection = {
+        this.selection.set({
           cell,
           tableName: Utility.tableOf(table).name,
           column: Utility.columnOf(cell).clone(),
-        };
+        });
       } else {
-        this.selection = null;
+        this.selection.set(null);
       }
 
       evt.consume();
