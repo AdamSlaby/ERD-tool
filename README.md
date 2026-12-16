@@ -38,19 +38,18 @@ corepack pnpm start
 
 ## Scripts
 
-| Script                    | What it does                                                                                                           |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `pnpm start`              | Development server with live reload, in Polish.                                                                        |
-| `pnpm start:en`           | The development server with the English version.                                                                       |
-| `pnpm build`              | Production build of both languages into `dist/erd-tool-app/browser`, English in `en/`.                                 |
-| `pnpm preview`            | Builds, then serves both languages on http://127.0.0.1:4301, as a real host would: Polish at `/`, English at `/en/`.   |
-| `pnpm test`               | Unit tests (Vitest, in jsdom with mxGraph loaded).                                                                     |
-| `pnpm e2e`                | Builds, then runs the Playwright suite in Chromium against the build, served on 127.0.0.1:4300.                        |
-| `pnpm lint`               | ESLint over the app and the tests, with type information.                                                              |
-| `pnpm format`             | Formats the code with oxfmt. `pnpm format:check` only checks.                                                          |
-| `pnpm e2e:screenshots`    | Retakes the reference screenshots in `e2e/reference-screenshots/`. It overwrites them, so only run it to replace them. |
-| `pnpm readme:screenshots` | Retakes the screenshots in this README, in `docs/screenshots/`. Build first (`pnpm build`).                            |
-| `pnpm i18n:extract`       | Writes every marked text, in Polish, to `src/locale/messages.json`, to compare with the English file.                  |
+| Script                    | What it does                                                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `pnpm start`              | Development server with live reload, in Polish.                                                                      |
+| `pnpm start:en`           | The development server with the English version.                                                                     |
+| `pnpm build`              | Production build of both languages into `dist/erd-tool-app/browser`, English in `en/`.                               |
+| `pnpm preview`            | Builds, then serves both languages on http://127.0.0.1:4301, as a real host would: Polish at `/`, English at `/en/`. |
+| `pnpm test`               | Unit tests (Vitest, in jsdom with mxGraph loaded).                                                                   |
+| `pnpm e2e`                | Builds, then runs the Playwright suite in Chromium against the build, served on 127.0.0.1:4300.                      |
+| `pnpm lint`               | ESLint over the app and the tests, with type information.                                                            |
+| `pnpm format`             | Formats the code with oxfmt. `pnpm format:check` only checks.                                                        |
+| `pnpm readme:screenshots` | Retakes the screenshots in this README, in `docs/screenshots/`. Build first (`pnpm build`).                          |
+| `pnpm i18n:extract`       | Writes every marked text, in Polish, to `src/locale/messages.json`, to compare with the English file.                |
 
 Playwright needs its browser once: `corepack pnpm exec playwright install chromium`.
 
