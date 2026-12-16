@@ -1,9 +1,11 @@
 name: CI
 
 on:
-  pull_request:
+  # A push run checks the branch as it is; a pull request run checks the result of merging it
+  # into its target, which can fail even when both branches pass on their own.
   push:
-    branches: [master]
+    branches: ['**']
+  pull_request:
   workflow_dispatch:
 
 permissions:
