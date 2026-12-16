@@ -334,6 +334,36 @@ Added on 2026-12-15 at the user's request. Run the project's checks on GitHub fo
 
 **Done when:** `.github/workflows/ci.yml` exists with SHA-pinned actions and read-only permissions, it runs the five package scripts in two jobs, it passes `actionlint` (or a recorded review by hand), every command in it passes in a fresh local clone, and the progress log lists the steps left to the user on GitHub.
 
+## Session 7: fixes from the code review
+
+Added on 2026-12-16 at the user's request, after a code review. The user chose the recommended answer to each open question. Refactors come first, under the existing tests. Then each fix gets a test that is written first and seen to fail against the unfixed build, as in Session 1b. Every changed assertion or snapshot is checked by hand and recorded in the progress log. One commit per step.
+
+**Decisions**
+
+- The target database is MySQL: identifiers are at most 64 characters.
+- Foreign key constraints are named `fk_<table>_<column>`. A name used twice gets `_2`, `_3` and so on. A name over 64 characters is cut short and ends in a short hash of the full name.
+- A single primary key stays inline (`Id INT PRIMARY KEY`). Two or more become one `PRIMARY KEY (a, b)` clause.
+- A one-to-one, one-to-many or many-to-many relation to a table with a composite primary key is refused with an alert, as other invalid relations are.
+- Problems that the diagram can reach after a relation is drawn are reported when "Generuj sql" is clicked, with an alert like the existing duplicate-names check: generated names over 64 characters, tables with no columns, and foreign keys that no longer point at a single-column key.
+- A name rejected while editing it in place on the canvas raises an alert that gives the reason.
+
+**Steps**
+
+1. Name rules in one module (`MAX_NAME_LENGTH`, `NAME_PATTERN`, reserved words in a `Set`), used by both the side form and `NameValidator`.
+2. `Settings` gets one public `install()` that applies its parts in a fixed order.
+3. Delete the unused `Table.clone`. `index.html` says `lang="pl"`.
+4. One SQL generator: a pure function from a plain schema to SQL, plus one adapter that reads the schema from the diagram. Output does not change: every snapshot stays as it is. The SQL methods on `Column`, `Table`, `ForeignKey` and `Relation`, `Utility.getSqlRelation` and `SqlGeneratorStrategy` go.
+5. Columns are read from a table's cells only; `Table.columns` and the code that kept it in sync go.
+6. Each relation edge gets the named style of its kind, and `addEdge` decides the kind from the chosen relation type rather than from the default edge style.
+7. Deterministic constraint names. The e2e suite no longer needs a fixed clock.
+8. Primary keys: the composite primary key clause, which the many-to-many join table uses too. Relations to a table with a composite primary key are refused. A many-to-many relation reads the two primary keys when the SQL is generated, not when it was drawn.
+9. Checks when "Generuj sql" is clicked: names over 64 characters, tables with no columns, foreign keys that do not point at a single-column primary key or a unique column, and duplicate names in the generated tables (inherited columns and join tables included).
+10. An alert when a name edited in place is rejected.
+11. A README.
+12. Lint, format check, unit tests, build, three Playwright runs in a row, and a stress run.
+
+**Done when:** each fix has a test that failed before it and passes after it, every changed snapshot is recorded, and lint, format check, unit tests, build and the Playwright suite (three runs in a row and `--repeat-each=5 --workers=20`) pass.
+
 ## After the sessions
 
 The user reviews the branch, clicks through the app once, and decides when to merge. Possible later work, each its own project: a dependency update routine (Renovate or Dependabot, because exact versions no longer update themselves, security fixes included), and moving from `mxgraph` to `@maxgraph/core`. With CI in place (Session 6), Dependabot can open its update pull requests against it.
@@ -561,3 +591,5 @@ Each session adds its entry here: what was finished, what was left, any test mar
   **Left to the user on GitHub** (a session does not push):
   - Push `angular-22`: the push starts the first run (Actions tab). Open a pull request to `master` to check the merge result; its runs show on the pull request. All four actions come from `actions/`, so the default "Allow actions created by GitHub" setting is enough.
   - Optional: in the branch protection rule (or ruleset) for `master`, require the status checks `checks` and `e2e`. They can be selected only after they have run once.
+
+- Session 7: in progress.
