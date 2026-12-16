@@ -34,7 +34,7 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm start
 ```
 
-`start` serves the Polish version on http://localhost:4200, and `start:en` the English one.
+`start` serves the Polish version on http://localhost:8090, and `start:en` the English one.
 
 ## Scripts
 
@@ -104,7 +104,7 @@ The reasons behind choices that the code alone does not explain.
 
 **Tests**
 
-- **Playwright tests the production build,** served on 127.0.0.1:4300. The port avoids `ng serve`'s 4200, and the suite never reuses a server it did not start.
+- **Playwright tests the production build,** served on 127.0.0.1:4300. The port differs from the development server's 8090 and `preview`'s 4301, so they can run side by side, and the suite never reuses a server it did not start.
 - **Tests find elements by role, label, text, id or `data-testid`, never by Bootstrap class names,** which change between Bootstrap and ngx-bootstrap versions. Where nothing else is stable, the template has a `data-testid`.
 - **No retries.** A test that passes only on a second try is flaky, which is a bug in the app or the test. Under CI a stray `test.only` fails the run.
 
