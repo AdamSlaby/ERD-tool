@@ -98,7 +98,3 @@ The lint and formatter settings enforce most of these; the rest are kept by revi
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every push and pull request. The `checks` job runs lint, the format check, the unit tests and the build. The `e2e` job runs the Playwright suite and keeps its traces for 7 days when it fails.
-
-## History
-
-The app was written in Angular 11 and migrated to Angular 22 in stages. `erd-tool-app/MIGRATION_PLAN.md` records each stage, the decisions made on the way, and what was found.
