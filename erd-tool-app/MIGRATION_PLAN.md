@@ -511,5 +511,24 @@ Each session adds its entry here: what was finished, what was left, any test mar
   - ESLint: `no-non-null-assertion`, a `no-restricted-syntax` rule for `field!: T`, and `consistent-type-assertions` (`never`). The `mxConstants.HTML` line was removed, so no `@ts-expect-error` or `@ts-ignore` is left anywhere.
   - After these changes: lint, format check, 46 unit tests, build and all 26 Playwright tests pass.
 
-- Session 5: not started (now also includes Signal Forms)
+- Session 5: **done** (2026-12-16). Steps 1–7 finished, nothing left over. No Playwright test or assertion was changed.
+
+  **Result.** On a fresh clone under Node 24.24.0: the frozen install, `pnpm lint`, `pnpm format:check`, `pnpm test` (46), `pnpm build`, and three Playwright runs in a row against the production build (26 passed, 5 skipped each). zone.js is gone from `package.json`, `angular.json` and the bundle (no polyfills file). `AppComponent` uses the default `OnPush`. A development build passes the whole suite under the exhaustive no-changes check.
+
+  **What changed**
+  - `selection`, `sqlCode`, the form model and a `submitted` flag are signals, and `isColumnClicked` is a `computed`. `generateSql()` builds the text in a local variable and returns it; `openModal` sets `sqlCode` once.
+  - **The side form is a Signal Form** over a plain model `{ name, type, primaryKey, unique, notNull }`, filled when a column is clicked and copied into the column's clone on save, as before. The name has `required`, `maxLength(63)`, `pattern(/^[0-9a-zA-Z$_]+$/)`, and a `validate` rule for reserved words that returns `{ kind: 'reservedWord' }` and calls `NameValidator.isNameReserved`. The `appForbiddenName` directive (from the Angular 11 app) is deleted. "Unique" and "Not Null" are disabled through `disabled` rules while "Klucz główny" is ticked.
+  - **Zoneless:** `provideZonelessChangeDetection()`, no `Eager` workaround, and no lint exception for it.
+  - **Development builds** keep `provideCheckNoChangesConfig({ exhaustive: true, interval: 500 })` (behind `isDevMode()`). It reports, as a console error, a binding that changed without Angular being told. A deliberate plain-field change in an mxgraph callback was reported as `NG0100`, so the check works; the real code produced no reports.
+
+  **Where the plan and the code differ, or the plan left something out**
+  1. Step 1 was already done: `graphContainer` became a `viewChild.required` query when the non-null assertions were removed.
+  2. **`NgModel` is not standalone in Angular 22**, so `FormsModule` stays for the relation buttons. Its `NgForm` attaches to every `<form>`, so the side form has `ngNoForm`, and `FormRoot` handles submit and sets `novalidate` (which `ngNoForm` would otherwise remove). Checked in the browser: the form has `novalidate`, so the `required` attribute that `FormField` adds cannot trigger browser pop-ups.
+  3. **A manual `maxlength` attribute is not allowed next to `[formField]`** (compiler error NG8022). `FormField` sets `maxlength="63"` itself from the `maxLength` rule; in the browser, typing 70 characters stops at 63.
+  4. **Signal Forms have no "submitted" state**, only `touched`, `dirty` and `submitting`. To keep "messages only after Zapisz", the form's `onInvalid` sets a `submitted` signal, which is cleared when another column is chosen. Messages then update live, as with `f.submitted` before (the test that types a valid name after a failed save passes).
+  5. `pattern` and `maxLength` skip empty values, as Angular's old validators did, so an empty name still shows only the "required" message.
+  6. **zone.js's release-age exemption** had to stay until `pnpm remove zone.js` had run, because pnpm checks the lockfile it is changing. It was removed afterwards. `@angular/core` still lists zone.js as an _optional_ peer in the lockfile; it is not installed.
+  7. `radioModel` stays a plain field: only the template changes it.
+  8. The production `main` bundle grew from about 417 kB to 452 kB, mostly the Signal Forms code. zone.js is gone from the polyfills, which no longer exist as a file.
+
 - Session 6: not started
