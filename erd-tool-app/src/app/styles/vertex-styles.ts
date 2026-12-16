@@ -32,7 +32,6 @@ export abstract class Styles {
 		table[mxConstants.STYLE_VERTICAL_ALIGN] = 'middle';
 		table[mxConstants.STYLE_STARTSIZE] = '30';
 		table[mxConstants.STYLE_FONTSIZE] = '15';
-		table[mxConstants.SHADOW_OPACITY] = 0.5;
 		table[mxConstants.STYLE_FONTSTYLE] = 1;
 		table[mxConstants.STYLE_SHADOW] = 1;
 
