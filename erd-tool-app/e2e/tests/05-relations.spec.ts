@@ -138,6 +138,50 @@ test('table menu: "Ustaw abstrakcję" makes the parent abstract', async ({ page,
 	expect(errors).toEqual([]);
 });
 
+test('a many-to-many relation uses the primary keys the tables have when the SQL is generated', async ({
+	page,
+	errors,
+}) => {
+	await bookToAuthor(page, 'many-to-many');
+	await openTableMenu(page, 'Author');
+	await clickMenuItem(page, 'Dodaj kolumnę');
+	await openColumnMenu(page, 'Author', 'ColumnName: typ VARCHAR(255)');
+	await clickMenuItem(page, 'Primary key');
+	await openColumnMenu(page, 'Author', 'ColumnId: typ INT');
+	await clickMenuItem(page, 'Primary key');
+
+	expect(await generateSql(page)).toMatchSnapshot('many-to-many-key-changed.sql');
+	expect(errors).toEqual([]);
+});
+
+test('relations to a table with a composite primary key show an alert and are not created', async ({
+	page,
+	dialogs,
+	errors,
+}) => {
+	await addTwoTables(page, 'Author', 'Book');
+	await openTableMenu(page, 'Author');
+	await clickMenuItem(page, 'Dodaj kolumnę');
+	await openColumnMenu(page, 'Author', 'ColumnName: typ VARCHAR(255)');
+	await clickMenuItem(page, 'Primary key');
+	await expect(canvas(page).getByAltText('primary key')).toHaveCount(3);
+
+	await chooseRelationType(page, 'one-to-many');
+	await connectTables(page, 'Book', 'Author');
+	await expect.poll(() => dialogs.length).toBe(1);
+	expect(dialogs[0]).toBe('alert: Docelowa tabela nie może mieć złożonego klucza głównego');
+
+	await chooseRelationType(page, 'many-to-many');
+	await connectTables(page, 'Book', 'Author');
+	await expect.poll(() => dialogs.length).toBe(2);
+	expect(dialogs[1]).toBe('alert: Żadna z tabel nie może mieć złożonego klucza głównego');
+
+	expect(await canvasText(page)).toBe(
+		'Author\nColumnId: typ INT\nColumnName: typ VARCHAR(255)\nBook\nColumnId: typ INT',
+	);
+	expect(errors).toEqual([]);
+});
+
 test('"Ustaw abstrakcję" twice makes the table concrete again, without its primary key', async ({ page, errors }) => {
 	await addTwoTables(page, 'Person', 'Employee');
 	await chooseRelationType(page, 'inheritance');

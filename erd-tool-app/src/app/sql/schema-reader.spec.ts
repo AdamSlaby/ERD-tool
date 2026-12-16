@@ -94,27 +94,20 @@ describe('readSchema', () => {
 		expect(read().foreignKeys).toEqual([]);
 	});
 
-	it('reads a many-to-many relation', () => {
+	it('reads a many-to-many relation as the indexes of its two tables', () => {
 		const book = addTable('Book');
 		const author = addTable('Author');
 		const edge = new mxCell(
 			new Relation({
 				firstTable: book,
 				secondTable: author,
-				firstPrimaryKey: graph.getModel().getChildAt(book, 0),
-				secondPrimaryKey: graph.getModel().getChildAt(author, 0),
 			}),
 		);
 
 		edge.setEdge(true);
 		graph.addCell(edge, graph.getDefaultParent(), undefined, book, author);
 
-		expect(read().manyToMany).toEqual([
-			{
-				first: { table: 'Book', column: 'ColumnId', type: 'INT' },
-				second: { table: 'Author', column: 'ColumnId', type: 'INT' },
-			},
-		]);
+		expect(read().manyToMany).toEqual([{ first: 0, second: 1 }]);
 		expect(read().tables.map((table) => table.name)).toEqual(['Book', 'Author']);
 	});
 
@@ -131,8 +124,6 @@ describe('readSchema', () => {
 				new Relation({
 					firstTable: first,
 					secondTable: second,
-					firstPrimaryKey: graph.getModel().getChildAt(first, 0),
-					secondPrimaryKey: graph.getModel().getChildAt(second, 0),
 				}),
 			);
 

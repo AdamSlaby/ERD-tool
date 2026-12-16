@@ -123,21 +123,23 @@ export class Settings {
 					return null;
 				}
 
-				const firstPrimaryKey = Utility.getTablePrimaryKey(this.graph, source);
-				const secondPrimaryKey = Utility.getTablePrimaryKey(this.graph, target);
+				const keyCounts = [source, target].map(
+					(table) => Utility.getTablePrimaryKeys(this.graph, table).length,
+				);
 
-				if (firstPrimaryKey == null || secondPrimaryKey == null) {
+				if (keyCounts.includes(0)) {
 					mxUtils.alert('Obie tabele muszą mieć klucz główny');
 
 					return null;
 				}
 
-				edge.value = new Relation({
-					firstTable: source,
-					secondTable: target,
-					firstPrimaryKey,
-					secondPrimaryKey,
-				});
+				if (keyCounts.some((count) => count > 1)) {
+					mxUtils.alert('Żadna z tabel nie może mieć złożonego klucza głównego');
+
+					return null;
+				}
+
+				edge.value = new Relation({ firstTable: source, secondTable: target });
 
 				return this.graph.addCell(edge, parent, index, source, target);
 			} else if (kind === Relations.INHERITANCE) {
@@ -165,10 +167,16 @@ export class Settings {
 					return null;
 				}
 
-				const primaryKey = Utility.getTablePrimaryKey(this.graph, target);
+				const [primaryKey, ...otherKeys] = Utility.getTablePrimaryKeys(this.graph, target);
 
-				if (primaryKey == null) {
+				if (primaryKey === undefined) {
 					mxUtils.alert('Docelowa tabela musi mieć klucz główny');
+
+					return null;
+				}
+
+				if (otherKeys.length > 0) {
+					mxUtils.alert('Docelowa tabela nie może mieć złożonego klucza głównego');
 
 					return null;
 				}

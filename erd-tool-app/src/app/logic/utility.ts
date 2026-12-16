@@ -109,17 +109,17 @@ export abstract class Utility {
 		return referenceColumns;
 	}
 
-	public static getTablePrimaryKey(graph: mxGraph, table: mxCell): mxCell | null {
-		const childCount = graph.getModel().getChildCount(table);
+	public static getTablePrimaryKeys(graph: mxGraph, table: mxCell): mxCell[] {
+		const keys: mxCell[] = [];
 
-		for (let i = 0; i < childCount; i++) {
+		for (let i = 0; i < graph.getModel().getChildCount(table); i++) {
 			const child = graph.getModel().getChildAt(table, i);
 
 			if (Utility.columnOf(child).primaryKey) {
-				return child;
+				keys.push(child);
 			}
 		}
 
-		return null;
+		return keys;
 	}
 }

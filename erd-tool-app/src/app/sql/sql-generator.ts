@@ -3,9 +3,10 @@ import type { ColumnSchema, ForeignKeySchema, ManyToManySchema, Schema, TableSch
 /** MySQL's limit for the length of an identifier. */
 export const MAX_IDENTIFIER_LENGTH = 64;
 
-/** The SQL that creates the schema: tables, then many-to-many join tables, then foreign keys. */
+/** The SQL that creates the schema: the tables, then the many-to-many join tables, then every foreign key. */
 export function generateSql(schema: Schema): string {
 	const constraintNames = new ConstraintNames();
+	const joinTables = schema.manyToMany.map((relation) => joinTableOf(relation, schema));
 	let sql = '';
 
 	for (const table of schema.tables) {
@@ -14,19 +15,26 @@ export function generateSql(schema: Schema): string {
 		}
 	}
 
-	for (const relation of schema.manyToMany) {
-		sql += createJoinTable(relation, constraintNames);
+	for (const joinTable of joinTables) {
+		sql += createTable(joinTable.name, joinTable.columns);
 	}
 
-	for (const foreignKey of schema.foreignKeys) {
+	for (const foreignKey of [...schema.foreignKeys, ...joinTables.flatMap((joinTable) => joinTable.foreignKeys)]) {
 		sql += addForeignKey(foreignKey, constraintNames);
 	}
 
 	return sql;
 }
 
+/** The one primary key column of a table, or null if it has none or a composite key. */
+export function singlePrimaryKeyOf(table: TableSchema): ColumnSchema | null {
+	const keys = table.columns.filter((column) => column.primaryKey);
+
+	return keys.length === 1 ? (keys[0] ?? null) : null;
+}
+
 /** A table's own columns, then the columns it inherits: every ancestor's columns except its primary key. */
-function columnsOf(table: TableSchema, schema: Schema): ColumnSchema[] {
+export function columnsOf(table: TableSchema, schema: Schema): ColumnSchema[] {
 	const columns = [...table.columns];
 	const visited = new Set([table]);
 
@@ -43,20 +51,68 @@ function columnsOf(table: TableSchema, schema: Schema): ColumnSchema[] {
 	return columns;
 }
 
+interface JoinTable {
+	name: string;
+	columns: ColumnSchema[];
+	foreignKeys: ForeignKeySchema[];
+}
+
+/**
+ * The join table of a many-to-many relation, `<First>_<Second>`, keyed by a column `<Table>_<Key>` for each side.
+ * Both tables need a single-column primary key; the checks before generation make sure they have one.
+ */
+export function joinTableOf(relation: ManyToManySchema, schema: Schema): JoinTable {
+	const sides = [relation.first, relation.second].map((index) => {
+		const table = schema.tables[index];
+		const key = table === undefined ? null : singlePrimaryKeyOf(table);
+
+		if (table === undefined || key === null) {
+			throw new Error('A many-to-many relation needs two tables with a single-column primary key');
+		}
+
+		return { table, key, column: table.name + '_' + key.name };
+	});
+	const name = sides.map((side) => side.table.name).join('_');
+
+	return {
+		name,
+		columns: sides.map((side) => ({
+			name: side.column,
+			type: side.key.type,
+			primaryKey: true,
+			unique: false,
+			notNull: true,
+		})),
+		foreignKeys: sides.map((side) => ({
+			table: name,
+			column: side.column,
+			referencedTable: side.table.name,
+			referencedColumn: side.key.name,
+		})),
+	};
+}
+
 function parentOf(table: TableSchema, schema: Schema): TableSchema | null {
 	return table.parent === null ? null : (schema.tables[table.parent] ?? null);
 }
 
+/** A single primary key is written on its column; a composite one as a PRIMARY KEY clause at the end. */
 function createTable(name: string, columns: ColumnSchema[]): string {
-	const lines = columns.map((column) => '\n\t' + columnDefinition(column));
+	const keys = columns.filter((column) => column.primaryKey).map((column) => column.name);
+	const composite = keys.length > 1;
+	const lines = columns.map((column) => columnDefinition(column, !composite));
 
-	return '\nCREATE TABLE IF NOT EXISTS ' + name + ' (' + lines.join(',') + '\n);\n';
+	if (composite) {
+		lines.push('PRIMARY KEY (' + keys.join(', ') + ')');
+	}
+
+	return '\nCREATE TABLE IF NOT EXISTS ' + name + ' (' + lines.map((line) => '\n\t' + line).join(',') + '\n);\n';
 }
 
-function columnDefinition(column: ColumnSchema): string {
+function columnDefinition(column: ColumnSchema, inlinePrimaryKey: boolean): string {
 	let sql = column.name + ' ' + column.type;
 
-	if (column.primaryKey) {
+	if (column.primaryKey && inlinePrimaryKey) {
 		sql += ' PRIMARY KEY';
 	}
 
@@ -69,48 +125,6 @@ function columnDefinition(column: ColumnSchema): string {
 	}
 
 	return sql;
-}
-
-function createJoinTable(relation: ManyToManySchema, constraintNames: ConstraintNames): string {
-	const table = relation.first.table + '_' + relation.second.table;
-	const firstColumn = relation.first.table + '_' + relation.first.column;
-	const secondColumn = relation.second.table + '_' + relation.second.column;
-
-	return (
-		'\nCREATE TABLE IF NOT EXISTS ' +
-		table +
-		'(\n\t' +
-		firstColumn +
-		' ' +
-		relation.first.type +
-		' NOT NULL,\n\t' +
-		secondColumn +
-		' ' +
-		relation.second.type +
-		' NOT NULL,\n\tPRIMARY KEY(' +
-		firstColumn +
-		', ' +
-		secondColumn +
-		')\n);\n' +
-		addForeignKey(
-			{
-				table,
-				column: firstColumn,
-				referencedTable: relation.first.table,
-				referencedColumn: relation.first.column,
-			},
-			constraintNames,
-		) +
-		addForeignKey(
-			{
-				table,
-				column: secondColumn,
-				referencedTable: relation.second.table,
-				referencedColumn: relation.second.column,
-			},
-			constraintNames,
-		)
-	);
 }
 
 function addForeignKey(foreignKey: ForeignKeySchema, constraintNames: ConstraintNames): string {

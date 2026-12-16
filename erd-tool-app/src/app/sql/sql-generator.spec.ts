@@ -96,26 +96,78 @@ describe('generateSql', () => {
 		);
 	});
 
-	it('writes a many-to-many relation as a join table with a foreign key to each table', () => {
+	it('writes a many-to-many relation as a join table, keyed by both primary keys, after the tables', () => {
+		const book = table('Book', [column('Isbn', { type: 'VARCHAR(13)', primaryKey: true })]);
+		const author = table('Author', [column('Id', { type: 'BIGINT', primaryKey: true })]);
+		const sql = generateSql(schema({ tables: [book, author], manyToMany: [{ first: 0, second: 1 }] }));
+
+		expect(sql).toBe(
+			'\nCREATE TABLE IF NOT EXISTS Book (\n\tIsbn VARCHAR(13) PRIMARY KEY\n);\n' +
+				'\nCREATE TABLE IF NOT EXISTS Author (\n\tId BIGINT PRIMARY KEY\n);\n' +
+				'\nCREATE TABLE IF NOT EXISTS Book_Author (\n' +
+				'\tBook_Isbn VARCHAR(13) NOT NULL,\n' +
+				'\tAuthor_Id BIGINT NOT NULL,\n' +
+				'\tPRIMARY KEY (Book_Isbn, Author_Id)\n' +
+				');\n' +
+				'ALTER TABLE Book_Author ADD CONSTRAINT fk_Book_Author_Book_Isbn FOREIGN KEY (Book_Isbn) REFERENCES Book(Isbn);\n\n' +
+				'ALTER TABLE Book_Author ADD CONSTRAINT fk_Book_Author_Author_Id FOREIGN KEY (Author_Id) REFERENCES Author(Id);\n\n',
+		);
+	});
+
+	it('writes the foreign keys of the join tables after those of the tables', () => {
+		const book = table('Book', [column('Id', { primaryKey: true }), column('AuthorId')]);
+		const author = table('Author', [column('Id', { primaryKey: true })]);
 		const sql = generateSql(
 			schema({
-				manyToMany: [
-					{
-						first: { table: 'Book', column: 'Isbn', type: 'VARCHAR(13)' },
-						second: { table: 'Author', column: 'Id', type: 'BIGINT' },
-					},
+				tables: [book, author],
+				manyToMany: [{ first: 0, second: 1 }],
+				foreignKeys: [{ table: 'Book', column: 'AuthorId', referencedTable: 'Author', referencedColumn: 'Id' }],
+			}),
+		);
+
+		expect([...sql.matchAll(/ALTER TABLE (\S+) ADD CONSTRAINT (\S+)/g)].map((match) => match[2])).toEqual([
+			'fk_Book_AuthorId',
+			'fk_Book_Author_Book_Id',
+			'fk_Book_Author_Author_Id',
+		]);
+	});
+
+	it('refuses a many-to-many relation to a table without a single-column primary key', () => {
+		const book = table('Book', [column('Id', { primaryKey: true }), column('Edition', { primaryKey: true })]);
+		const author = table('Author', [column('Id', { primaryKey: true })]);
+
+		expect(() => generateSql(schema({ tables: [book, author], manyToMany: [{ first: 0, second: 1 }] }))).toThrow();
+	});
+
+	it('writes a composite primary key as one PRIMARY KEY clause, and a single key inline', () => {
+		const sql = generateSql(
+			schema({
+				tables: [
+					table('Edition', [
+						column('BookId', { primaryKey: true }),
+						column('Number', { primaryKey: true }),
+						column('Title', { notNull: true }),
+					]),
 				],
 			}),
 		);
 
 		expect(sql).toBe(
-			'\nCREATE TABLE IF NOT EXISTS Book_Author(\n' +
-				'\tBook_Isbn VARCHAR(13) NOT NULL,\n' +
-				'\tAuthor_Id BIGINT NOT NULL,\n' +
-				'\tPRIMARY KEY(Book_Isbn, Author_Id)\n' +
-				');\n' +
-				'ALTER TABLE Book_Author ADD CONSTRAINT fk_Book_Author_Book_Isbn FOREIGN KEY (Book_Isbn) REFERENCES Book(Isbn);\n\n' +
-				'ALTER TABLE Book_Author ADD CONSTRAINT fk_Book_Author_Author_Id FOREIGN KEY (Author_Id) REFERENCES Author(Id);\n\n',
+			'\nCREATE TABLE IF NOT EXISTS Edition (\n' +
+				'\tBookId INT,\n' +
+				'\tNumber INT,\n' +
+				'\tTitle INT NOT NULL,\n' +
+				'\tPRIMARY KEY (BookId, Number)\n' +
+				');\n',
+		);
+	});
+
+	it('does not count inherited columns into the primary key', () => {
+		const person = table('Person', [column('Id', { primaryKey: true }), column('Name')]);
+		const employee = table('Employee', [column('EmployeeId', { primaryKey: true })], { parent: 0 });
+
+		expect(generateSql(schema({ tables: [person, employee] }))).toContain(
+			'Employee (\n\tEmployeeId INT PRIMARY KEY,\n\tName INT\n);',
 		);
 	});
 

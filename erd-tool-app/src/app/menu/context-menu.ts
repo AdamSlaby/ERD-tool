@@ -181,10 +181,10 @@ export class ContextMenu {
 	private setAbstract(cell: mxCell): void {
 		Utility.tableOf(cell).setAbstract();
 
-		const primaryKey = Utility.getTablePrimaryKey(this.graph, cell);
+		const [primaryKey] = Utility.getTablePrimaryKeys(this.graph, cell);
 
 		// A table made concrete again has no primary key left to remove.
-		if (primaryKey !== null) {
+		if (primaryKey !== undefined) {
 			this.graph.removeCells([primaryKey]);
 		}
 	}

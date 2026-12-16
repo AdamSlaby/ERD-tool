@@ -21,17 +21,13 @@ export interface TableSchema {
 	columns: ColumnSchema[];
 }
 
-/** A column a relation points at, with the table it belongs to. */
-export interface KeySchema {
-	table: string;
-	column: string;
-	type: string;
-}
-
-/** A many-to-many relation, generated as a join table with a foreign key to each side. */
+/**
+ * A many-to-many relation between two tables, given by their index in `Schema.tables`. It is generated as a join
+ * table with a foreign key to the primary key of each side.
+ */
 export interface ManyToManySchema {
-	first: KeySchema;
-	second: KeySchema;
+	first: number;
+	second: number;
 }
 
 /** table(column) references referencedTable(referencedColumn). */

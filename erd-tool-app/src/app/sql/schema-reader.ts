@@ -1,23 +1,22 @@
 import { Utility } from '../logic/utility';
 import { Relation } from '../model/relation';
 import type { Table } from '../model/table';
-import type { ColumnSchema, ForeignKeySchema, KeySchema, ManyToManySchema, Schema, TableSchema } from './schema';
+import type { ColumnSchema, ForeignKeySchema, ManyToManySchema, Schema, TableSchema } from './schema';
 
 /** Reads the diagram under `parent` (the graph's default parent) as plain data. */
 export function readSchema(model: mxGraphModel, parent: mxCell): Schema {
-	const tableCells: mxCell[] = [];
+	const children = childrenOf(model, parent);
+	const tableCells = children.filter((child) => !model.isEdge(child));
 	const manyToMany: ManyToManySchema[] = [];
 
-	for (const child of childrenOf(model, parent)) {
-		if (!model.isEdge(child)) {
-			tableCells.push(child);
-			continue;
-		}
-
-		const value = Utility.edgeValueOf(child);
+	for (const child of children) {
+		const value = model.isEdge(child) ? Utility.edgeValueOf(child) : null;
 
 		if (value instanceof Relation) {
-			manyToMany.push(readManyToMany(value));
+			manyToMany.push({
+				first: tableCells.indexOf(value.firstTable),
+				second: tableCells.indexOf(value.secondTable),
+			});
 		}
 	}
 
@@ -82,17 +81,4 @@ function readForeignKeys(model: mxGraphModel, tableCell: mxCell): ForeignKeySche
 	}
 
 	return foreignKeys;
-}
-
-function readManyToMany(relation: Relation): ManyToManySchema {
-	return {
-		first: keyOf(relation.firstTable, relation.firstPrimaryKey),
-		second: keyOf(relation.secondTable, relation.secondPrimaryKey),
-	};
-}
-
-function keyOf(tableCell: mxCell, columnCell: mxCell): KeySchema {
-	const column = Utility.columnOf(columnCell);
-
-	return { table: Utility.tableOf(tableCell).name, column: column.name, type: column.type };
 }
