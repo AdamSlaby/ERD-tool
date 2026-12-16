@@ -1,18 +1,23 @@
+import { Relations } from '../enums/relation.enum';
 import { Utility } from '../logic/utility';
 import { INHERITANCE } from '../model/cell-value';
 import { Column } from '../model/column';
 import { ForeignKey } from '../model/foreign-key';
 import { Relation } from '../model/relation';
 import { Table } from '../model/table';
+import { Styles } from '../styles/vertex-styles';
 import { NameValidator } from '../validator/name-validator';
 
 export class Settings {
 	private graph: mxGraph;
 	private editor: mxEditor;
+	private relationType: () => Relations;
 
-	public constructor(editor: mxEditor) {
+	/** `relationType` gives the kind of relation the user has chosen to draw next. */
+	public constructor(editor: mxEditor, relationType: () => Relations) {
 		this.editor = editor;
 		this.graph = editor.graph;
+		this.relationType = relationType;
 	}
 
 	/** Configures the graph for ERD editing: what can be edited, how cells are labelled, and how relations behave. */
@@ -96,8 +101,6 @@ export class Settings {
 	}
 
 	private setBehaviourOfRelationCreated(): void {
-		const style = this.graph.stylesheet.getDefaultEdgeStyle();
-
 		// Overrides mxGraph.addEdge(edge, parent, source, target, index), whose signature mxgraph
 		// defines. mxConnectionHandler always passes a source and a target, which the typings
 		// mark optional.
@@ -109,7 +112,11 @@ export class Settings {
 			target: mxCell,
 			index: number,
 		): mxCell | null => {
-			if (Utility.isManyToManyRelation(this.graph.stylesheet.getDefaultEdgeStyle())) {
+			const kind = this.relationType();
+
+			edge.setStyle(Styles.edgeStyleName(kind));
+
+			if (kind === Relations.MANY_TO_MANY) {
 				if (Utility.tableOf(source).isAbstract || Utility.tableOf(target).isAbstract) {
 					mxUtils.alert('Żadna z tabel nie może być abstrakcyjna');
 
@@ -125,7 +132,6 @@ export class Settings {
 					return null;
 				}
 
-				edge.setStyle(style.toString());
 				edge.value = new Relation({
 					firstTable: source,
 					secondTable: target,
@@ -134,7 +140,7 @@ export class Settings {
 				});
 
 				return this.graph.addCell(edge, parent, index, source, target);
-			} else if (Utility.isInheritanceRelation(this.graph.stylesheet.getDefaultEdgeStyle())) {
+			} else if (kind === Relations.INHERITANCE) {
 				// Walk up from the new parent: reaching the child would close a cycle.
 				for (
 					let ancestor: Table | null = Utility.tableOf(target);
@@ -150,7 +156,6 @@ export class Settings {
 
 				Utility.tableOf(source).parent = Utility.tableOf(target);
 				edge.value = INHERITANCE;
-				edge.setStyle(style.toString());
 
 				return this.graph.addCell(edge, parent, index, source, target);
 			} else {
@@ -177,14 +182,13 @@ export class Settings {
 					foreignKeyColumn.name = Utility.columnOf(primaryKey).name + '_FK';
 					foreignKeyColumn.type = Utility.columnOf(primaryKey).type;
 					// One to one: each row of the target may be referenced by at most one row.
-					foreignKeyColumn.unique = Utility.isOneToOneRelation(style);
+					foreignKeyColumn.unique = kind === Relations.ONE_TO_ONE;
 					foreignKeyColumn.foreignKey = new ForeignKey({
 						referenceTable: target,
 						referenceColumn: primaryKey,
 						column: column1,
 					});
 
-					edge.setStyle(style.toString());
 					this.graph.addCell(column1, source);
 					source = column1;
 					target = primaryKey;

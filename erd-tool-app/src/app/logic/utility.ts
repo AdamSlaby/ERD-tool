@@ -78,32 +78,6 @@ export abstract class Utility {
 		}
 	}
 
-	public static isManyToManyRelation(style: mxStyleMap): boolean {
-		const { startArrow, endArrow } = Utility.arrowsOf(style);
-
-		if (startArrow.includes('oneToMany') && endArrow.includes('oneToMany')) {
-			return true;
-		}
-
-		return false;
-	}
-
-	public static isOneToOneRelation(style: mxStyleMap): boolean {
-		const { startArrow, endArrow } = Utility.arrowsOf(style);
-
-		return startArrow.includes('none') && endArrow.includes('none');
-	}
-
-	public static isInheritanceRelation(style: mxStyleMap): boolean {
-		const { startArrow, endArrow } = Utility.arrowsOf(style);
-
-		if (startArrow.includes('none') && endArrow.includes('block')) {
-			return true;
-		}
-
-		return false;
-	}
-
 	public static isColumnClicked(cell: unknown, graph: mxGraph, event: unknown): cell is mxCell {
 		if (
 			cell instanceof mxCell &&
@@ -147,18 +121,5 @@ export abstract class Utility {
 		}
 
 		return null;
-	}
-
-	// The edge styles set by Styles always name both arrows (mxConstants.STYLE_STARTARROW
-	// and STYLE_ENDARROW).
-	private static arrowsOf(style: mxStyleMap): { startArrow: string; endArrow: string } {
-		const startArrow: unknown = style['startArrow'];
-		const endArrow: unknown = style['endArrow'];
-
-		if (typeof startArrow !== 'string' || typeof endArrow !== 'string') {
-			throw new Error('The edge style does not name both arrows');
-		}
-
-		return { startArrow, endArrow };
 	}
 }

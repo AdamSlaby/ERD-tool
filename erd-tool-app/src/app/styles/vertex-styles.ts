@@ -1,3 +1,5 @@
+import { Relations } from '../enums/relation.enum';
+
 export abstract class Styles {
 	public static getColumnStyle(): mxStyleMap {
 		const style: mxStyleMap = {};
@@ -37,51 +39,69 @@ export abstract class Styles {
 		return table;
 	}
 
-	public static setOneToOneEdgeStyle(graph: mxGraph): void {
-		const edge = graph.stylesheet.getDefaultEdgeStyle();
-
-		this.setTypicalEdgeStyle(edge);
-		edge[mxConstants.STYLE_ENDARROW] = 'none';
-		edge[mxConstants.STYLE_STARTARROW] = 'none';
-		edge[mxConstants.STYLE_ENDFILL] = '1';
-		edge[mxConstants.STYLE_ENDSIZE] = 'endSize';
+	/** Registers a named style for each relation kind, so that every edge keeps the arrows of its own kind. */
+	public static registerEdgeStyles(graph: mxGraph): void {
+		for (const kind of [
+			Relations.ONE_TO_ONE,
+			Relations.ONE_TO_MANY,
+			Relations.MANY_TO_MANY,
+			Relations.INHERITANCE,
+		]) {
+			graph.getStylesheet().putCellStyle(this.edgeStyleName(kind), this.edgeStyleOf(kind));
+		}
 	}
 
-	public static setOneToManyEdgeStyle(graph: mxGraph): void {
-		const edge = graph.stylesheet.getDefaultEdgeStyle();
-
-		this.setTypicalEdgeStyle(edge);
-		edge[mxConstants.STYLE_ENDARROW] = 'none';
-		edge[mxConstants.STYLE_STARTARROW] = 'oneToMany';
-		edge[mxConstants.STYLE_ENDFILL] = '1';
-		edge[mxConstants.STYLE_ENDSIZE] = 'endSize';
+	/**
+	 * Makes the default edge style that of a relation kind. mxgraph draws the edge that is being dragged out with
+	 * the default style, so it shows the kind that will be created.
+	 */
+	public static useDefaultEdgeStyle(graph: mxGraph, kind: Relations): void {
+		Object.assign(graph.getStylesheet().getDefaultEdgeStyle(), this.edgeStyleOf(kind));
 	}
 
-	public static setManyToManyEdgeStyle(graph: mxGraph): void {
-		const edge = graph.stylesheet.getDefaultEdgeStyle();
-
-		this.setTypicalEdgeStyle(edge);
-		edge[mxConstants.STYLE_ENDARROW] = 'oneToMany';
-		edge[mxConstants.STYLE_STARTARROW] = 'oneToMany';
-		edge[mxConstants.STYLE_ENDFILL] = '1';
-		edge[mxConstants.STYLE_ENDSIZE] = '5';
+	public static edgeStyleName(kind: Relations): string {
+		switch (kind) {
+			case Relations.ONE_TO_ONE:
+				return 'oneToOneRelation';
+			case Relations.ONE_TO_MANY:
+				return 'oneToManyRelation';
+			case Relations.MANY_TO_MANY:
+				return 'manyToManyRelation';
+			case Relations.INHERITANCE:
+				return 'inheritanceRelation';
+		}
 	}
 
-	public static setInheritanceEdgeStyle(graph: mxGraph): void {
-		const edge = graph.stylesheet.getDefaultEdgeStyle();
+	private static edgeStyleOf(kind: Relations): mxStyleMap {
+		const edge: mxStyleMap = {};
 
-		this.setTypicalEdgeStyle(edge);
-		edge[mxConstants.STYLE_ENDARROW] = 'block';
-		edge[mxConstants.STYLE_ENDFILL] = '0';
-		edge[mxConstants.STYLE_ENDSIZE] = '16';
-		edge[mxConstants.STYLE_STARTARROW] = 'none';
-	}
-
-	private static setTypicalEdgeStyle(edge: mxStyleMap): void {
 		edge[mxConstants.STYLE_LABEL_BACKGROUNDCOLOR] = '#FFFFFF';
 		edge[mxConstants.STYLE_STROKECOLOR] = '#000000';
 		edge[mxConstants.STYLE_STROKEWIDTH] = '2';
 		edge[mxConstants.STYLE_ROUNDED] = true;
 		edge[mxConstants.STYLE_EDGE] = mxEdgeStyle.EntityRelation;
+
+		switch (kind) {
+			case Relations.ONE_TO_ONE:
+				return this.withArrows(edge, { start: 'none', end: 'none', endFill: '1', endSize: 'endSize' });
+			case Relations.ONE_TO_MANY:
+				return this.withArrows(edge, { start: 'oneToMany', end: 'none', endFill: '1', endSize: 'endSize' });
+			case Relations.MANY_TO_MANY:
+				return this.withArrows(edge, { start: 'oneToMany', end: 'oneToMany', endFill: '1', endSize: '5' });
+			case Relations.INHERITANCE:
+				return this.withArrows(edge, { start: 'none', end: 'block', endFill: '0', endSize: '16' });
+		}
+	}
+
+	private static withArrows(
+		edge: mxStyleMap,
+		arrows: { start: string; end: string; endFill: string; endSize: string },
+	): mxStyleMap {
+		edge[mxConstants.STYLE_STARTARROW] = arrows.start;
+		edge[mxConstants.STYLE_ENDARROW] = arrows.end;
+		edge[mxConstants.STYLE_ENDFILL] = arrows.endFill;
+		edge[mxConstants.STYLE_ENDSIZE] = arrows.endSize;
+
+		return edge;
 	}
 }

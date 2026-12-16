@@ -103,7 +103,7 @@ export class AppComponent implements AfterViewInit {
 	private readonly model = this.graph.getModel();
 	protected readonly sqlCode = signal('');
 	protected relation = Relations;
-	// The relation type the next relation is drawn with; ngAfterViewInit sets its edge style.
+	// The relation type the next relation is drawn with.
 	protected readonly relationType = signal(Relations.ONE_TO_ONE);
 
 	private readonly modalService = inject(BsModalService);
@@ -113,13 +113,14 @@ export class AppComponent implements AfterViewInit {
 	public ngAfterViewInit(): void {
 		this.editor.setGraphContainer(this.graphContainer().nativeElement);
 
-		new Settings(this.editor).install();
+		new Settings(this.editor, () => this.relationType()).install();
 		this.addSideFormListener();
 
 		this.graph.getStylesheet().putDefaultVertexStyle(Styles.getColumnStyle());
 		this.graph.getStylesheet().putCellStyle('table', Styles.getTableStyle());
 		ArrowStyle.addOneToManyArrow();
-		Styles.setOneToOneEdgeStyle(this.graph);
+		Styles.registerEdgeStyles(this.graph);
+		Styles.useDefaultEdgeStyle(this.graph, this.relationType());
 
 		const menu = new ContextMenu(this.graph);
 
@@ -156,20 +157,7 @@ export class AppComponent implements AfterViewInit {
 		}
 
 		this.relationType.set(relation);
-
-		switch (relation) {
-			case Relations.ONE_TO_ONE:
-				Styles.setOneToOneEdgeStyle(this.graph);
-				break;
-			case Relations.ONE_TO_MANY:
-				Styles.setOneToManyEdgeStyle(this.graph);
-				break;
-			case Relations.MANY_TO_MANY:
-				Styles.setManyToManyEdgeStyle(this.graph);
-				break;
-			case Relations.INHERITANCE:
-				Styles.setInheritanceEdgeStyle(this.graph);
-		}
+		Styles.useDefaultEdgeStyle(this.graph, relation);
 	}
 
 	protected openModal(template: TemplateRef<unknown>): void {
