@@ -120,20 +120,20 @@
               id="nameInput"
               type="text"
               [formField]="columnForm.name"
-              [class.is-invalid]="submitted() && columnForm.name().invalid()"
+              [class.is-invalid]="showNameErrors()"
             />
-            @if (submitted() && columnForm.name().invalid()) {
+            @if (showNameErrors()) {
               <div class="invalid-feedback">
-                @if (hasNameError('required')) {
+                @if (nameErrors().required) {
                   <div>Musisz podać nazwę kolumny</div>
                 }
-                @if (hasNameError('reservedWord')) {
+                @if (nameErrors().reservedWord) {
                   <div>Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę</div>
                 }
-                @if (hasNameError('maxLength')) {
+                @if (nameErrors().maxLength) {
                   <div>Podana nazwa jest zbyt długa. Maksymalnie może mieć 63 znaki</div>
                 }
-                @if (hasNameError('pattern')) {
+                @if (nameErrors().pattern) {
                   <div>
                     Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i
                     podkreślenie.

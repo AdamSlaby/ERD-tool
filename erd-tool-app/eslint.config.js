@@ -110,6 +110,22 @@ module.exports = defineConfig([
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: {
       '@angular-eslint/template/prefer-self-closing-tags': 'error',
+      // No method calls for rendering: they run on every change detection pass. Event
+      // handlers are allowed. The rule cannot tell signals from methods, so the signals the
+      // template reads are listed here; add a new one when the template starts reading it.
+      '@angular-eslint/template/no-call-expression': [
+        'error',
+        {
+          allowList: [
+            'isColumnClicked',
+            'nameErrors',
+            'relationType',
+            'selection',
+            'showNameErrors',
+            'sqlCode',
+          ],
+        },
+      ],
     },
   },
 ]);

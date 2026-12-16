@@ -108,6 +108,24 @@ export class AppComponent implements AfterViewInit {
       },
     },
   );
+  protected readonly showNameErrors = computed(
+    () => this.submitted() && this.columnForm.name().invalid(),
+  );
+  protected readonly nameErrors = computed(() => {
+    const kinds = new Set(
+      this.columnForm
+        .name()
+        .errors()
+        .map((error) => error.kind),
+    );
+
+    return {
+      required: kinds.has('required'),
+      reservedWord: kinds.has('reservedWord'),
+      maxLength: kinds.has('maxLength'),
+      pattern: kinds.has('pattern'),
+    };
+  });
   private readonly graph = this.editor.graph;
   private readonly model = this.graph.getModel();
   protected readonly sqlCode = signal('');
@@ -210,13 +228,6 @@ export class AppComponent implements AfterViewInit {
         'Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne',
       );
     }
-  }
-
-  protected hasNameError(kind: string): boolean {
-    return this.columnForm
-      .name()
-      .errors()
-      .some((error) => error.kind === kind);
   }
 
   private addSideFormListener(): void {
