@@ -74,6 +74,16 @@ module.exports = defineConfig([
       '@typescript-eslint/no-unsafe-member-access': 'error',
       '@typescript-eslint/no-unsafe-return': 'error',
       '@typescript-eslint/explicit-function-return-type': 'error',
+      // No non-null assertions: neither x! nor a definitely-assigned declaration (field!: T),
+      // which typescript-eslint has no rule for.
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'PropertyDefinition[definite=true], VariableDeclarator[definite=true]',
+          message: 'Initialise the value or allow null instead of asserting it with !.',
+        },
+      ],
       '@angular-eslint/directive-selector': [
         'error',
         {

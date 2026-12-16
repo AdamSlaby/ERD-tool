@@ -6,7 +6,7 @@ import {
   ElementRef,
   inject,
   TemplateRef,
-  ViewChild,
+  viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
@@ -28,6 +28,12 @@ import { Settings } from './settings/settings';
 import { ArrowStyle } from './styles/arrow-style';
 import { Styles } from './styles/vertex-styles';
 import { NameValidatorDirectiveDirective } from './validator/name-validator-directive.directive';
+
+interface ColumnSelection {
+  cell: mxCell;
+  tableName: string;
+  column: Column;
+}
 
 @Component({
   selector: 'app-root',
@@ -53,29 +59,26 @@ export class AppComponent implements AfterViewInit {
   protected faProjectDiagram = faProjectDiagram;
   private editor = new mxEditor();
   protected columnTypes = ColumnType.getAllColumnTypes().sort();
-  // Set by the column click listener before isColumnClicked shows the side form.
-  protected column!: Column;
-  // Set together with column by the column click listener.
-  private chosenCell!: mxCell;
-  // Set by openModal before the modal template that uses it is shown.
-  protected modalRef!: BsModalRef;
-  protected chosenTableName = '';
+  // The column being edited in the side form; the form is shown while it is set.
+  protected selection: ColumnSelection | null = null;
+  protected modalRef: BsModalRef | null = null;
   private readonly graph = this.editor.graph;
   private readonly model = this.graph.getModel();
   protected sqlCode = '';
   protected relation = Relations;
   protected radioModel = 'OneToOne';
-  protected isColumnClicked = false;
 
   private readonly modalService = inject(BsModalService);
 
-  // The container is always in the template (never inside @if), so the static query
-  // has it before ngAfterViewInit.
-  @ViewChild('graphContainer', { static: true })
-  private graphContainer!: ElementRef<HTMLDivElement>;
+  private readonly graphContainer =
+    viewChild.required<ElementRef<HTMLDivElement>>('graphContainer');
+
+  protected get isColumnClicked(): boolean {
+    return this.selection !== null;
+  }
 
   public ngAfterViewInit(): void {
-    this.editor.setGraphContainer(this.graphContainer.nativeElement);
+    this.editor.setGraphContainer(this.graphContainer().nativeElement);
 
     const settings = new Settings(this.editor);
 
@@ -130,13 +133,20 @@ export class AppComponent implements AfterViewInit {
   }
 
   protected saveColumn(): void {
-    if (this.column.primaryKey) {
-      this.column.notNull = false;
-      this.column.unique = false;
+    // The form that calls this is only shown while a column is selected.
+    if (this.selection === null) {
+      return;
     }
 
-    this.graph.getModel().setValue(this.chosenCell, this.column);
-    this.isColumnClicked = false;
+    const { cell, column } = this.selection;
+
+    if (column.primaryKey) {
+      column.notNull = false;
+      column.unique = false;
+    }
+
+    this.graph.getModel().setValue(cell, column);
+    this.selection = null;
   }
 
   protected changeRelationType(relation: Relations): void {
@@ -178,12 +188,13 @@ export class AppComponent implements AfterViewInit {
       if (Utility.isColumnClicked(cell, this.graph, event)) {
         const table = Utility.getTableCell(this.graph, cell);
 
-        this.chosenTableName = Utility.tableOf(table).name;
-        this.chosenCell = cell;
-        this.column = Utility.columnOf(cell).clone();
-        this.isColumnClicked = true;
+        this.selection = {
+          cell,
+          tableName: Utility.tableOf(table).name,
+          column: Utility.columnOf(cell).clone(),
+        };
       } else {
-        this.isColumnClicked = false;
+        this.selection = null;
       }
 
       evt.consume();

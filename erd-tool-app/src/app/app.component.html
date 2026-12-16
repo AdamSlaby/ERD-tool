@@ -23,7 +23,7 @@
               type="button"
               class="btn-close float-end"
               aria-label="Close"
-              (click)="modalRef.hide()"
+              (click)="modalRef?.hide()"
             ></button>
           </div>
           <div class="modal-body">
@@ -106,20 +106,20 @@
         class="grid"
       ></div>
 
-      @if (isColumnClicked) {
+      @if (selection; as sel) {
         <div style="min-height: 55rem" class="col-3">
-          <h3 class="text-center mt-2">Tabela {{ chosenTableName }}</h3>
+          <h3 class="text-center mt-2">Tabela {{ sel.tableName }}</h3>
           <form (ngSubmit)="f.form.valid && saveColumn()" #f="ngForm">
             <label class="col-form-label" for="nameInput">Nazwa kolumny</label>
             <input
               class="form-control"
               id="nameInput"
-              [(ngModel)]="column.name"
+              [(ngModel)]="sel.column.name"
               name="columnName"
               [ngClass]="{ 'is-invalid': f.submitted && columnName.invalid }"
               #columnName="ngModel"
               type="text"
-              [value]="column.name"
+              [value]="sel.column.name"
               required
               appForbiddenName
               maxlength="63"
@@ -145,19 +145,24 @@
               </div>
             }
             <label class="col-form-label" for="typeSelect">Typ kolumny</label>
-            <select id="typeSelect" class="form-select" [(ngModel)]="column.type" name="columnType">
+            <select
+              id="typeSelect"
+              class="form-select"
+              [(ngModel)]="sel.column.type"
+              name="columnType"
+            >
               @for (type of columnTypes; track type) {
-                <option [selected]="type === column.type">{{ type }}</option>
+                <option [selected]="type === sel.column.type">{{ type }}</option>
               }
             </select>
             <div class="form-check mt-2">
               <input
                 type="checkbox"
                 class="form-check-input"
-                [(ngModel)]="column.primaryKey"
+                [(ngModel)]="sel.column.primaryKey"
                 name="primaryKey"
                 id="primaryKeyCheckbox"
-                [checked]="column.primaryKey"
+                [checked]="sel.column.primaryKey"
               />
               <label class="form-check-label" for="primaryKeyCheckbox">Klucz główny</label>
             </div>
@@ -165,11 +170,11 @@
               <input
                 type="checkbox"
                 class="form-check-input"
-                [(ngModel)]="column.unique"
+                [(ngModel)]="sel.column.unique"
                 name="unique"
                 id="uniqueCheckbox"
-                [disabled]="column.primaryKey"
-                [checked]="column.unique"
+                [disabled]="sel.column.primaryKey"
+                [checked]="sel.column.unique"
               />
               <label class="form-check-label" for="uniqueCheckbox">Unique</label>
             </div>
@@ -177,11 +182,11 @@
               <input
                 type="checkbox"
                 class="form-check-input"
-                [(ngModel)]="column.notNull"
+                [(ngModel)]="sel.column.notNull"
                 name="notNull"
                 id="notNullCheckbox"
-                [disabled]="column.primaryKey"
-                [checked]="column.notNull"
+                [disabled]="sel.column.primaryKey"
+                [checked]="sel.column.notNull"
               />
               <label class="form-check-label" for="notNullCheckbox">Not Null</label>
             </div>

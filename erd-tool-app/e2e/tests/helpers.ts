@@ -72,6 +72,19 @@ interface Point {
   y: number;
 }
 
+/** An element's bounding box; fails the test if the element is not visible. */
+export async function boundingBoxOf(
+  locator: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> {
+  const box = await locator.boundingBox();
+
+  if (box === null) {
+    throw new Error(`No bounding box: ${locator.toString()} is not visible`);
+  }
+
+  return box;
+}
+
 /** The mxgraph canvas. Table and column labels are looked up inside it only. */
 export const canvas = (page: Page): Locator => page.getByTestId('canvas');
 

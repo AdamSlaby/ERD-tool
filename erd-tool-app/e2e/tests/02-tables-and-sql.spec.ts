@@ -1,4 +1,13 @@
-import { test, expect, canvas, addTable, generateSql, moveTable, canvasText } from './helpers';
+import {
+  test,
+  expect,
+  canvas,
+  addTable,
+  generateSql,
+  moveTable,
+  canvasText,
+  boundingBoxOf,
+} from './helpers';
 
 test('adding a table shows "Entity" with a primary key column "ColumnId"', async ({
   page,
@@ -30,9 +39,9 @@ test('"Plik" -> "Generuj sql" shows the SQL of one table in a modal', async ({ p
   // The text area fits inside the modal: it starts no further left than the heading and
   // ends no further right than the Close button (both inside the modal's padding). The
   // dialog element itself covers the whole page, so it cannot be measured.
-  const heading = (await dialog.getByRole('heading', { name: 'Kod sql' }).boundingBox())!;
-  const close = (await dialog.getByRole('button', { name: 'Close' }).boundingBox())!;
-  const area = (await textarea.boundingBox())!;
+  const heading = await boundingBoxOf(dialog.getByRole('heading', { name: 'Kod sql' }));
+  const close = await boundingBoxOf(dialog.getByRole('button', { name: 'Close' }));
+  const area = await boundingBoxOf(textarea);
 
   expect(area.x).toBeGreaterThanOrEqual(heading.x - 1);
   expect(area.x + area.width).toBeLessThanOrEqual(close.x + close.width + 1);
