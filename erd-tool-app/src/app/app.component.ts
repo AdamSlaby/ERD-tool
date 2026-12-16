@@ -63,8 +63,8 @@ export class AppComponent implements AfterViewInit {
 		this.columnModel,
 		(column) => {
 			required(column.name);
-			maxLength(column.name, 63);
-			pattern(column.name, /^[0-9a-zA-Z$_]+$/);
+			maxLength(column.name, NameValidator.MAX_LENGTH);
+			pattern(column.name, NameValidator.PATTERN);
 			validate(column.name, ({ value }) =>
 				NameValidator.isNameReserved(value()) ? { kind: 'reservedWord' } : undefined,
 			);
