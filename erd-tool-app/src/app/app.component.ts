@@ -98,8 +98,8 @@ export class AppComponent implements AfterViewInit {
       validate(column.name, ({ value }) =>
         NameValidator.isNameReserved(value()) ? { kind: 'reservedWord' } : undefined,
       );
-      disabled(column.unique, ({ valueOf }) => valueOf(column.primaryKey));
-      disabled(column.notNull, ({ valueOf }) => valueOf(column.primaryKey));
+      disabled(column.unique, { when: ({ valueOf }) => valueOf(column.primaryKey) });
+      disabled(column.notNull, { when: ({ valueOf }) => valueOf(column.primaryKey) });
     },
     {
       submission: {
