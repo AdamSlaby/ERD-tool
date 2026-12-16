@@ -592,4 +592,37 @@ Each session adds its entry here: what was finished, what was left, any test mar
   - Push `angular-22`: the push starts the first run (Actions tab). Open a pull request to `master` to check the merge result; its runs show on the pull request. All four actions come from `actions/`, so the default "Allow actions created by GitHub" setting is enough.
   - Optional: in the branch protection rule (or ruleset) for `master`, require the status checks `checks` and `e2e`. They can be selected only after they have run once.
 
-- Session 7: in progress.
+- Session 7: **done** (2026-12-16). Steps 1–12 finished, nothing left over. Every fix has a test that failed against the build before it and passes after it.
+
+  **Result.** On a fresh clone under Node 24.24.0: the frozen install, `pnpm lint`, `pnpm format:check`, `pnpm test` (69 unit tests, was 46), `pnpm build`, three Playwright runs in a row (32 passed, 5 skipped each; was 26), and `--repeat-each=5 --workers=20` (160 passed).
+
+  **What changed**
+  - SQL generation is in `src/app/sql/`. `readSchema` reads the diagram into plain data, `checkSchema` lists what MySQL would reject, and `generateSql` writes the SQL. The last two are pure and unit-tested. `Column`, `Table`, `ForeignKey` and `Relation` hold data only.
+  - Columns live only in the table cells: `Table.columns` and the code in three files that kept it in sync are gone.
+  - Each relation edge has the named style of its kind. `addEdge` takes the kind from the `relationType` signal, through a function passed to `Settings`.
+  - Constraint names are `fk_<table>_<column>`, with `_2`, `_3` for a repeated name, and cut to 64 characters ending in an 8-digit FNV-1a hash. Nothing in the app reads the clock any more, and the e2e suite no longer fixes it.
+  - Composite primary keys are one `PRIMARY KEY (a, b)` clause. The join table is generated like any other table, and its foreign keys come after those of the diagram's tables. A many-to-many relation holds its two tables only, and their keys are looked up when the SQL is generated.
+  - The name rules, and their messages, are defined once in `NameValidator`. The side form reads them too.
+
+  **Changed assertions and snapshots**, each because the behaviour was meant to change:
+  - Step 4: the unit specs of `Column`, `Table`, `ForeignKey`, `Relation` and `Utility.getSqlRelation` went with the methods they tested. Their cases moved to `sql-generator.spec.ts` with the same expected text.
+  - Step 6: the `isOneToOneRelation`, `isManyToManyRelation` and `isInheritanceRelation` tests went with those functions. `settings.spec.ts` replaces them.
+  - Step 7: `one-to-one.sql`, `one-to-many.sql`, `reference-column-changed.sql` and `many-to-many.sql` have the new constraint names in place of `1704110400000_ID` and `1704110399990_ID`, and nothing else changed. The unit tests that expected time-based names expect the new ones.
+  - Step 8: `two-primary-keys.sql` ends in `PRIMARY KEY (ColumnId, ColumnName)` instead of two inline keys. In `many-to-many.sql`, the join table has a space before its bracket and `PRIMARY KEY (`, like other tables. The new snapshot `many-to-many-key-changed.sql` was written by hand before the fix.
+  - The duplicate-names message is unchanged, word for word.
+
+  **Where the plan and the code differ, or the plan left something out**
+  1. Step 4 already read columns from the cells, which give the same order as `Table.columns` in every state the app produces, so step 5 only deleted the list. Two outputs of step 4 differed from before, both outside the snapshots. A join table now comes after all tables; before, it came at the position of its edge, which mattered only when a table was added after a many-to-many relation. A table with no columns kept its opening bracket. Step 9 then turned that case into an error.
+  2. The edge style defect (review item 4) was real but not visible in the browser. mxgraph keeps each edge's resolved style until it rebuilds that edge's view state, and nothing in the UI rebuilds it. A unit test shows the defect through `graph.getCellStyle`: a one-to-many edge took many-to-many arrows once that type was chosen. The relation screenshots were compared with the reference ones by eye after the change, and the arrows match.
+  3. The unit tests now create a real `mxEditor` in jsdom, to test `readSchema` and `Settings`. Session 3 excluded `Settings` from unit tests because mxgraph was not loaded in them; Session 4 loaded it.
+  4. Additions to step 9: the checks also report a many-to-many relation with an abstract side, whose table would not be created. Inherited columns that repeat a column name, and a join table named like a table, get the existing duplicate-names message.
+  5. An abstract table whose primary key is composite loses only its first key column, as before. Abstract tables are not created and do not pass their primary key on, so the SQL is not affected.
+
+  **Please check the Polish wording** of the new messages:
+  - "Docelowa tabela nie może mieć złożonego klucza głównego" and "Żadna z tabel nie może mieć złożonego klucza głównego": a relation is refused.
+  - "Tabela X nie ma żadnej kolumny", "Nazwa X jest zbyt długa. MySQL pozwala na najwyżej 64 znaki", "Klucz obcy T.C musi wskazywać na jednokolumnowy klucz główny albo kolumnę Unique tabeli R", and "Relacja wiele do wielu między tabelami A i B: …": checks before generating.
+  - "Musisz podać nazwę tabeli": a table renamed to nothing on the canvas. A column gets the side form's "Musisz podać nazwę kolumny".
+
+  **Left as it is, for the user to decide:** a foreign key column copies the type of the key it points at only when it is created or its reference column is changed. Changing the key's type afterwards leaves the two types different, which MySQL rejects. Nothing checks this yet.
+
+  **Also:** `angular.json` has an uncommitted change that this session did not make: `"analytics": false`, written by the Angular CLI. It was left out of every commit. It makes `pnpm format:check` fail in this working copy until it is formatted (`pnpm format`) or reverted.
