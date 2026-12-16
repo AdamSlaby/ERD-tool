@@ -497,7 +497,7 @@ Each session adds its entry here: what was finished, what was left, any test mar
   4. The `addEdge` override needs a block `eslint-disable`/`eslint-enable` for `max-params`: once its parameters are typed, the formatter wraps it, and the rule reports at the `=>` on the closing line.
 
   **Found while typing, left as they are (please decide):**
-  - **`mxConstants.HTML` does not exist** in mxgraph, so `setOneToOneEdgeStyle` (and every style built from it) sets a style key literally named `"undefined"`. It is kept behind a commented `@ts-expect-error`. Probably `mxConstants.STYLE_HTML` was meant, which would not change anything visible, since edges show no label.
+  - **`mxConstants.HTML` does not exist** in mxgraph, so `setTypicalEdgeStyle` set a style key literally named `"undefined"`. **Removed** at the user's request after the session; nothing read that key.
   - **`table[mxConstants.SHADOW_OPACITY] = 0.5`** in `getTableStyle` uses a value constant as the style key, the same kind of mistake. It is harmless and kept.
   - **A table with no columns produces broken SQL:** `CREATE TABLE IF NOT EXISTS Person \n);`, with no opening bracket, because `generateSql` cuts the last character expecting a trailing comma. It happens after setting an inheritance parent abstract and then concrete again. Seen in the probe above.
   - **Options beyond `strict`, measured:** `exactOptionalPropertyTypes` reports nothing. `noUncheckedIndexedAccess` reports one place (`connections[0]` in `ContextMenu.changeReferenceColumn`). Both are cheap to turn on.
@@ -508,7 +508,7 @@ Each session adds its entry here: what was finished, what was left, any test mar
   - `AppComponent`: `column`, `chosenCell` and `chosenTableName` became one `selection` (or `null`), with `isColumnClicked` derived from it. `modalRef` starts as `null` (the template calls `modalRef?.hide()`). `graphContainer` is a `viewChild.required` query. A Playwright helper, `boundingBoxOf`, fails with a message instead of asserting a box is there.
   - The cell accessors check with `instanceof` what a cell holds, and throw if it is not what the caller expects. `namedOf` is new, for in-place renaming. The mxgraph event properties, `Table.clone`'s copy and an edge style's arrow names are checked too. For every value the app produces, the checks take the same path as the old casts. Foreign-key edges, whose value is empty, still count as holding nothing.
   - Unit tests run with mxgraph: `src/test-setup.ts` (`setupFiles` in `angular.json`) creates the same globals from mxgraph's module, and the specs use real cells holding real tables and columns.
-  - ESLint: `no-non-null-assertion`, a `no-restricted-syntax` rule for `field!: T`, and `consistent-type-assertions` (`never`). The only switch-off left is the commented `@ts-expect-error` on `mxConstants.HTML`, which waits on the user's decision about that known issue.
+  - ESLint: `no-non-null-assertion`, a `no-restricted-syntax` rule for `field!: T`, and `consistent-type-assertions` (`never`). The `mxConstants.HTML` line was removed, so no `@ts-expect-error` or `@ts-ignore` is left anywhere.
   - After these changes: lint, format check, 46 unit tests, build and all 26 Playwright tests pass.
 
 - Session 5: not started (now also includes Signal Forms)
