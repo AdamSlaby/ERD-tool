@@ -43,6 +43,7 @@ corepack pnpm start
 | `pnpm start`              | Development server with live reload, in Polish.                                                                        |
 | `pnpm start:en`           | The development server with the English version.                                                                       |
 | `pnpm build`              | Production build of both languages into `dist/erd-tool-app/browser`, English in `en/`.                                 |
+| `pnpm preview`            | Builds, then serves both languages on http://127.0.0.1:4301, as a real host would: Polish at `/`, English at `/en/`.   |
 | `pnpm test`               | Unit tests (Vitest, in jsdom with mxGraph loaded).                                                                     |
 | `pnpm e2e`                | Builds, then runs the Playwright suite in Chromium against the build, served on 127.0.0.1:4300.                        |
 | `pnpm lint`               | ESLint over the app and the tests, with type information.                                                              |
@@ -70,6 +71,8 @@ The Playwright tests in `erd-tool-app/e2e/` drive the real canvas. `e2e/tests/he
 ## Languages
 
 Polish is the source language: the texts are written in Polish in the code. `src/locale/messages.en.json` holds the English for each of them.
+
+The development server serves one language at a time: `pnpm start` Polish, `pnpm start:en` English. Under it, the language link in the header leads back to the same language, because the other one is not being served. Use `pnpm preview` to try the link.
 
 - **In a template,** mark the text with an `i18n` attribute and a custom ID: `<label i18n="@@sideForm.name">Nazwa kolumny</label>`, or `i18n-<attribute>` for an attribute such as `tooltip` or `alt`. Lint fails on unmarked text in a template.
 - **In TypeScript,** write `` $localize`:@@check.emptyTable:Tabela ${name}:table: nie ma żadnej kolumny` ``. Name each placeholder, as `:table:` here, so the English can move it. Lint cannot see these, so every user-facing string in TypeScript has to be written this way by hand.

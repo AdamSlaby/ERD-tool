@@ -8,6 +8,7 @@
     "start:en": "ng serve --configuration development-en",
     "i18n:extract": "ng extract-i18n --format json --output-path src/locale",
     "build": "ng build",
+    "preview": "ng build && http-server dist/erd-tool-app/browser -p 4301 -a 127.0.0.1 -c-1",
     "test": "ng test",
     "e2e": "ng build && playwright test -c e2e/playwright.config.ts",
     "e2e:screenshots": "E2E_SCREENSHOT_DIR=reference-screenshots playwright test -c e2e/playwright.config.ts screenshots",
