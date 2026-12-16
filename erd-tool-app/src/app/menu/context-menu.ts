@@ -4,6 +4,19 @@ import { Utility } from '../logic/utility';
 import { INHERITANCE } from '../model/cell-value';
 import { Column } from '../model/column';
 
+/** The labels of the context menu items. */
+const LABELS = {
+	deleteTable: $localize`:@@menu.deleteTable:Usuń tabelę`,
+	addColumn: $localize`:@@menu.addColumn:Dodaj kolumnę`,
+	setAbstract: $localize`:@@menu.setAbstract:Ustaw abstrakcję`,
+	deleteColumn: $localize`:@@menu.deleteColumn:Usuń kolumnę`,
+	primaryKey: $localize`:@@menu.primaryKey:Primary key`,
+	unique: $localize`:@@menu.unique:Unique`,
+	notNull: $localize`:@@menu.notNull:Not null`,
+	referenceColumn: $localize`:@@menu.referenceColumn:Kolumna odniesienia`,
+	deleteRelation: $localize`:@@menu.deleteRelation:Usuń relację`,
+};
+
 export class ContextMenu {
 	private graph: mxGraph;
 
@@ -36,11 +49,11 @@ export class ContextMenu {
 	}
 
 	private defineTableMenu(menu: mxPopupMenu, cell: mxCell): void {
-		menu.addItem('Usuń tabelę', 'assets/delete.png', () => this.deleteCell(cell));
-		menu.addItem('Dodaj kolumnę', 'assets/add.png', () => this.addNewColumn(cell));
+		menu.addItem(LABELS.deleteTable, 'assets/delete.png', () => this.deleteCell(cell));
+		menu.addItem(LABELS.addColumn, 'assets/add.png', () => this.addNewColumn(cell));
 
 		if (this.checkInheritanceRelation(cell)) {
-			menu.addItem('Ustaw abstrakcję', this.setPropertyIcon(Utility.tableOf(cell).isAbstract), () =>
+			menu.addItem(LABELS.setAbstract, this.setPropertyIcon(Utility.tableOf(cell).isAbstract), () =>
 				this.setAbstract(cell),
 			);
 		}
@@ -49,30 +62,32 @@ export class ContextMenu {
 	private defineColumnMenu(menu: mxPopupMenu, cell: mxCell): void {
 		const column = Utility.columnOf(cell);
 
-		menu.addItem('Dodaj kolumnę', 'assets/add.png', () => this.addNewColumn(cell));
-		menu.addItem('Usuń kolumnę', 'assets/delete.png', () => this.deleteCell(cell));
-		menu.addItem('Primary key', this.setPropertyIcon(column.primaryKey), () =>
+		menu.addItem(LABELS.addColumn, 'assets/add.png', () => this.addNewColumn(cell));
+		menu.addItem(LABELS.deleteColumn, 'assets/delete.png', () => this.deleteCell(cell));
+		menu.addItem(LABELS.primaryKey, this.setPropertyIcon(column.primaryKey), () =>
 			this.changeColumnType(cell, Type.PRIMARY_KEY),
 		);
 
 		if (!column.primaryKey) {
-			menu.addItem('Unique', this.setPropertyIcon(column.unique), () => this.changeColumnType(cell, Type.UNIQUE));
-			menu.addItem('Not null', this.setPropertyIcon(column.notNull), () =>
+			menu.addItem(LABELS.unique, this.setPropertyIcon(column.unique), () =>
+				this.changeColumnType(cell, Type.UNIQUE),
+			);
+			menu.addItem(LABELS.notNull, this.setPropertyIcon(column.notNull), () =>
 				this.changeColumnType(cell, Type.NOT_NULL),
 			);
 		}
 	}
 
 	private defineForeignKeyMenu(menu: mxPopupMenu, cell: mxCell): void {
-		menu.addItem('Dodaj kolumnę', 'assets/add.png', () => this.addNewColumn(cell));
-		menu.addItem('Usuń kolumnę', 'assets/delete.png', () => this.deleteCell(cell));
+		menu.addItem(LABELS.addColumn, 'assets/add.png', () => this.addNewColumn(cell));
+		menu.addItem(LABELS.deleteColumn, 'assets/delete.png', () => this.deleteCell(cell));
 
 		const referenceColumns = Utility.getReferenceKeys(cell, this.graph);
 
 		if (referenceColumns.length > 1) {
 			menu.addSeparator();
 
-			const referenceColumnSubmenu = menu.addItem('Kolumna odniesienia');
+			const referenceColumnSubmenu = menu.addItem(LABELS.referenceColumn);
 
 			for (const column of referenceColumns) {
 				menu.addItem(
@@ -86,7 +101,7 @@ export class ContextMenu {
 	}
 
 	private defineRelationMenu(menu: mxPopupMenu, cell: mxCell): void {
-		menu.addItem('Usuń relację', 'assets/delete.png', () => this.deleteCell(cell));
+		menu.addItem(LABELS.deleteRelation, 'assets/delete.png', () => this.deleteCell(cell));
 	}
 
 	private deleteCell(cell: mxCell): void {

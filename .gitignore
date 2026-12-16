@@ -2,3 +2,5 @@ erd-tool-app/.idea
 erd-tool-app/node_modules
 erd-tool-app/dist
 erd-tool-app/.angular
+# Extracted by pnpm i18n:extract to compare with the translations; not kept.
+erd-tool-app/src/locale/messages.json

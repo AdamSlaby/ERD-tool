@@ -6,11 +6,11 @@ export abstract class NameValidator {
 	public static readonly PATTERN = /^[0-9a-zA-Z$_]+$/;
 	/** What the user is told when a name breaks a rule. `required` depends on what is being named. */
 	public static readonly MESSAGES = {
-		requiredColumn: 'Musisz podać nazwę kolumny',
-		requiredTable: 'Musisz podać nazwę tabeli',
-		reservedWord: 'Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę',
-		maxLength: `Podana nazwa jest zbyt długa. Maksymalnie może mieć ${NameValidator.MAX_LENGTH} znaki`,
-		pattern: 'Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i podkreślenie.',
+		requiredColumn: $localize`:@@name.requiredColumn:Musisz podać nazwę kolumny`,
+		requiredTable: $localize`:@@name.requiredTable:Musisz podać nazwę tabeli`,
+		reservedWord: $localize`:@@name.reservedWord:Wpisałeś zarezerwowane słowo. Musisz podać inną nazwę`,
+		maxLength: $localize`:@@name.maxLength:Podana nazwa jest zbyt długa. Maksymalnie może mieć ${NameValidator.MAX_LENGTH}:max: znaki`,
+		pattern: $localize`:@@name.pattern:Podana nazwa może zawierać tylko cyfry, podstawowe litery łacińskie, dolar i podkreślenie.`,
 	} as const;
 
 	private static readonly reservedWords = new Set(

@@ -129,7 +129,7 @@ export class Settings {
 
 			if (kind === Relations.MANY_TO_MANY) {
 				if (Utility.tableOf(source).isAbstract || Utility.tableOf(target).isAbstract) {
-					mxUtils.alert('Żadna z tabel nie może być abstrakcyjna');
+					mxUtils.alert($localize`:@@relation.noAbstractTable:Żadna z tabel nie może być abstrakcyjna`);
 
 					return null;
 				}
@@ -139,13 +139,15 @@ export class Settings {
 				);
 
 				if (keyCounts.includes(0)) {
-					mxUtils.alert('Obie tabele muszą mieć klucz główny');
+					mxUtils.alert($localize`:@@relation.bothNeedPrimaryKey:Obie tabele muszą mieć klucz główny`);
 
 					return null;
 				}
 
 				if (keyCounts.some((count) => count > 1)) {
-					mxUtils.alert('Żadna z tabel nie może mieć złożonego klucza głównego');
+					mxUtils.alert(
+						$localize`:@@relation.noCompositeKey:Żadna z tabel nie może mieć złożonego klucza głównego`,
+					);
 
 					return null;
 				}
@@ -161,7 +163,9 @@ export class Settings {
 					ancestor = ancestor.parent
 				) {
 					if (ancestor === Utility.tableOf(source)) {
-						mxUtils.alert('Relacja dziedziczenia nie może tworzyć cyklu');
+						mxUtils.alert(
+							$localize`:@@relation.inheritanceCycle:Relacja dziedziczenia nie może tworzyć cyklu`,
+						);
 
 						return null;
 					}
@@ -173,7 +177,7 @@ export class Settings {
 				return this.graph.addCell(edge, parent, index, source, target);
 			} else {
 				if (Utility.tableOf(source).isAbstract || Utility.tableOf(target).isAbstract) {
-					mxUtils.alert('Żadna z tabel nie może być abstrakcyjna');
+					mxUtils.alert($localize`:@@relation.noAbstractTable:Żadna z tabel nie może być abstrakcyjna`);
 
 					return null;
 				}
@@ -181,13 +185,15 @@ export class Settings {
 				const [primaryKey, ...otherKeys] = Utility.getTablePrimaryKeys(this.graph, target);
 
 				if (primaryKey === undefined) {
-					mxUtils.alert('Docelowa tabela musi mieć klucz główny');
+					mxUtils.alert($localize`:@@relation.targetNeedsPrimaryKey:Docelowa tabela musi mieć klucz główny`);
 
 					return null;
 				}
 
 				if (otherKeys.length > 0) {
-					mxUtils.alert('Docelowa tabela nie może mieć złożonego klucza głównego');
+					mxUtils.alert(
+						$localize`:@@relation.targetNoCompositeKey:Docelowa tabela nie może mieć złożonego klucza głównego`,
+					);
 
 					return null;
 				}
@@ -296,7 +302,9 @@ export class Settings {
 				return (
 					label +
 					mxUtils.htmlEntities(column.name, false) +
-					': typ ' +
+					': ' +
+					$localize`:@@canvas.columnType:typ` +
+					' ' +
 					mxUtils.htmlEntities(column.type, false)
 				);
 			}

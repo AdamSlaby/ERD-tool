@@ -4,21 +4,26 @@
 		<h3 class="col-auto px-0 my-auto">ERD designer</h3>
 		<div class="col-auto px-3 ms-3 navbar" dropdown placement="bottom right">
 			<a dropdownToggle class="dropdown-toggle my-auto menu-item" aria-controls="dropdown-alignment">
-				Plik <span class="caret"></span>
+				<ng-container i18n="@@menu.file">Plik</ng-container> <span class="caret"></span>
 			</a>
 			<ul *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-alignment">
 				<li role="menuitem">
-					<a class="dropdown-item" href="#" (click)="$event.preventDefault(); openModal(template)"
+					<a
+						class="dropdown-item"
+						href="#"
+						(click)="$event.preventDefault(); openModal(template)"
+						i18n="@@menu.generateSql"
 						>Generuj sql</a
 					>
 				</li>
 				<ng-template #template>
 					<div class="modal-header">
-						<h4 class="modal-title float-start">Kod sql</h4>
+						<h4 class="modal-title float-start" i18n="@@sqlModal.title">Kod sql</h4>
 						<button
 							type="button"
 							class="btn-close float-end"
 							aria-label="Close"
+							i18n-aria-label="@@sqlModal.close"
 							(click)="modalRef?.hide()"
 						></button>
 					</div>
@@ -34,12 +39,18 @@
 		<div class="row">
 			<div class="col-2 ps-0">
 				<accordion [isAnimated]="true">
-					<accordion-group heading="Encje">
-						<button class="btn" (click)="addTableToGraph()" tooltip="Encja" data-testid="add-table">
+					<accordion-group heading="Encje" i18n-heading="@@sidebar.entities">
+						<button
+							class="btn"
+							(click)="addTableToGraph()"
+							tooltip="Encja"
+							i18n-tooltip="@@sidebar.addTable"
+							data-testid="add-table"
+						>
 							<fa-icon [icon]="faTable" size="2x" />
 						</button>
 					</accordion-group>
-					<accordion-group heading="Relacje">
+					<accordion-group heading="Relacje" i18n-heading="@@sidebar.relations">
 						<div class="btn-group">
 							<button
 								type="button"
@@ -50,6 +61,7 @@
 								class="btn btn-light me-2"
 								data-testid="relation-one-to-one"
 								tooltip="Jeden do jeden"
+								i18n-tooltip="@@relation.oneToOne"
 							>
 								<img alt="one-to-one" src="assets/one-to-one.svg" width="50px" height="50px" />
 							</button>
@@ -62,6 +74,7 @@
 								class="btn btn-light me-2"
 								data-testid="relation-one-to-many"
 								tooltip="Jeden do wielu"
+								i18n-tooltip="@@relation.oneToMany"
 							>
 								<img alt="one-to-many" src="assets/one-to-many.svg" width="50px" height="50px" />
 							</button>
@@ -74,6 +87,7 @@
 								class="btn btn-light"
 								data-testid="relation-many-to-many"
 								tooltip="Wiele do wielu"
+								i18n-tooltip="@@relation.manyToMany"
 							>
 								<img alt="many-to-many" src="assets/many-to-many.svg" width="50px" height="50px" />
 							</button>
@@ -88,6 +102,7 @@
 								class="btn btn-light"
 								data-testid="relation-inheritance"
 								tooltip="Dziedziczenie"
+								i18n-tooltip="@@relation.inheritance"
 							>
 								<img alt="inheritance" src="assets/inheritance.png" width="100px" height="40px" />
 							</button>
@@ -106,9 +121,12 @@
 
 			@if (selection(); as sel) {
 				<div style="min-height: 55rem" class="col-3">
-					<h3 class="text-center mt-2">Tabela {{ sel.tableName }}</h3>
+					<h3
+						class="text-center mt-2"
+						i18n="@@sideForm.title"
+					>Tabela {{ sel.tableName // i18n(ph="table") }}</h3>
 					<form [formRoot]="columnForm">
-						<label class="col-form-label" for="nameInput">Nazwa kolumny</label>
+						<label class="col-form-label" for="nameInput" i18n="@@sideForm.name">Nazwa kolumny</label>
 						<input
 							class="form-control"
 							id="nameInput"
@@ -132,7 +150,7 @@
 								}
 							</div>
 						}
-						<label class="col-form-label" for="typeSelect">Typ kolumny</label>
+						<label class="col-form-label" for="typeSelect" i18n="@@sideForm.type">Typ kolumny</label>
 						<select id="typeSelect" class="form-select" [formField]="columnForm.type">
 							@for (type of columnTypes; track type) {
 								<option [value]="type">{{ type }}</option>
@@ -145,7 +163,9 @@
 								id="primaryKeyCheckbox"
 								[formField]="columnForm.primaryKey"
 							/>
-							<label class="form-check-label" for="primaryKeyCheckbox">Klucz główny</label>
+							<label class="form-check-label" for="primaryKeyCheckbox" i18n="@@sideForm.primaryKey"
+								>Klucz główny</label
+							>
 						</div>
 						<div class="form-check mt-2">
 							<input
@@ -154,7 +174,7 @@
 								id="uniqueCheckbox"
 								[formField]="columnForm.unique"
 							/>
-							<label class="form-check-label" for="uniqueCheckbox">Unique</label>
+							<label class="form-check-label" for="uniqueCheckbox" i18n="@@sideForm.unique">Unique</label>
 						</div>
 						<div class="form-check mt-2">
 							<input
@@ -163,9 +183,16 @@
 								id="notNullCheckbox"
 								[formField]="columnForm.notNull"
 							/>
-							<label class="form-check-label" for="notNullCheckbox">Not Null</label>
+							<label class="form-check-label" for="notNullCheckbox" i18n="@@sideForm.notNull"
+								>Not Null</label
+							>
 						</div>
-						<input type="submit" class="btn btn-primary w-100 mt-2" value="Zapisz" />
+						<input
+							type="submit"
+							class="btn btn-primary w-100 mt-2"
+							value="Zapisz"
+							i18n-value="@@sideForm.save"
+						/>
 					</form>
 				</div>
 			}

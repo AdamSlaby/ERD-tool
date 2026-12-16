@@ -1,7 +1,7 @@
 import type { ColumnSchema, ManyToManySchema, Schema, TableSchema } from './schema';
 import { columnsOf, MAX_IDENTIFIER_LENGTH, singlePrimaryKeyOf } from './sql-generator';
 
-const DUPLICATE_NAMES = 'Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne';
+const DUPLICATE_NAMES = $localize`:@@check.duplicateNames:Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne`;
 
 /**
  * What stops the schema from becoming valid MySQL, as messages for the user; empty if nothing does. These are the
@@ -80,12 +80,14 @@ function tableProblems(table: GeneratedTable): string[] {
 	const problems: string[] = [];
 
 	if (table.columns.length === 0) {
-		problems.push(`Tabela ${table.name} nie ma żadnej kolumny`);
+		problems.push($localize`:@@check.emptyTable:Tabela ${table.name}:table: nie ma żadnej kolumny`);
 	}
 
 	for (const name of [table.name, ...table.columns.map((column) => column.name)]) {
 		if (name.length > MAX_IDENTIFIER_LENGTH) {
-			problems.push(`Nazwa ${name} jest zbyt długa. MySQL pozwala na najwyżej ${MAX_IDENTIFIER_LENGTH} znaki`);
+			problems.push(
+				$localize`:@@check.nameTooLong:Nazwa ${name}:name: jest zbyt długa. MySQL pozwala na najwyżej ${MAX_IDENTIFIER_LENGTH}:max: znaki`,
+			);
 		}
 	}
 
@@ -106,8 +108,7 @@ function foreignKeyProblems(schema: Schema, foreignKey: Schema['foreignKeys'][nu
 	}
 
 	return [
-		`Klucz obcy ${foreignKey.table}.${foreignKey.column} musi wskazywać na jednokolumnowy klucz główny albo ` +
-			`kolumnę Unique tabeli ${foreignKey.referencedTable}`,
+		$localize`:@@check.foreignKeyTarget:Klucz obcy ${foreignKey.table}:table:.${foreignKey.column}:column: musi wskazywać na jednokolumnowy klucz główny albo kolumnę Unique tabeli ${foreignKey.referencedTable}:referencedTable:`,
 	];
 }
 
@@ -119,16 +120,18 @@ function manyToManyProblems(schema: Schema, relation: ManyToManySchema): string[
 		return [];
 	}
 
-	const names = `${sides[0].name} i ${sides[1].name}`;
+	const [first, second] = [sides[0].name, sides[1].name];
 	const problems: string[] = [];
 
 	if (sides.some((table) => table.isAbstract)) {
-		problems.push(`Relacja wiele do wielu między tabelami ${names}: żadna z tabel nie może być abstrakcyjna`);
+		problems.push(
+			$localize`:@@check.manyToManyAbstract:Relacja wiele do wielu między tabelami ${first}:first: i ${second}:second:: żadna z tabel nie może być abstrakcyjna`,
+		);
 	}
 
 	if (sides.some((table) => singlePrimaryKeyOf(table) === null)) {
 		problems.push(
-			`Relacja wiele do wielu między tabelami ${names}: obie tabele muszą mieć jednokolumnowy klucz główny`,
+			$localize`:@@check.manyToManyKeys:Relacja wiele do wielu między tabelami ${first}:first: i ${second}:second:: obie tabele muszą mieć jednokolumnowy klucz główny`,
 		);
 	}
 
