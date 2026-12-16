@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS Book_Author(
 	Author_ColumnId INT NOT NULL,
 	PRIMARY KEY(Book_ColumnId, Author_ColumnId)
 );
-ALTER TABLE Book_Author ADD CONSTRAINT 1704110399990_ID FOREIGN KEY (Book_ColumnId) REFERENCES Book(ColumnId);
+ALTER TABLE Book_Author ADD CONSTRAINT fk_Book_Author_Book_ColumnId FOREIGN KEY (Book_ColumnId) REFERENCES Book(ColumnId);
 
-ALTER TABLE Book_Author ADD CONSTRAINT 1704110400000_ID FOREIGN KEY (Author_ColumnId) REFERENCES Author(ColumnId);
+ALTER TABLE Book_Author ADD CONSTRAINT fk_Book_Author_Author_ColumnId FOREIGN KEY (Author_ColumnId) REFERENCES Author(ColumnId);
 

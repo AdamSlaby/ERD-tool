@@ -77,7 +77,6 @@ function readForeignKeys(model: mxGraphModel, tableCell: mxCell): ForeignKeySche
 				column: column.name,
 				referencedTable: Utility.tableOf(column.foreignKey.referenceTable).name,
 				referencedColumn: Utility.columnOf(column.foreignKey.referenceColumn).name,
-				constraint: column.foreignKey.constraint,
 			});
 		}
 	}
@@ -86,12 +85,9 @@ function readForeignKeys(model: mxGraphModel, tableCell: mxCell): ForeignKeySche
 }
 
 function readManyToMany(relation: Relation): ManyToManySchema {
-	const now = Date.now();
-
 	return {
 		first: keyOf(relation.firstTable, relation.firstPrimaryKey),
 		second: keyOf(relation.secondTable, relation.secondPrimaryKey),
-		constraints: { first: (now - 10).toString(), second: now.toString() },
 	};
 }
 

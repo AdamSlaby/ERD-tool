@@ -75,7 +75,7 @@ describe('generateSql', () => {
 		);
 	});
 
-	it('writes a foreign key as ALTER TABLE ... ADD CONSTRAINT, after the tables', () => {
+	it('writes a foreign key as ALTER TABLE ... ADD CONSTRAINT fk_<table>_<column>, after the tables', () => {
 		const sql = generateSql(
 			schema({
 				tables: [table('Book', [column('ColumnId_FK')])],
@@ -85,7 +85,6 @@ describe('generateSql', () => {
 						column: 'ColumnId_FK',
 						referencedTable: 'Author',
 						referencedColumn: 'ColumnId',
-						constraint: '1704110400000',
 					},
 				],
 			}),
@@ -93,7 +92,7 @@ describe('generateSql', () => {
 
 		expect(sql).toBe(
 			'\nCREATE TABLE IF NOT EXISTS Book (\n\tColumnId_FK INT\n);\n' +
-				'ALTER TABLE Book ADD CONSTRAINT 1704110400000_ID FOREIGN KEY (ColumnId_FK) REFERENCES Author(ColumnId);\n\n',
+				'ALTER TABLE Book ADD CONSTRAINT fk_Book_ColumnId_FK FOREIGN KEY (ColumnId_FK) REFERENCES Author(ColumnId);\n\n',
 		);
 	});
 
@@ -104,7 +103,6 @@ describe('generateSql', () => {
 					{
 						first: { table: 'Book', column: 'Isbn', type: 'VARCHAR(13)' },
 						second: { table: 'Author', column: 'Id', type: 'BIGINT' },
-						constraints: { first: '1704110399990', second: '1704110400000' },
 					},
 				],
 			}),
@@ -116,8 +114,54 @@ describe('generateSql', () => {
 				'\tAuthor_Id BIGINT NOT NULL,\n' +
 				'\tPRIMARY KEY(Book_Isbn, Author_Id)\n' +
 				');\n' +
-				'ALTER TABLE Book_Author ADD CONSTRAINT 1704110399990_ID FOREIGN KEY (Book_Isbn) REFERENCES Book(Isbn);\n\n' +
-				'ALTER TABLE Book_Author ADD CONSTRAINT 1704110400000_ID FOREIGN KEY (Author_Id) REFERENCES Author(Id);\n\n',
+				'ALTER TABLE Book_Author ADD CONSTRAINT fk_Book_Author_Book_Isbn FOREIGN KEY (Book_Isbn) REFERENCES Book(Isbn);\n\n' +
+				'ALTER TABLE Book_Author ADD CONSTRAINT fk_Book_Author_Author_Id FOREIGN KEY (Author_Id) REFERENCES Author(Id);\n\n',
 		);
+	});
+
+	describe('constraint names', () => {
+		function constraintNames(foreignKeys: Schema['foreignKeys']): string[] {
+			const sql = generateSql(schema({ foreignKeys }));
+
+			return [...sql.matchAll(/ADD CONSTRAINT (\S+)/g)].map((match) => match[1] ?? '');
+		}
+
+		const foreignKey = (table: string, column: string): Schema['foreignKeys'][number] => ({
+			table,
+			column,
+			referencedTable: 'Author',
+			referencedColumn: 'Id',
+		});
+
+		it('adds a counter to a name that is already taken', () => {
+			// fk_A_B_C both times: table A_B with column C, and table A with column B_C.
+			expect(constraintNames([foreignKey('A_B', 'C'), foreignKey('A', 'B_C'), foreignKey('A', 'B_C')])).toEqual([
+				'fk_A_B_C',
+				'fk_A_B_C_2',
+				'fk_A_B_C_3',
+			]);
+		});
+
+		it('keeps a name of 64 characters and shortens a longer one to 64, ending in a hash', () => {
+			const table = 'T'.repeat(30);
+			const fits = 'C'.repeat(64 - 'fk_'.length - table.length - 1);
+			const [kept, shortened, other] = constraintNames([
+				foreignKey(table, fits),
+				foreignKey(table, fits + 'X'),
+				foreignKey(table, fits + 'Y'),
+			]);
+
+			expect(kept).toBe('fk_' + table + '_' + fits);
+			expect(shortened).toHaveLength(64);
+			expect(shortened).toMatch(/^fk_T+_C+_[0-9a-f]{8}$/);
+			expect(other).toHaveLength(64);
+			expect(other).not.toBe(shortened);
+		});
+
+		it('gives the same names on every run', () => {
+			const foreignKeys = [foreignKey('T'.repeat(40), 'C'.repeat(40)), foreignKey('Book', 'AuthorId')];
+
+			expect(constraintNames(foreignKeys)).toEqual(constraintNames(foreignKeys));
+		});
 	});
 });

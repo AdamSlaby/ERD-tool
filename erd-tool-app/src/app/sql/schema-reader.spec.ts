@@ -4,18 +4,13 @@ import { ForeignKey } from '../model/foreign-key';
 import { Relation } from '../model/relation';
 import { Table } from '../model/table';
 import { readSchema } from './schema-reader';
+import { generateSql } from './sql-generator';
 
 describe('readSchema', () => {
 	let graph: mxGraph;
 
 	beforeEach(() => {
-		vi.useFakeTimers();
-		vi.setSystemTime(new Date('2024-01-01T12:00:00Z'));
 		graph = new mxEditor().graph;
-	});
-
-	afterEach(() => {
-		vi.useRealTimers();
 	});
 
 	/** Adds a table, which starts with a primary key column "ColumnId" as in the app. */
@@ -73,7 +68,7 @@ describe('readSchema', () => {
 		expect(second).toMatchObject({ name: 'Employee', isAbstract: false, parent: 0 });
 	});
 
-	it('reads a foreign key with the constraint named when it was created', () => {
+	it('reads a foreign key, and none for an abstract table', () => {
 		const author = addTable('Author');
 		const book = addTable('Book');
 		const authorKey = graph.getModel().getChildAt(author, 0);
@@ -85,15 +80,12 @@ describe('readSchema', () => {
 			referenceColumn: authorKey,
 			column: foreignKeyCell,
 		});
-		vi.setSystemTime(new Date('2025-06-01T00:00:00Z'));
-
 		expect(read().foreignKeys).toEqual([
 			{
 				table: 'Book',
 				column: 'ColumnId_FK',
 				referencedTable: 'Author',
 				referencedColumn: 'ColumnId',
-				constraint: '1704110400000',
 			},
 		]);
 
@@ -102,7 +94,7 @@ describe('readSchema', () => {
 		expect(read().foreignKeys).toEqual([]);
 	});
 
-	it('reads a many-to-many relation, with constraints named when the schema is read', () => {
+	it('reads a many-to-many relation', () => {
 		const book = addTable('Book');
 		const author = addTable('Author');
 		const edge = new mxCell(
@@ -121,9 +113,36 @@ describe('readSchema', () => {
 			{
 				first: { table: 'Book', column: 'ColumnId', type: 'INT' },
 				second: { table: 'Author', column: 'ColumnId', type: 'INT' },
-				constraints: { first: '1704110399990', second: '1704110400000' },
 			},
 		]);
 		expect(read().tables.map((table) => table.name)).toEqual(['Book', 'Author']);
+	});
+
+	it('gives two many-to-many relations in one diagram different constraint names', () => {
+		const book = addTable('Book');
+		const author = addTable('Author');
+		const shop = addTable('Shop');
+
+		for (const [first, second] of [
+			[book, author],
+			[book, shop],
+		]) {
+			const edge = new mxCell(
+				new Relation({
+					firstTable: first,
+					secondTable: second,
+					firstPrimaryKey: graph.getModel().getChildAt(first, 0),
+					secondPrimaryKey: graph.getModel().getChildAt(second, 0),
+				}),
+			);
+
+			edge.setEdge(true);
+			graph.addCell(edge, graph.getDefaultParent(), undefined, first, second);
+		}
+
+		const names = [...generateSql(read()).matchAll(/ADD CONSTRAINT (\S+)/g)].map((match) => match[1]);
+
+		expect(names).toHaveLength(4);
+		expect(new Set(names).size).toBe(4);
 	});
 });

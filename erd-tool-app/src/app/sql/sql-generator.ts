@@ -1,7 +1,11 @@
 import type { ColumnSchema, ForeignKeySchema, ManyToManySchema, Schema, TableSchema } from './schema';
 
+/** MySQL's limit for the length of an identifier. */
+export const MAX_IDENTIFIER_LENGTH = 64;
+
 /** The SQL that creates the schema: tables, then many-to-many join tables, then foreign keys. */
 export function generateSql(schema: Schema): string {
+	const constraintNames = new ConstraintNames();
 	let sql = '';
 
 	for (const table of schema.tables) {
@@ -11,11 +15,11 @@ export function generateSql(schema: Schema): string {
 	}
 
 	for (const relation of schema.manyToMany) {
-		sql += createJoinTable(relation);
+		sql += createJoinTable(relation, constraintNames);
 	}
 
 	for (const foreignKey of schema.foreignKeys) {
-		sql += addForeignKey(foreignKey);
+		sql += addForeignKey(foreignKey, constraintNames);
 	}
 
 	return sql;
@@ -67,7 +71,7 @@ function columnDefinition(column: ColumnSchema): string {
 	return sql;
 }
 
-function createJoinTable(relation: ManyToManySchema): string {
+function createJoinTable(relation: ManyToManySchema, constraintNames: ConstraintNames): string {
 	const table = relation.first.table + '_' + relation.second.table;
 	const firstColumn = relation.first.table + '_' + relation.first.column;
 	const secondColumn = relation.second.table + '_' + relation.second.column;
@@ -88,30 +92,34 @@ function createJoinTable(relation: ManyToManySchema): string {
 		', ' +
 		secondColumn +
 		')\n);\n' +
-		addForeignKey({
-			table,
-			column: firstColumn,
-			referencedTable: relation.first.table,
-			referencedColumn: relation.first.column,
-			constraint: relation.constraints.first,
-		}) +
-		addForeignKey({
-			table,
-			column: secondColumn,
-			referencedTable: relation.second.table,
-			referencedColumn: relation.second.column,
-			constraint: relation.constraints.second,
-		})
+		addForeignKey(
+			{
+				table,
+				column: firstColumn,
+				referencedTable: relation.first.table,
+				referencedColumn: relation.first.column,
+			},
+			constraintNames,
+		) +
+		addForeignKey(
+			{
+				table,
+				column: secondColumn,
+				referencedTable: relation.second.table,
+				referencedColumn: relation.second.column,
+			},
+			constraintNames,
+		)
 	);
 }
 
-function addForeignKey(foreignKey: ForeignKeySchema): string {
+function addForeignKey(foreignKey: ForeignKeySchema, constraintNames: ConstraintNames): string {
 	return (
 		'ALTER TABLE ' +
 		foreignKey.table +
 		' ADD CONSTRAINT ' +
-		foreignKey.constraint +
-		'_ID FOREIGN KEY (' +
+		constraintNames.next(foreignKey) +
+		' FOREIGN KEY (' +
 		foreignKey.column +
 		') REFERENCES ' +
 		foreignKey.referencedTable +
@@ -119,4 +127,48 @@ function addForeignKey(foreignKey: ForeignKeySchema): string {
 		foreignKey.referencedColumn +
 		');\n\n'
 	);
+}
+
+/**
+ * Names foreign key constraints `fk_<table>_<column>`. MySQL wants them unique in the database and at most
+ * 64 characters long: a name already given gets a counter, and a long name is cut short and ends in a hash
+ * of the whole name, so that two long names that start alike stay apart.
+ */
+class ConstraintNames {
+	private readonly used = new Set<string>();
+
+	public next(foreignKey: ForeignKeySchema): string {
+		const base = 'fk_' + foreignKey.table + '_' + foreignKey.column;
+		let name = fitLength(base);
+
+		for (let counter = 2; this.used.has(name); counter++) {
+			name = fitLength(base + '_' + counter);
+		}
+
+		this.used.add(name);
+
+		return name;
+	}
+}
+
+function fitLength(name: string): string {
+	if (name.length <= MAX_IDENTIFIER_LENGTH) {
+		return name;
+	}
+
+	const hash = '_' + fnv1a(name);
+
+	return name.slice(0, MAX_IDENTIFIER_LENGTH - hash.length) + hash;
+}
+
+/** The 32-bit FNV-1a hash of a string, as 8 hex digits: short, and the same on every run. */
+function fnv1a(text: string): string {
+	let hash = 0x811c9dc5;
+
+	for (let i = 0; i < text.length; i++) {
+		hash ^= text.charCodeAt(i);
+		hash = Math.imul(hash, 0x01000193);
+	}
+
+	return (hash >>> 0).toString(16).padStart(8, '0');
 }

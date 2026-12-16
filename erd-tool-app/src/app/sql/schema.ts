@@ -32,7 +32,6 @@ export interface KeySchema {
 export interface ManyToManySchema {
 	first: KeySchema;
 	second: KeySchema;
-	constraints: { first: string; second: string };
 }
 
 /** table(column) references referencedTable(referencedColumn). */
@@ -41,5 +40,4 @@ export interface ForeignKeySchema {
 	column: string;
 	referencedTable: string;
 	referencedColumn: string;
-	constraint: string;
 }

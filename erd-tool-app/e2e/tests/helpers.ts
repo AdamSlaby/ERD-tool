@@ -18,9 +18,6 @@ import { test as base, expect, type Locator, type Page } from '@playwright/test'
  *   hotspot for any padding from 0 to 40px.
  */
 
-/** Fixed clock: generated SQL contains Date.now() based constraint names. */
-export const FIXED_TIME = new Date('2024-01-01T12:00:00Z');
-
 interface Fixtures {
 	dialogs: string[];
 	errors: string[];
@@ -41,8 +38,8 @@ export const test = base.extend<Fixtures>({
 		},
 		{ auto: true },
 	],
-	// Every test starts on a freshly loaded app with a fixed clock, and can read the
-	// console errors and uncaught exceptions collected so far.
+	// Every test starts on a freshly loaded app, and can read the console errors and uncaught
+	// exceptions collected so far.
 	errors: [
 		// Naming `dialogs` makes Playwright set it up first, so its alert handler is in place
 		// before the page loads. Its value is not needed here.
@@ -55,7 +52,6 @@ export const test = base.extend<Fixtures>({
 				}
 			});
 			page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
-			await page.clock.setFixedTime(FIXED_TIME);
 			await page.goto('/');
 			await expect(page.getByRole('heading', { name: 'ERD designer' })).toBeVisible();
 			await use(errors);
