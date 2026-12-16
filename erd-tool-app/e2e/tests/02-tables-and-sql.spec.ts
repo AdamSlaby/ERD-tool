@@ -34,6 +34,8 @@ test('"Plik" -> "Generuj sql" shows the SQL of one table in a modal', async ({ p
   const textarea = dialog.getByRole('textbox');
 
   await expect(textarea).toBeDisabled();
+  // The text area's content renders just after the heading (see generateSql in helpers.ts).
+  await expect(textarea).not.toHaveValue('');
   expect(await textarea.inputValue()).toMatchSnapshot('one-table.sql');
 
   // The text area fits inside the modal: it starts no further left than the heading and

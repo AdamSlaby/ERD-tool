@@ -393,7 +393,13 @@ export async function generateSql(page: Page): Promise<string> {
 
   await expect(dialog.getByRole('heading', { name: 'Kod sql' })).toBeVisible();
 
-  const sql = await dialog.getByRole('textbox').inputValue();
+  const textbox = dialog.getByRole('textbox');
+
+  // Without zone.js, Angular renders the modal's bindings just after the click: the heading is
+  // static and shows first, the text area's content follows.
+  await expect(textbox).not.toHaveValue('');
+
+  const sql = await textbox.inputValue();
 
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
