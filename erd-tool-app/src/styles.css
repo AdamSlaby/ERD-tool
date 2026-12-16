@@ -29,3 +29,13 @@ body tr.mxPopupMenuItemHover {
 	background-color: #d5d5d5;
 	color: black;
 }
+
+/* The sidebar headings are ngx-bootstrap accordion buttons (btn-link), which Bootstrap 5 underlines. Bootstrap 4
+   underlined them only on hover. */
+.accordion-toggle .btn-link {
+	text-decoration: none;
+}
+
+.accordion-toggle .btn-link:hover {
+	text-decoration: underline;
+}

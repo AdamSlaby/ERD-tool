@@ -44,3 +44,26 @@ test('in a short window the canvas keeps its minimum height of 55rem and the pag
 
 	expect(box.height).toBeGreaterThanOrEqual(55 * 16);
 });
+
+/** Whether the element that holds this text is drawn underlined. */
+async function isUnderlined(page: import('@playwright/test').Page, text: string): Promise<boolean> {
+	return page
+		.getByText(text, { exact: true })
+		.evaluate((element) => getComputedStyle(element).textDecorationLine.includes('underline'));
+}
+
+test('the menu, the language link and the sidebar headings are underlined only on hover, as in Bootstrap 4', async ({
+	page,
+}) => {
+	for (const text of ['Plik', 'English', 'Encje', 'Relacje']) {
+		expect(await isUnderlined(page, text), text).toBe(false);
+	}
+
+	await page.getByText('English', { exact: true }).hover();
+	await expect.poll(() => isUnderlined(page, 'English')).toBe(true);
+	await page.getByText('Encje', { exact: true }).hover();
+	await expect.poll(() => isUnderlined(page, 'Encje')).toBe(true);
+	// "Plik" opens a menu; it is not a link to anywhere, so it is not underlined on hover either.
+	await page.getByText('Plik', { exact: true }).hover();
+	await expect.poll(() => isUnderlined(page, 'Plik')).toBe(false);
+});

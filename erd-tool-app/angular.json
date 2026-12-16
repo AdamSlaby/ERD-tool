@@ -79,6 +79,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 8090
+          },
           "configurations": {
             "production": {
               "buildTarget": "erd-tool-app:build:production"
