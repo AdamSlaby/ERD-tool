@@ -1,7 +1,6 @@
 import { NgClass } from '@angular/common';
 import {
   AfterViewInit,
-  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
@@ -69,10 +68,6 @@ interface ColumnFormModel {
     FormField,
     FormRoot,
   ],
-  // Angular 22 makes OnPush the default. This component changes its fields from mxgraph
-  // callbacks (addSideFormListener), so it must be checked on every pass, as in Angular 11.
-  // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection -- mxgraph callbacks change plain fields; needed until the state is in signals
-  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
 })
