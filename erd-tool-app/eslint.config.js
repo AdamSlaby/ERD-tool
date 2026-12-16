@@ -21,6 +21,9 @@ module.exports = defineConfig([
 		plugins: { '@stylistic': stylistic, 'unused-imports': unusedImports },
 		rules: {
 			curly: ['error', 'all'],
+			// Debug output must not ship; console.error stays for real failures, which the
+			// Playwright suite also reports.
+			'no-console': ['error', { allow: ['error'] }],
 			// Names say what they hold. Allowed short names: loop indexes, coordinates and
 			// offsets, and _ for a value that is deliberately ignored.
 			'id-length': ['error', { min: 3, properties: 'never', exceptions: ['i', 'j', 'x', 'y', 'dx', 'dy', '_'] }],

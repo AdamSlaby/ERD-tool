@@ -554,6 +554,8 @@ Each session adds its entry here: what was finished, what was left, any test mar
   7. The artifact path is `erd-tool-app/e2e/test-results/`: `upload-artifact` resolves paths from the repository root and ignores `defaults.run.working-directory`. A deliberately failing probe test confirmed that its `trace.zip` lands there.
   8. **The local run differs from CI in two places.** pnpm came from the wrapper script (`exec corepack pnpm "$@"`), not `corepack enable`. `--with-deps` needs `sudo`, so it was run with `--dry-run` ("All system dependencies are installed."), followed by `playwright install chromium`.
 
+  **Added at the user's request:** `no-console` allows only `console.error`, in the app and the tests. Nothing had to change: the code had no other console calls. The rule applies to TypeScript only; `src/config/mxgraph-config.js` is not linted and has no console calls. CI enforces it through `pnpm lint`.
+
   **Left to the user on GitHub** (a session does not push):
   - Push `angular-22` and open a pull request to `master`. The `pull_request` trigger starts the first run, and its result shows on the pull request. All four actions come from `actions/`, so the default "Allow actions created by GitHub" setting is enough.
   - Optional: in the branch protection rule (or ruleset) for `master`, require the status checks `checks` and `e2e`. They can be selected only after they have run once.
