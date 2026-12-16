@@ -15,7 +15,20 @@ export class Settings {
 		this.graph = editor.graph;
 	}
 
-	public setGeneralSettings(): void {
+	/** Configures the graph for ERD editing: what can be edited, how cells are labelled, and how relations behave. */
+	public install(): void {
+		this.setGeneralSettings();
+		this.setCellHtmlLabel();
+		this.setCellProperties();
+		this.setLogicForCellValueChanged();
+		this.setValueForCell();
+		this.setVisibleLabels();
+		this.setLayoutForSwimlane();
+		this.setBehaviourOfRelationCreated();
+		this.setDeletedEdgeListener();
+	}
+
+	private setGeneralSettings(): void {
 		this.graph.setConnectable(true);
 		this.graph.setCellsDisconnectable(false);
 		this.graph.setCellsCloneable(false);
@@ -24,7 +37,7 @@ export class Settings {
 		this.editor.layoutSwimlanes = true;
 	}
 
-	public setCellProperties(): void {
+	private setCellProperties(): void {
 		this.graph.isCellResizable = (cell): boolean => {
 			return this.graph.isSwimlane(cell);
 		};
@@ -38,7 +51,7 @@ export class Settings {
 		};
 	}
 
-	public setLogicForCellValueChanged(): void {
+	private setLogicForCellValueChanged(): void {
 		// The value is a Column from the side form or the context menu, or a string from editing
 		// a name in place on the canvas.
 		this.graph.getModel().valueForCellChanged = (cell: mxCell, value: Column | string): Column | string => {
@@ -67,7 +80,7 @@ export class Settings {
 		};
 	}
 
-	public setLayoutForSwimlane(): void {
+	private setLayoutForSwimlane(): void {
 		this.editor.createSwimlaneLayout = (): mxStackLayout => {
 			const layout = new mxStackLayout(this.graph, false);
 
@@ -82,7 +95,7 @@ export class Settings {
 		};
 	}
 
-	public setBehaviourOfRelationCreated(): void {
+	private setBehaviourOfRelationCreated(): void {
 		const style = this.graph.stylesheet.getDefaultEdgeStyle();
 
 		// Overrides mxGraph.addEdge(edge, parent, source, target, index), whose signature mxgraph
@@ -189,7 +202,7 @@ export class Settings {
 		/* eslint-enable @typescript-eslint/max-params */
 	}
 
-	public setDeletedEdgeListener(): void {
+	private setDeletedEdgeListener(): void {
 		this.graph.addListener(mxEvent.REMOVE_CELLS, (_sender: unknown, evt: mxEventObject) => {
 			// mxEventObject.getProperty returns any; mxGraph.removeCells documents 'cells'.
 			const removed: unknown = evt.getProperty('cells');
@@ -226,7 +239,7 @@ export class Settings {
 		});
 	}
 
-	public setValueForCell(): void {
+	private setValueForCell(): void {
 		this.graph.convertValueToString = (cell): string | null => {
 			const value = Utility.valueOf(cell);
 
@@ -239,7 +252,7 @@ export class Settings {
 		};
 	}
 
-	public setVisibleLabels(): void {
+	private setVisibleLabels(): void {
 		this.graph.getLabel = (cell): string => {
 			if (this.graph.isHtmlLabel(cell)) {
 				const column = Utility.columnOf(cell);
@@ -279,7 +292,7 @@ export class Settings {
 		};
 	}
 
-	public setCellHtmlLabel(): void {
+	private setCellHtmlLabel(): void {
 		this.graph.isHtmlLabel = (cell): boolean => {
 			return !this.graph.isSwimlane(cell) && !this.graph.getModel().isEdge(cell);
 		};

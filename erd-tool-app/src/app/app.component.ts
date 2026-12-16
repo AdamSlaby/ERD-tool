@@ -112,17 +112,7 @@ export class AppComponent implements AfterViewInit {
 	public ngAfterViewInit(): void {
 		this.editor.setGraphContainer(this.graphContainer().nativeElement);
 
-		const settings = new Settings(this.editor);
-
-		settings.setGeneralSettings();
-		settings.setCellHtmlLabel();
-		settings.setCellProperties();
-		settings.setLogicForCellValueChanged();
-		settings.setValueForCell();
-		settings.setVisibleLabels();
-		settings.setLayoutForSwimlane();
-		settings.setBehaviourOfRelationCreated();
-		settings.setDeletedEdgeListener();
+		new Settings(this.editor).install();
 		this.addSideFormListener();
 
 		this.graph.getStylesheet().putDefaultVertexStyle(Styles.getColumnStyle());
