@@ -45,6 +45,9 @@
     "name.requiredTable": "Enter a table name",
     "name.reservedWord": "This is a reserved word. Choose another name",
     "name.maxLength": "The name is too long. It can have at most {$max} characters",
-    "name.pattern": "The name can contain only digits, basic Latin letters, the dollar sign and the underscore."
+    "name.pattern": "The name can contain only digits, basic Latin letters, the dollar sign and the underscore.",
+    "language.otherHref": "../",
+    "language.otherCode": "pl",
+    "language.other": "Polski"
   }
 }

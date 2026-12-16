@@ -4,7 +4,7 @@
 		<h3 class="col-auto px-0 my-auto">ERD designer</h3>
 		<div class="col-auto px-3 ms-3 navbar" dropdown placement="bottom right">
 			<a dropdownToggle class="dropdown-toggle my-auto menu-item" aria-controls="dropdown-alignment">
-				<ng-container i18n="@@menu.file">Plik</ng-container> <span class="caret"></span>
+				<ng-container i18n="@@menu.file">Plik</ng-container>&ngsp;<span class="caret"></span>
 			</a>
 			<ul *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-alignment">
 				<li role="menuitem">
@@ -33,6 +33,17 @@
 				</ng-template>
 			</ul>
 		</div>
+		<a
+			class="col-auto ms-auto my-auto px-3 menu-item"
+			href="en/"
+			i18n-href="@@language.otherHref"
+			hreflang="en"
+			i18n-hreflang="@@language.otherCode"
+			lang="en"
+			i18n-lang="@@language.otherCode"
+			i18n="@@language.other"
+			>English</a
+		>
 	</header>
 
 	<section class="workspace">
