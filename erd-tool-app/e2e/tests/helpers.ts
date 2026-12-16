@@ -400,6 +400,15 @@ export async function waitForSqlModal(page: Page): Promise<void> {
 		.toBe(true);
 }
 
+/**
+ * The marks mxgraph draws around selected cells: dashed outlines and handles, all in its selection colour
+ * (mxConstants.VERTEX_SELECTION_COLOR, EDGE_SELECTION_COLOR and HANDLE_FILLCOLOR). None means nothing is selected.
+ */
+export function selectionMarks(page: Page): Locator {
+	// Matched in any letter case: the constants say #00FF00, the DOM has #00ff00.
+	return canvas(page).locator('[stroke="#00ff00" i], [fill="#00ff00" i]');
+}
+
 /** Clicks "Plik" -> "Generuj sql" without waiting for the modal: for diagrams the app refuses with an alert. */
 export async function requestSql(page: Page): Promise<void> {
 	await page.getByText('Plik', { exact: true }).click();

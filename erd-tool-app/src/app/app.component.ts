@@ -203,7 +203,10 @@ export class AppComponent implements AfterViewInit {
 				this.selection.set(null);
 			}
 
-			evt.consume();
+			// A click on empty canvas goes on to mxgraph, which clears the selection.
+			if (cell !== null && cell !== undefined) {
+				evt.consume();
+			}
 		});
 	}
 

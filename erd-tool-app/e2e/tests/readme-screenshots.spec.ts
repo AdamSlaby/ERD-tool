@@ -7,6 +7,7 @@ import {
 	expect,
 	addTwoTables,
 	canvas,
+	clickCanvasAt,
 	chooseRelationType,
 	clickColumn,
 	clickMenuItem,
@@ -47,6 +48,8 @@ async function booksAndAuthors(page: Page): Promise<void> {
 	await chooseRelationType(page, 'one-to-many');
 	await connectTables(page, 'Book', 'Author');
 	await expect(canvas(page).getByText('ColumnId_FK: typ INT', { exact: true })).toBeVisible();
+	// The new relation is selected; a click on empty canvas clears the selection.
+	await clickCanvasAt(page, await emptyCanvasPoint(page));
 	await movePointerAway(page);
 }
 

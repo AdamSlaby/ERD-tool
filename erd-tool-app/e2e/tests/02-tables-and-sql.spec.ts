@@ -11,6 +11,13 @@ import {
 	columnPoint,
 	editLabel,
 	titleCentre,
+	clickCanvasAt,
+	emptyCanvasPoint,
+	grabPoint,
+	selectionMarks,
+	addTwoTables,
+	chooseRelationType,
+	connectTables,
 } from './helpers';
 
 test('adding a table shows "Entity" with a primary key column "ColumnId"', async ({ page, errors }) => {
@@ -105,5 +112,30 @@ test('a name rejected while editing it on the canvas raises an alert that says w
 	);
 
 	expect(await canvasText(page)).toBe('Entity\nColumnId: typ INT');
+	expect(errors).toEqual([]);
+});
+
+test('a click on empty canvas clears the selection', async ({ page, errors }) => {
+	await addTwoTables(page, 'Author', 'Book');
+	await chooseRelationType(page, 'one-to-many');
+	await connectTables(page, 'Book', 'Author');
+	// The new relation is selected.
+	await expect(selectionMarks(page)).not.toHaveCount(0);
+
+	await clickCanvasAt(page, await emptyCanvasPoint(page));
+	await expect(selectionMarks(page)).toHaveCount(0);
+
+	await clickCanvasAt(page, await grabPoint(page, 'Book'));
+	await expect(selectionMarks(page)).not.toHaveCount(0);
+	await clickCanvasAt(page, await emptyCanvasPoint(page));
+	await expect(selectionMarks(page)).toHaveCount(0);
+
+	await clickCanvasAt(page, await columnPoint(page, 'Book', 'ColumnId: typ INT'));
+	await expect(page.getByRole('heading', { name: 'Tabela Book' })).toBeVisible();
+	await expect(selectionMarks(page)).not.toHaveCount(0);
+	await clickCanvasAt(page, await emptyCanvasPoint(page));
+	await expect(page.getByRole('heading', { name: 'Tabela Book' })).toBeHidden();
+	await expect(selectionMarks(page)).toHaveCount(0);
+
 	expect(errors).toEqual([]);
 });
