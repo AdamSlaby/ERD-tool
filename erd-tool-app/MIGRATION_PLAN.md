@@ -625,4 +625,6 @@ Each session adds its entry here: what was finished, what was left, any test mar
 
   **Left as it is, for the user to decide:** a foreign key column copies the type of the key it points at only when it is created or its reference column is changed. Changing the key's type afterwards leaves the two types different, which MySQL rejects. Nothing checks this yet.
 
+  **Added after the session, at the user's request:** the canvas reaches the bottom of the window. It had a fixed `min-height: 55rem`, so in the suite's 1000px window it ended 45px short, and further on taller screens. The page is now a full-height flex column, and the canvas row takes the height left under the header. The 55rem minimum stays, so a short window still scrolls. Two new Playwright tests: the canvas ends at the bottom of the window (also at 1400px high and with the side form open), which failed before by 45px, and it keeps 55rem in a 600px window. 34 tests pass.
+
   **Also:** `angular.json` has an uncommitted change that this session did not make: `"analytics": false`, written by the Angular CLI. It was left out of every commit. It makes `pnpm format:check` fail in this working copy until it is formatted (`pnpm format`) or reverted.

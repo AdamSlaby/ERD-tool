@@ -1,3 +1,21 @@
+/* The page fills the window, and the canvas row takes the height left under the header, so the canvas reaches the
+   bottom on any screen. Its min-height still applies, so on a short screen the page scrolls as before. */
+.page {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+}
+
+.workspace {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+}
+
+.workspace > .row {
+	flex: 1;
+}
+
 .grid {
 	background-image:
 		linear-gradient(rgba(0, 0, 0, 0.1) 0.1em, transparent 0.1em),
