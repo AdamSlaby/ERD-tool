@@ -1,69 +1,32 @@
-import {Column} from './column';
-import {SqlGeneratorStrategy} from './sql-generator-strategy';
+import { Utility } from '../logic/utility';
+import { Column } from './column';
 
-declare var mxUtils: any;
-declare var mxCell: any;
-declare var mxGeometry: any;
+export class Table {
+	public name: string;
+	public parent: Table | null;
+	public isAbstract: boolean;
 
-export class Table implements SqlGeneratorStrategy {
-  name: string;
-  columns: Array<Column>;
-  parent: Table;
-  isAbstract: boolean;
+	public constructor(name: string) {
+		this.name = name;
+		this.parent = null;
+		this.isAbstract = false;
+	}
 
-  constructor(name: string) {
-    this.name = name;
-    this.columns = new Array<Column>();
-    this.parent = null;
-    this.isAbstract = false;
-  }
+	public setAbstract(): void {
+		this.isAbstract = !this.isAbstract;
+	}
 
-  addColumn(column: Column) {
-    this.columns.push(column);
-  }
+	public getTableCell(): mxCell {
+		const table = new mxCell(this, new mxGeometry(0, 0, 200, 30), 'table');
 
-  deleteColumn(column: Column) {
-    this.columns = this.columns.filter(col => col !== column);
-  }
+		table.setVertex(true);
 
-  deleteAllColumns() {
-    this.columns = [];
-  }
+		const columnObject = new Column('ColumnId');
+		const column = columnObject.getDefaultColumnCell().clone();
 
-  setAbstract() {
-    this.isAbstract = !this.isAbstract;
-    if (this.isAbstract) {
-      this.columns = this.columns.filter(col => col.primaryKey !== true);
-    }
-  }
+		Utility.columnOf(column).primaryKey = true;
+		table.insert(column);
 
-  getTableCell() {
-    const table = new mxCell(this, new mxGeometry(0, 0, 200, 30), 'table');
-    table.setVertex(true);
-
-    const columnObject = new Column('ColumnId');
-    const column = columnObject.getDefaultColumnCell().clone();
-    column.value.primaryKey = true;
-    table.insert(column);
-    this.addColumn(column.value);
-    return table;
-  }
-
-  generateSql(isInherited?: boolean): string {
-    let sql = '';
-    this.columns.forEach(column => {
-      if (column.primaryKey && isInherited) {
-      } else {
-        sql += column.generateSql();
-      }
-    });
-    if (this.parent) {
-      sql += this.parent.generateSql(true);
-    }
-    return sql;
-  }
-
-  clone() {
-    return mxUtils.clone(this);
-  }
+		return table;
+	}
 }

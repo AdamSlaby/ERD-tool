@@ -1,0 +1,14 @@
+# Commits that only reformat code. git blame skips them with:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Format the whole project with oxfmt
+042f634d51e5255c2e18e7207ffb6fc2f8552933
+
+# Reformat the code with 4-space indentation
+f18d6f9b8577682c764ceb233ed0861930319c64
+
+# Reformat for 120-character lines
+2f4555dda1efacf0bedf131b7b983e0b130daafb
+
+# Reformat the code with tab indentation
+144288365ba940d81f18cb20863c8e2b0d15e952

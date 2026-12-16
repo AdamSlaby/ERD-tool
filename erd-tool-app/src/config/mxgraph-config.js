@@ -1,1 +1,1 @@
-mxBasePath = "assets/mxgraph";
+mxBasePath = 'assets/mxgraph';

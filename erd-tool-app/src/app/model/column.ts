@@ -1,77 +1,49 @@
-import {ForeignKey} from './foreign-key';
-import {SqlGeneratorStrategy} from './sql-generator-strategy';
+import { ForeignKey } from './foreign-key';
 
-declare var mxCell: any;
-declare var mxGeometry: any;
-declare var mxUtils: any;
+export class Column {
+	public name: string;
+	public type: string;
+	public primaryKey: boolean;
+	public foreignKey: ForeignKey | null;
+	public notNull: boolean;
+	public unique: boolean;
 
-export class Column implements SqlGeneratorStrategy {
-  name: string;
-  type: string;
-  primaryKey: boolean;
-  foreignKey: ForeignKey;
-  notNull: boolean;
-  unique: boolean;
+	public constructor(name: string) {
+		this.name = name;
+		this.type = 'INT';
+		this.primaryKey = false;
+		this.foreignKey = null;
+		this.notNull = false;
+		this.unique = false;
+	}
 
-  constructor(name: string) {
-    this.name = name;
-    this.type = 'INT';
-    this.primaryKey = false;
-    this.foreignKey = null;
-    this.notNull = false;
-    this.unique = false;
-  }
+	public getDefaultColumnCell(): mxCell {
+		const column = new mxCell(this, new mxGeometry(0, 0, 0, 30));
 
-  isPrimaryKey(): boolean {
-    return this.primaryKey;
-  }
+		column.setVertex(true);
+		column.setConnectable(false);
 
-  isForeignKey(): boolean {
-      return !this.foreignKey;
-  }
+		return column;
+	}
 
-  getDefaultColumnCell() {
-    const column = new mxCell(this, new mxGeometry(0, 0, 0, 30));
-    column.setVertex(true);
-    column.setConnectable(false);
-    return column;
-  }
+	public setFields(column: Column): void {
+		this.name = column.name;
+		this.type = column.type;
+		this.primaryKey = column.primaryKey;
+		this.foreignKey = column.foreignKey;
+		this.notNull = column.notNull;
+		this.unique = column.unique;
+	}
 
-  generateSql(): string {
-    let sql = '';
-    sql += '\n\t' + this.name + ' ' + this.type;
+	public clone(): Column {
+		const col = new Column(this.name);
 
-    if (this.primaryKey) {
-      sql += ' PRIMARY KEY';
-    }
+		col.type = this.type;
+		col.primaryKey = this.primaryKey;
+		col.foreignKey = this.foreignKey;
+		col.notNull = this.notNull;
+		col.unique = this.unique;
 
-    if (this.unique) {
-      sql += ' UNIQUE';
-    }
-
-    if (this.notNull) {
-      sql += ' NOT NULL';
-    }
-    sql += ',';
-    return sql;
-  }
-
-  setFields(column: Column): void {
-    this.name = column.name;
-    this.type = column.type;
-    this.primaryKey = column.primaryKey;
-    this.foreignKey = column.foreignKey;
-    this.notNull = column.notNull;
-    this.unique = column.unique;
-  }
-
-  clone(): Column {
-    const col = new Column(this.name);
-    col.type = this.type;
-    col.primaryKey = this.primaryKey;
-    col.foreignKey = this.foreignKey;
-    col.notNull = this.notNull;
-    col.unique = this.unique;
-    return col;
-  }
+		return col;
+	}
 }

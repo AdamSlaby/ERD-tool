@@ -1,19 +1,21 @@
-declare var mxMarker: any;
-
 export abstract class ArrowStyle {
-  static addOneToManyArrow() {
-    mxMarker.addMarker('oneToMany', (canvas, shape, type, pe, unitX, unitY, size, source, sw, filled) => {
-      const nx = unitX * (size + sw + 9);
-      const ny = unitY * (size + sw + 9);
+	public static addOneToManyArrow(): void {
+		mxMarker.addMarker(
+			'oneToMany',
+			// eslint-disable-next-line @typescript-eslint/max-params -- mxMarker.addMarker calls its factory with these arguments; mxgraph defines the signature
+			(canvas, _shape, _type, endPoint, unitX, unitY, size, _source, strokeWidth) => {
+				const offsetX = unitX * (size + strokeWidth + 9);
+				const offsetY = unitY * (size + strokeWidth + 9);
 
-      return () => {
-        canvas.begin();
-        canvas.moveTo(pe.x - nx - ny / 2, pe.y - ny + nx / 2);
-        canvas.moveTo(pe.x + ny / 2, pe.y - nx / 2);
-        canvas.lineTo(pe.x - nx, pe.y - ny);
-        canvas.lineTo(pe.x - ny / 2, pe.y + nx / 2);
-        canvas.stroke();
-      };
-    });
-  }
+				return (): void => {
+					canvas.begin();
+					canvas.moveTo(endPoint.x - offsetX - offsetY / 2, endPoint.y - offsetY + offsetX / 2);
+					canvas.moveTo(endPoint.x + offsetY / 2, endPoint.y - offsetX / 2);
+					canvas.lineTo(endPoint.x - offsetX, endPoint.y - offsetY);
+					canvas.lineTo(endPoint.x - offsetY / 2, endPoint.y + offsetX / 2);
+					canvas.stroke();
+				};
+			},
+		);
+	}
 }

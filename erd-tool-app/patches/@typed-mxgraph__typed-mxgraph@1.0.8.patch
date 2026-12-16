@@ -1,0 +1,48 @@
+diff --git a/lib/editor/mxEditor.d.ts b/lib/editor/mxEditor.d.ts
+index 2bbd6292b247683ff6cad07d51d644b6acbd2956..c4b68c0ec0b9445f9d72174179976666dfce609d 100644
+--- a/lib/editor/mxEditor.d.ts
++++ b/lib/editor/mxEditor.d.ts
+@@ -960,7 +960,7 @@ declare module 'mxgraph' {
+      * children of each swimlane.
+      * @returns mxCompactTreeLayout instance
+      */
+-    createSwimlaneLayout(): mxCompactTreeLayout;
++    createSwimlaneLayout(): mxGraphLayout;
+ 
+     /**
+      * Creates the {@link toolbar} with no container.
+diff --git a/lib/model/mxCell.d.ts b/lib/model/mxCell.d.ts
+index ba90c921c67076567254a58afdb252e7618e75f2..78fb463259748386b8af22a045444c433d1b3d88 100644
+--- a/lib/model/mxCell.d.ts
++++ b/lib/model/mxCell.d.ts
+@@ -329,7 +329,7 @@ declare module 'mxgraph' {
+      * @param indexOptional integer that specifies the index at which the child
+      * should be inserted into the child array.
+      */
+-    insert(child: mxCell, index: number): mxCell;
++    insert(child: mxCell, index?: number): mxCell;
+ 
+     /**
+      * Removes the child at the specified index from the child array and
+diff --git a/lib/view/mxGraph.d.ts b/lib/view/mxGraph.d.ts
+index 9674ee27fdc43267199eb5b1b78a4978bc5a203d..37d830135cc6b365c46eb8497efeff195ce70442 100644
+--- a/lib/view/mxGraph.d.ts
++++ b/lib/view/mxGraph.d.ts
+@@ -1745,7 +1745,7 @@ declare module 'mxgraph' {
+      * @param target Optional {@link mxCell} that represents the target terminal.
+      * @param index Optional index to insert the cells at. Default is 'to append'.
+      */
+-    addEdge(edge: mxCell, parent?: mxCell, source?: mxCell, target?: mxCell, index?: number): mxCell;
++    addEdge(edge: mxCell, parent?: mxCell, source?: mxCell, target?: mxCell, index?: number): mxCell | null;
+ 
+     /**
+      * Adds the cell to the parent and connects it to the given source and
+@@ -2830,7 +2830,7 @@ declare module 'mxgraph' {
+      *
+      * @param cell {@link mxCell} whose textual representation should be returned.
+      */
+-    convertValueToString(cell: mxCell): string;
++    convertValueToString(cell: mxCell): string | null;
+ 
+     /**
+      * Returns a string or DOM node that represents the label for the given

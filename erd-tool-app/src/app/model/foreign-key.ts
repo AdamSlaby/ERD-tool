@@ -1,24 +1,17 @@
-import {Utility} from '../logic/utility';
-import {SqlGeneratorStrategy} from './sql-generator-strategy';
-declare var mxUtils: any;
+export interface ForeignKeyCells {
+	referenceTable: mxCell;
+	referenceColumn: mxCell;
+	column: mxCell;
+}
 
-export class ForeignKey implements SqlGeneratorStrategy {
-  referenceTable: any;
-  referenceColumn: any;
-  sourceTable: any;
-  column: any;
-  constraint: string;
+export class ForeignKey {
+	public referenceTable: mxCell;
+	public referenceColumn: mxCell;
+	public column: mxCell;
 
-  constructor(referenceTable: any, referenceColumn: any, sourceTable: any, column: any) {
-    this.referenceTable = referenceTable;
-    this.referenceColumn = referenceColumn;
-    this.sourceTable = sourceTable;
-    this.column = column;
-    this.constraint = Date.now().toString();
-  }
-
-  generateSql(): string {
-    return Utility.getSqlRelation(this.sourceTable.value.name, this.column.value.name,
-      this.referenceTable.value.name, this.referenceColumn.value.name, this.constraint);
-  }
+	public constructor(cells: ForeignKeyCells) {
+		this.referenceTable = cells.referenceTable;
+		this.referenceColumn = cells.referenceColumn;
+		this.column = cells.column;
+	}
 }

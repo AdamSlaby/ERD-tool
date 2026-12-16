@@ -1,0 +1,50 @@
+# pnpm settings for this project (a single package, not a workspace).
+
+# Refuse versions published less than 7 days ago (10080 minutes). A hijacked
+# release is usually caught and pulled within days.
+minimumReleaseAge: 10080
+
+# Exact versions that were locked before they were 7 days old: the direct
+# dependencies and the exact versions those require. All are older than 7 days
+# from 2026-12-17; delete the entries then. Exempting exact versions keeps the
+# rule for every other version.
+minimumReleaseAgeExclude:
+  - '@angular/common@22.3.3'
+  - '@angular/compiler@22.3.3'
+  - '@angular/compiler-cli@22.3.3'
+  - '@angular/core@22.3.3'
+  - '@angular/forms@22.3.3'
+  - '@angular/localize@22.3.3'
+  - '@angular/platform-browser@22.3.3'
+  - '@angular/router@22.3.3'
+  - '@angular-devkit/architect@0.2203.1'
+  - '@angular-devkit/core@22.3.1'
+  - '@angular-devkit/schematics@22.3.1'
+  - '@angular/build@22.3.1'
+  - '@angular/cli@22.3.1'
+  - '@playwright/test@1.66.0'
+  - '@schematics/angular@22.3.1'
+  - '@types/node@24.19.5'
+  - 'ngx-bootstrap@22.0.1'
+  - 'playwright-core@1.66.0'
+  - 'playwright@1.66.0'
+
+# Fail an install under any Node version other than engines.node in package.json.
+engineStrict: true
+
+# Install scripts of dependencies do not run unless listed here as true.
+# Each package below has one; none is needed for the build or the tests.
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
+
+# pnpm add writes exact versions, as every dependency in package.json is.
+savePrefix: ''
+
+# Corrections to the mxgraph typings where mxgraph accepts more than they declare:
+# addEdge and convertValueToString may return null, mxCell.insert's index is optional,
+# and mxEditor.createSwimlaneLayout may return any layout.
+patchedDependencies:
+  '@typed-mxgraph/typed-mxgraph@1.0.8': patches/@typed-mxgraph__typed-mxgraph@1.0.8.patch

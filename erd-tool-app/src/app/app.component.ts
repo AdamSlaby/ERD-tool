@@ -1,200 +1,238 @@
-import {AfterViewInit, Component, ElementRef, TemplateRef, ViewChild} from '@angular/core';
-import {faProjectDiagram, faTable} from '@fortawesome/free-solid-svg-icons';
-import {Styles} from './styles/vertex-styles';
-import {Table} from './model/table';
-import {Settings} from './settings/settings';
-import {ContextMenu} from './menu/context-menu';
-import {Utility} from './logic/utility';
-import {ColumnType} from './model/column-type';
-import {ArrowStyle} from './styles/arrow-style';
-import {Relations} from './enums/relation.enum';
-import {BsModalRef, BsModalService} from 'ngx-bootstrap/modal';
-import {Relation} from './model/relation';
-import {Column} from './model/column';
+import { NgClass } from '@angular/common';
+import { AfterViewInit, Component, computed, ElementRef, inject, signal, TemplateRef, viewChild } from '@angular/core';
+import { disabled, form, FormField, FormRoot, maxLength, pattern, required, validate } from '@angular/forms/signals';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { faProjectDiagram, faTable } from '@fortawesome/free-solid-svg-icons';
+import { AccordionModule } from 'ngx-bootstrap/accordion';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
+import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
 
-declare var mxEditor: any;
-declare var mxEvent: any;
-declare var mxRectangle: any;
+import { Relations } from './enums/relation.enum';
+import { Utility } from './logic/utility';
+import { ContextMenu } from './menu/context-menu';
+import { Column } from './model/column';
+import { ColumnType } from './model/column-type';
+import { Table } from './model/table';
+import { Settings } from './settings/settings';
+import { checkSchema } from './sql/schema-checks';
+import { readSchema } from './sql/schema-reader';
+import { generateSql } from './sql/sql-generator';
+import { ArrowStyle } from './styles/arrow-style';
+import { Styles } from './styles/vertex-styles';
+import { NameValidator } from './validator/name-validator';
+
+interface ColumnSelection {
+	cell: mxCell;
+	tableName: string;
+	column: Column;
+}
+
+/** What the side form edits: plain data, because Signal Forms copy the model on every change. */
+interface ColumnFormModel {
+	name: string;
+	type: string;
+	primaryKey: boolean;
+	unique: boolean;
+	notNull: boolean;
+}
 
 @Component({
-  selector: 'app-root',
-  templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css']
+	selector: 'app-root',
+	imports: [NgClass, FontAwesomeModule, AccordionModule, BsDropdownModule, TooltipModule, FormField, FormRoot],
+	templateUrl: './app.component.html',
+	styleUrls: ['./app.component.css'],
 })
-
 export class AppComponent implements AfterViewInit {
-  faTable = faTable;
-  faProjectDiagram = faProjectDiagram;
-  editor = new mxEditor();
-  columnTypes = ColumnType.getAllColumnTypes().sort();
-  column: Column;
-  chosenCell;
-  modalRef: BsModalRef;
-  chosenTableName: string;
-  graph;
-  model;
-  isForeignKeyClicked = false;
-  sqlCode = '';
-  relation = Relations;
-  radioModel = 'OneToOne';
-  settings: Settings;
-  isColumnClicked = false;
+	protected faTable = faTable;
+	protected faProjectDiagram = faProjectDiagram;
+	private editor = new mxEditor();
+	protected columnTypes = ColumnType.getAllColumnTypes().sort();
+	protected readonly nameMessages = NameValidator.MESSAGES;
+	// The column being edited in the side form; the form is shown while it is set.
+	protected readonly selection = signal<ColumnSelection | null>(null);
+	protected readonly isColumnClicked = computed(() => this.selection() !== null);
+	protected modalRef: BsModalRef | null = null;
+	protected readonly columnModel = signal<ColumnFormModel>({
+		name: '',
+		type: 'INT',
+		primaryKey: false,
+		unique: false,
+		notNull: false,
+	});
+	// Messages show only after a save was tried, not while typing.
+	protected readonly submitted = signal(false);
+	protected readonly columnForm = form(
+		this.columnModel,
+		(column) => {
+			required(column.name);
+			maxLength(column.name, NameValidator.MAX_LENGTH);
+			pattern(column.name, NameValidator.PATTERN);
+			validate(column.name, ({ value }) =>
+				NameValidator.isNameReserved(value()) ? { kind: 'reservedWord' } : undefined,
+			);
+			disabled(column.unique, { when: ({ valueOf }) => valueOf(column.primaryKey) });
+			disabled(column.notNull, { when: ({ valueOf }) => valueOf(column.primaryKey) });
+		},
+		{
+			submission: {
+				action: async (): Promise<void> => {
+					this.saveColumn();
+				},
+				onInvalid: (): void => {
+					this.submitted.set(true);
+				},
+			},
+		},
+	);
+	protected readonly showNameErrors = computed(() => this.submitted() && this.columnForm.name().invalid());
+	protected readonly nameErrors = computed(() => {
+		const kinds = new Set(
+			this.columnForm
+				.name()
+				.errors()
+				.map((error) => error.kind),
+		);
 
-  constructor(private modalService: BsModalService) {
-  }
+		return {
+			required: kinds.has('required'),
+			reservedWord: kinds.has('reservedWord'),
+			maxLength: kinds.has('maxLength'),
+			pattern: kinds.has('pattern'),
+		};
+	});
+	private readonly graph = this.editor.graph;
+	private readonly model = this.graph.getModel();
+	protected readonly sqlCode = signal('');
+	protected relation = Relations;
+	// The relation type the next relation is drawn with.
+	protected readonly relationType = signal(Relations.ONE_TO_ONE);
 
-  @ViewChild('graphContainer') graphContainer: ElementRef;
+	private readonly modalService = inject(BsModalService);
 
-  ngAfterViewInit() {
-    this.editor.setGraphContainer(this.graphContainer.nativeElement);
-    this.graph = this.editor.graph;
-    this.model = this.graph.getModel();
+	private readonly graphContainer = viewChild.required<ElementRef<HTMLDivElement>>('graphContainer');
 
-    this.settings = new Settings(this.editor);
-    this.settings.setGeneralSettings();
-    this.settings.setCellHtmlLabel();
-    this.settings.setCellProperties();
-    this.settings.setLogicForCellValueChanged();
-    this.settings.setValueForCell();
-    this.settings.setVisibleLabels();
-    this.settings.setLayoutForSwimlane();
-    this.settings.setBehaviourOfRelationCreated();
-    this.settings.setDeletedEdgeListener();
-    this.addSideFormListener();
+	public ngAfterViewInit(): void {
+		this.editor.setGraphContainer(this.graphContainer().nativeElement);
 
-    this.graph.getStylesheet().putDefaultVertexStyle(Styles.getColumnStyle());
-    this.graph.getStylesheet().putCellStyle('table', Styles.getTableStyle());
-    ArrowStyle.addOneToManyArrow();
-    Styles.setOneToOneEdgeStyle(this.graph);
+		new Settings(this.editor, () => this.relationType()).install();
+		this.addSideFormListener();
 
+		this.graph.getStylesheet().putDefaultVertexStyle(Styles.getColumnStyle());
+		this.graph.getStylesheet().putCellStyle('table', Styles.getTableStyle());
+		ArrowStyle.addOneToManyArrow();
+		Styles.registerEdgeStyles(this.graph);
+		Styles.useDefaultEdgeStyle(this.graph, this.relationType());
 
-    const menu = new ContextMenu(this.graph);
-    menu.defineContextMenu();
+		const menu = new ContextMenu(this.graph);
 
-    window.addEventListener('contextmenu', (evt) => {
-      evt.preventDefault();
-    }, false);
-  }
+		menu.defineContextMenu();
 
-  addTableToGraph() {
-    this.graph.stopEditing(false);
-    const parent = this.graph.getDefaultParent();
-    const table = new Table('Entity');
-    const entity = table.getTableCell();
-    this.model.beginUpdate();
-    try {
-      this.graph.addCell(entity, parent);
-      entity.geometry.alternateBounds = new mxRectangle(0, 0, entity.geometry.width, entity.geometry.height);
-    } finally {
-      this.model.endUpdate();
-    }
-  }
+		window.addEventListener(
+			'contextmenu',
+			(evt) => {
+				evt.preventDefault();
+			},
+			false,
+		);
+	}
 
-  saveColumn() {
-    if (this.column.primaryKey) {
-      this.column.notNull = false;
-      this.column.unique = false;
-    }
-    this.graph.getModel().setValue(this.chosenCell, this.column);
-    this.isColumnClicked = false;
-  }
+	protected addTableToGraph(): void {
+		this.graph.stopEditing(false);
 
-  changeRelationType(relation: Relations) {
-    switch (relation) {
-      case Relations.ONE_TO_ONE:
-        Styles.setOneToOneEdgeStyle(this.graph);
-        break;
-      case Relations.ONE_TO_MANY:
-        Styles.setOneToManyEdgeStyle(this.graph);
-        break;
-      case Relations.MANY_TO_MANY:
-        Styles.setManyToManyEdgeStyle(this.graph);
-        break;
-      case Relations.INHERITANCE:
-        Styles.setInheritanceEdgeStyle(this.graph);
-    }
-  }
+		const parent = this.graph.getDefaultParent();
+		const table = new Table('Entity');
+		const entity = table.getTableCell();
 
-  addSideFormListener() {
-    this.graph.addListener(mxEvent.CLICK, (sender, evt) => {
-      const cell = evt.getProperty('cell');
-      const event = evt.getProperty('event');
-      if (Utility.isColumnClicked(cell, this.graph, event)) {
-        const table = Utility.getTableCell(this.graph, cell);
-        this.chosenTableName = table.value.name;
-        this.chosenCell = cell;
-        this.column = cell.value.clone();
-        this.isColumnClicked = true;
-      } else {
-        this.isColumnClicked = false;
-      }
-      evt.consume();
-    });
-  }
+		this.model.beginUpdate();
+		try {
+			this.graph.addCell(entity, parent);
+			entity.geometry.alternateBounds = new mxRectangle(0, 0, entity.geometry.width, entity.geometry.height);
+		} finally {
+			this.model.endUpdate();
+		}
+	}
 
-  openModal(template: TemplateRef<any>) {
-    this.sqlCode = '';
-    if (this.isErdValid()) {
-      this.generateSql();
-      this.modalRef = this.modalService.show(template);
-    } else {
-      alert('Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne');
-      console.error('Nazwy tabel muszą być unikalne oraz nazwy kolumn w danej tabeli muszą być unikalne');
-    }
-  }
+	protected changeRelationType(relation: Relations): void {
+		if (this.relationType() === relation) {
+			return;
+		}
 
-  generateSql() {
-    const parent = this.graph.getDefaultParent();
-    const childCount = this.model.getChildCount(parent);
-    let relations = '';
+		this.relationType.set(relation);
+		Styles.useDefaultEdgeStyle(this.graph, relation);
+	}
 
-    for (let i = 0; i < childCount; i++) {
-      const child = this.model.getChildAt(parent, i);
+	protected openModal(template: TemplateRef<unknown>): void {
+		this.sqlCode.set('');
 
-      if (!this.model.isEdge(child) && !child.value.isAbstract) {
-        this.sqlCode += '\nCREATE TABLE IF NOT EXISTS ' + child.value.name + ' (';
-        this.sqlCode += child.value.generateSql();
-        child.value.columns.forEach(column => {
-          if (column.foreignKey) {
-            relations += column.foreignKey.generateSql();
-          }});
-        this.sqlCode = this.sqlCode.slice(0, -1);
-        this.sqlCode += '\n);';
-        this.sqlCode += '\n';
-      } else if (this.model.isEdge(child) && child.value && child.value instanceof Relation) {
-        this.sqlCode += child.value.generateSql();
-      }
-    }
-    this.sqlCode += relations;
-  }
+		const schema = readSchema(this.model, this.graph.getDefaultParent());
+		const problems = checkSchema(schema);
 
-  isErdValid(): boolean {
-    const parent = this.graph.getDefaultParent();
-    const childCount = this.model.getChildCount(parent);
-    const tableNames = new Set<string>();
-    const columnNames = new Set<string>();
+		if (problems.length === 0) {
+			this.sqlCode.set(generateSql(schema));
+			this.modalRef = this.modalService.show(template, { class: 'modal-lg' });
+		} else {
+			const message = problems.join('\n');
 
-    for (let i = 0; i < childCount; i++) {
-      const child = this.model.getChildAt(parent, i);
-      if (!this.model.isEdge(child)) {
-        if (!tableNames.has(child.value.name)) {
-          tableNames.add(child.value.name);
-        } else {
-          return false;
-        }
-        const columnCount = this.model.getChildCount(child);
+			alert(message);
+			console.error(message);
+		}
+	}
 
-        for (let j = 0; j < columnCount; j++) {
-          const column = this.model.getChildAt(child, j).value;
-          if (!columnNames.has(column.name)) {
-            columnNames.add(column.name);
-          } else {
-            return false;
-          }
-        }
-        columnNames.clear();
-      }
-    }
-    return true;
-  }
+	private addSideFormListener(): void {
+		this.graph.addListener(mxEvent.CLICK, (_sender: unknown, evt: mxEventObject) => {
+			// mxEventObject.getProperty returns any; isColumnClicked checks what these are.
+			const cell: unknown = evt.getProperty('cell');
+			const event: unknown = evt.getProperty('event');
+
+			if (Utility.isColumnClicked(cell, this.graph, event)) {
+				const table = Utility.getTableCell(this.graph, cell);
+
+				const column = Utility.columnOf(cell).clone();
+
+				this.selection.set({ cell, tableName: Utility.tableOf(table).name, column });
+				this.columnModel.set({
+					name: column.name,
+					type: column.type,
+					primaryKey: column.primaryKey,
+					unique: column.unique,
+					notNull: column.notNull,
+				});
+				this.submitted.set(false);
+			} else {
+				this.selection.set(null);
+			}
+
+			// A click on empty canvas goes on to mxgraph, which clears the selection.
+			if (cell !== null && cell !== undefined) {
+				evt.consume();
+			}
+		});
+	}
+
+	private saveColumn(): void {
+		const selection = this.selection();
+
+		// The form that saves is only shown while a column is selected.
+		if (selection === null) {
+			return;
+		}
+
+		const { cell, column } = selection;
+		const values = this.columnModel();
+
+		column.name = values.name;
+		column.type = values.type;
+		column.primaryKey = values.primaryKey;
+		column.unique = values.unique;
+		column.notNull = values.notNull;
+
+		if (column.primaryKey) {
+			column.notNull = false;
+			column.unique = false;
+		}
+
+		this.graph.getModel().setValue(cell, column);
+		this.selection.set(null);
+	}
 }
